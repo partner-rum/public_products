@@ -67,7 +67,7 @@
   // 05.10.2026: «пусть этот дисклеймер будет, когда его уже откроет клиент»).
   var PRICE_GREETING = "Здравствуйте! Я AI-ассистент Rumberg. Объясню, как устроены структурные продукты, " +
     "подскажу, где что на сайте, и посчитаю индикативную цену опциона, облигации с защитой капитала, автоколла, реверс-конвертибла или дисконтной облигации на ваш срок.";
-  var PRICE_NOTE = "Считаю CALL и PUT и облигацию с защитой капитала на один актив — акцию, индекс или фонд, " +
+  var PRICE_NOTE = "Считаю CALL и PUT, колл-спред (CALL с потолком) и облигацию с защитой капитала на один актив — акцию, индекс или фонд, " +
     "колл на корзину до 5 бумаг — по среднему или по худшей бумаге, " +
     "автоколл на российские акции — одну бумагу или корзину — и реверс-конвертибл на одну российскую бумагу: купон по цене или цену по купону, " +
     "а ещё дисконтную облигацию на ВЭБ.РФ, «Газпром нефть», «Магнит», «Ростелеком» и «Северсталь» — от 1 года до 5 лет. " +
@@ -358,6 +358,9 @@
   // Разбираем строку-заголовок ответа: её собирает код воркера (priceWarrant / priceProtection),
   // а не модель, поэтому формат стабилен. Меняется заголовок там — правь шаблоны здесь
   var RE_W = /^\*\*(CALL|PUT) ([\d,]+) · (.+?) · ([^·*\n]+)\*\*$/m;
+  // Колл-спред (priceWarrant с потолком): «**Колл-спред 100–150 · актив · срок**»
+  var RE_S = /^\*\*Колл-спред ([\d,]+)–([\d,]+) · (.+?) · ([^·*\n]+)\*\*$/m;
+  var CAP_S = ["130", "150", "200"];
   var RE_P = /^\*\*Защита капитала · ([^*\n]+)\*\*$/m;
   // Автоколл (priceAutocall): «**Автоколл · актив или корзина · теги условий · срок**»; бумаги корзины —
   // тикерами из строки «• Корзина: …»
@@ -413,8 +416,10 @@
   var CHEV_D = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 3.5 5 6.5l3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function pctS(v) { return String(v).replace(".", ","); }
   function priceParams(text) {
-    var m = RE_W.exec(text || "");
-    if (m) return { kind: "w", type: m[1], strike: m[2].replace(",", "."), asset: m[3], tenor: m[4].trim() };
+    var m = RE_S.exec(text || "");
+    if (m) return { kind: "s", type: "CALL", strike: m[1].replace(",", "."), cap: m[2].replace(",", "."), asset: m[3], tenor: m[4].trim() };
+    m = RE_W.exec(text || "");
+    if (m) return { kind: "w", type: m[1], strike: m[2].replace(",", "."), asset: m[3], tenor: m[4].trim(), cap: "" };
     m = RE_D.exec(text || "");
     if (m) return { kind: "d", asset: m[1].trim(), tenor: m[2].trim() };
     m = RE_R.exec(text || "");
@@ -431,7 +436,11 @@
     return p;
   }
   function askText(p) {
-    if (p.kind === "w") return "Посчитай " + (p.type === "PUT" ? "пут" : "колл") + " со страйком " + pctS(p.strike) + "% на " + p.asset + " на " + p.tenor;
+    // Колл-спред — и из ответа с колл-спредом, и из обычного колла, если выбран потолок
+    if ((p.kind === "s" || p.kind === "w") && p.cap && !p.nocap) {
+      return "Посчитай колл-спред со страйком " + pctS(p.strike) + "% и потолком " + pctS(p.cap) + "% на " + p.asset + " на " + p.tenor;
+    }
+    if (p.kind === "w" || p.kind === "s") return "Посчитай " + (p.type === "PUT" ? "пут" : "колл") + " со страйком " + pctS(p.strike) + "% на " + p.asset + " на " + p.tenor + (p.nocap ? ", без потолка" : "");
     if (p.kind === "a") return askAuto(p);
     if (p.kind === "d") return "Посчитай дисконтную облигацию на " + p.asset + " на " + p.tenor;
     if (p.kind === "r") return "Посчитай реверс-конвертибл на " + p.asset + " на " + p.tenor + ", страйк " + pctS(p.strike) + "%" +
@@ -445,8 +454,14 @@
     var row = '<span class="ca-pp-k">Пересчитать:</span>';
     // Колл на корзину («… · среднее по корзине: … · …», «… · худшая из корзины: … · …») — без «пут вместо колла»:
     // пута на корзину чат не считает
-    if (p.kind === "w") row += (/корзин/.test(p.asset) ? "" : '<button type="button" class="ca-chip" data-pp="type">' + (p.type === "PUT" ? "колл вместо пута" : "пут вместо колла") + "</button>") +
-      '<button type="button" class="ca-chip" data-pp="strike" aria-expanded="false">страйк ' + pctS(p.strike) + "%" + CHEV_D + "</button>";
+    var bk = /корзин/.test(p.asset);
+    if (p.kind === "w") row += (bk ? "" : '<button type="button" class="ca-chip" data-pp="type">' + (p.type === "PUT" ? "колл вместо пута" : "пут вместо колла") + "</button>") +
+      '<button type="button" class="ca-chip" data-pp="strike" aria-expanded="false">страйк ' + pctS(p.strike) + "%" + CHEV_D + "</button>" +
+      // Колл на один актив можно пересчитать колл-спредом (пут-спреда и колл-спреда на корзину чат не считает)
+      (bk || p.type === "PUT" || +p.strike + 5 > +CAP_S[CAP_S.length - 1] ? "" : '<button type="button" class="ca-chip" data-pp="cap" aria-expanded="false">с потолком' + CHEV_D + "</button>");
+    else if (p.kind === "s") row += '<button type="button" class="ca-chip" data-pp="strike" aria-expanded="false">страйк ' + pctS(p.strike) + "%" + CHEV_D + "</button>" +
+      '<button type="button" class="ca-chip" data-pp="cap" aria-expanded="false">потолок ' + pctS(p.cap) + "%" + CHEV_D + "</button>" +
+      '<button type="button" class="ca-chip" data-pp="nocap">без потолка</button>';
     else if (p.kind === "a") row += '<button type="button" class="ca-chip" data-pp="barrier" aria-expanded="false">барьер ' + pctS(p.barrier) + "%" + CHEV_D + "</button>";
     else if (p.kind === "r") row += '<button type="button" class="ca-chip" data-pp="strike" aria-expanded="false">страйк ' + pctS(p.strike) + "%" + CHEV_D + "</button>";
     else if (p.kind === "d") row += '<button type="button" class="ca-chip" data-pp="asset" aria-expanded="false">' + esc(p.asset) + CHEV_D + "</button>";
@@ -468,13 +483,17 @@
     var box = c.closest(".ca-pp"), p = box && box._p, k = c.getAttribute("data-pp");
     if (!p || busy || locked) return;
     if (k === "type") { ppAsk(Object.assign({}, p, { type: p.type === "PUT" ? "CALL" : "PUT" })); return; }
+    if (k === "nocap") { ppAsk(Object.assign({}, p, { kind: "w", cap: "", nocap: true })); return; }
     var opts = box.querySelector(".ca-pp-opts"), was = c.getAttribute("aria-expanded") === "true";
     [].forEach.call(box.querySelectorAll("[aria-expanded]"), function (x) { x.setAttribute("aria-expanded", "false"); });
     if (was) { opts.hidden = true; return; }
-    var list = k === "tenor" ? (p.kind === "w" ? TEN_W : p.kind === "a" ? TEN_A : p.kind === "d" ? TEN_D : p.kind === "r" ? TEN_R : TEN_P) : k === "asset" ? ISS_D : k === "strike" ? (p.kind === "r" ? STR_R : STR_W) : k === "barrier" ? BAR_A : FLR_P;
-    var cur = k === "tenor" ? p.tenor : k === "asset" ? p.asset : k === "strike" ? p.strike : k === "barrier" ? p.barrier : p.floor;
+    var list = k === "tenor" ? (p.kind === "w" || p.kind === "s" ? TEN_W : p.kind === "a" ? TEN_A : p.kind === "d" ? TEN_D : p.kind === "r" ? TEN_R : TEN_P) : k === "asset" ? ISS_D : k === "strike" ? (p.kind === "r" ? STR_R : STR_W) : k === "barrier" ? BAR_A : k === "cap" ? CAP_S : FLR_P;
+    // У колл-спреда страйк ниже потолка, а потолок выше страйка — хотя бы на 5 п.
+    if (p.kind === "s" && k === "strike") list = list.filter(function (v) { return +v <= +p.cap - 5; });
+    if (k === "cap") list = list.filter(function (v) { return +v >= +p.strike + 5; });
+    var cur = k === "tenor" ? p.tenor : k === "asset" ? p.asset : k === "strike" ? p.strike : k === "barrier" ? p.barrier : k === "cap" ? p.cap : p.floor;
     opts.innerHTML = list.map(function (v) {
-      var lbl = k === "tenor" || k === "asset" ? v : (k === "strike" ? "страйк " : k === "barrier" ? "барьер " : "защита ") + v + "%";
+      var lbl = k === "tenor" || k === "asset" ? v : (k === "strike" ? "страйк " : k === "barrier" ? "барьер " : k === "cap" ? "потолок " : "защита ") + v + "%";
       return '<button type="button" data-ppv="' + k + ":" + escA(v) + '"' + (v === cur ? ' aria-current="true" disabled' : "") + ">" + esc(lbl) + "</button>";
     }).join("");
     opts.hidden = false;
