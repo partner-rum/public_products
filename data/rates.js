@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-11-29 19:32",
+  "updated": "2026-11-30 10:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,42 +50,42 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.773,
+      "price": 14.777,
       "ter": 0.2,
       "rate": 13.75
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 136.31,
+      "price": 136.04,
       "ter": 0.2,
       "rate": 13.75
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
-      "price": 2.1451,
+      "price": 2.1459,
       "ter": 0.29,
       "rate": 13.66
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 19.9585,
+      "price": 19.965,
       "ter": 0.3,
       "rate": 13.65
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.226,
+      "price": 161.287,
       "ter": 0.3,
       "rate": 13.65
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 182.52,
+      "price": 182.55,
       "ter": 0.69,
       "rate": 13.26
     },
@@ -103,27 +103,27 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.18,
-      "rate": 13.26
+      "rate": 13.05
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.85,
-      "rate": 13.59
+      "rate": 13.6
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.14,
-      "rate": 13.47
+      "rate": 13.54
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
-      "years": 1.47,
+      "years": 1.46,
       "rate": 14.65
     }
   ],
@@ -433,6 +433,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Газпромбанк",
+      "name": "ГПБ-счет (на минимальный остаток)",
+      "rate": 15.0,
+      "kind": "saving",
+      "termMonths": 0,
+      "daysFrom": 1,
+      "daysTo": 61,
+      "minAmount": 50000,
+      "url": "https://finuslugi.ru/vklady/gazprombank_gpb_schet_na_minimalnyj_ostatok",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
       "bank": "ЛОКО-Банк",
       "name": "«Локо-Счет Плюс» на минимальный остаток",
       "rate": 15.0,
@@ -442,22 +458,6 @@ window.RATES = {
       "daysTo": 61,
       "minAmount": 100000,
       "url": "https://finuslugi.ru/vklady/loko_bank_loko_schet_na_minimalnyj_ostatok",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
-    },
-    {
-      "bank": "Газпромбанк",
-      "name": "ГПБ-счет (на минимальный остаток)",
-      "rate": 14.5,
-      "kind": "saving",
-      "termMonths": 0,
-      "daysFrom": 1,
-      "daysTo": 61,
-      "minAmount": 50000,
-      "url": "https://finuslugi.ru/vklady/gazprombank_gpb_schet_na_minimalnyj_ostatok",
       "promo": false,
       "floating": false,
       "refill": true,
