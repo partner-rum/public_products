@@ -2735,7 +2735,12 @@ async function priceWarrant(a, env, who, cat, raw) {
   if (!(pv > 0)) {
     return fail(PRICE_LOW_TEXT);
   }
-  const q = priceQuote(pv);
+  // Прайсер выражает цену варранта в % СТРАЙКА: выплата max(S − K; 0) / K (замер 30.11.2026 — колл на Сбер
+  // со страйком 50% он оценил в 105%). На витрине и в этом ответе выплата — в % номинала, то есть начальной
+  // цены актива, без деления на K (lib.js, решение 22.07.2026). Переводим: × K / 100. При страйке 100% ничего
+  // не меняется; без перевода CALL 110 выходил дешевле на 10%, а PUT 90 — дороже на 11%.
+  const pvN = pv * strike / 100;
+  const q = priceQuote(pvN);
   if (q < PRICE_MIN_QUOTE) return fail(PRICE_LOW_TEXT);
   const ccy = String(r.currency || t.currency || "RUB");
   const sign = PRICE_CCY[ccy] || ccy;
@@ -2759,7 +2764,7 @@ async function priceWarrant(a, env, who, cat, raw) {
   const be = type === "put" ? strike - q : strike + q;
   lines.push("• Безубыток: актив " + (type === "put" ? "ниже " : "выше ") + priceNum(be) + "% от текущей цены");
   lines.push("• Риск ограничен уплаченной премией");
-  const out = { ok: true, text: lines.join("\n"), fair: pv, quote: q, ticker, type, tenor: tenor.expiry, strike };
+  const out = { ok: true, text: lines.join("\n"), fair: pvN, quote: q, ticker, type, tenor: tenor.expiry, strike };
   // для one-pager: имя как на доске («CALL 100 · Сбербанк · 2 года»), актив как в каталоге
   out.pq = await pqSave(env, {
     v: 1, type: "warrant", structure: type, strike, spot: 100,
