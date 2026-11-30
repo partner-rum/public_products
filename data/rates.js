@@ -3,15 +3,15 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-11-30 13:32",
+  "updated": "2026-11-30 16:32",
   "cbr": {
     "key": {
       "rate": 14.0,
       "date": "2026-07-27"
     },
     "ruonia": {
-      "rate": 13.99,
-      "date": "2026-11-26"
+      "rate": 14.05,
+      "date": "2026-11-27"
     }
   },
   "rusfar": [
@@ -78,21 +78,21 @@ window.RATES = {
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.28,
+      "price": 161.281,
       "ter": 0.3,
       "rate": 13.78
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 182.56,
+      "price": 182.54,
       "ter": 0.69,
       "rate": 13.39
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 168.76,
+      "price": 168.78,
       "ter": 1.15,
       "rate": 12.93
     }
@@ -103,21 +103,21 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.18,
-      "rate": 13.28
+      "rate": 13.02
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.85,
-      "rate": 13.42
+      "rate": 13.47
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.14,
-      "rate": 13.41
+      "rate": 13.43
     },
     {
       "id": "SU26236RMFS8",
@@ -897,15 +897,15 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "Банк Пермь",
-      "name": "Оперативный",
-      "rate": 11.7,
+      "bank": "АЛТЫНБАНК",
+      "name": "Яз",
+      "rate": 11.75,
       "kind": "deposit",
       "termMonths": 1,
       "daysFrom": 30,
-      "daysTo": 40,
-      "minAmount": 10000000,
-      "url": "https://finuslugi.ru/vklady/bank_perm_operativnyj",
+      "daysTo": 30,
+      "minAmount": 100000,
+      "url": "https://finuslugi.ru/vklady/altynbank_yaz",
       "promo": false,
       "floating": false,
       "refill": false,
