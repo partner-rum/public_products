@@ -8,8 +8,11 @@ og в instrument.html он не видит, поэтому все ссылки �
 Запуск: python make_product_pages.py   (офлайн, читает уже готовый data/instruments.js)
 Гонять после update_site.py / после добавления продуктов. Worker создаёт шелл сам
 при публикации через админку — этот скрипт для массовой регенерации.
+
+Заодно ставит дату доски (поле updated в data/instruments.js — подпись «продукты ДД.ММ»
+на главной), если доску правили руками: см. sync_board_date().
 """
-import json, os, re, glob
+import json, os, re, glob, subprocess, datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "data", "instruments.js")
@@ -152,6 +155,41 @@ def load_offerings():
     return obj.get("items", [])
 
 
+DATE_LINE = re.compile(r"^// Обновлено: \d{4}-\d{2}-\d{2}\n", re.M)
+DATE_FIELD = re.compile(r'("updated":\s*")(\d{4}-\d{2}-\d{2})(")')
+
+
+def _no_date(text):
+    """Файл доски без даты — чтобы понять, менялось ли в нём что-то, кроме самой даты."""
+    t = DATE_LINE.sub("", text.replace("\r\n", "\n"))
+    return DATE_FIELD.sub(lambda m: m.group(1) + m.group(3), t, count=1)
+
+
+def sync_board_date():
+    """Дата «продукты ДД.ММ» на главной — поле updated в data/instruments.js. Админка (воркер)
+    и update_site.py ставят её сами, а при ручной правке доски её забывали: с 19.10 по 23.11.2026
+    файл меняли семь раз, а главная писала «продукты 19.10». Если доска в рабочем дереве
+    отличается от последнего коммита не только датой — ставим сегодняшнюю (по Москве)."""
+    try:
+        head = subprocess.run(["git", "-C", ROOT, "show", "HEAD:data/instruments.js"],
+                              capture_output=True, check=True).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError):
+        return
+    with open(SRC, encoding="utf-8", newline="") as f:
+        cur = f.read()
+    if _no_date(cur) == _no_date(head):
+        return
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).date().isoformat()
+    m = DATE_FIELD.search(cur)
+    if not m or m.group(2) == today:
+        return
+    new = DATE_FIELD.sub(lambda x: x.group(1) + today + x.group(3), cur, count=1)
+    new = re.sub(r"^(// Обновлено: )\d{4}-\d{2}-\d{2}", lambda x: x.group(1) + today, new, count=1, flags=re.M)
+    with open(SRC, "w", encoding="utf-8", newline="") as f:
+        f.write(new)
+    print("дата доски:", m.group(2), "->", today, "(доску правили руками)")
+
+
 def write_if_changed(path, text):
     """Пишет файл, только если содержимое изменилось. True — если записали.
 
@@ -219,6 +257,7 @@ def og_image(pid):
 
 def main():
     os.makedirs(OUTDIR, exist_ok=True)
+    sync_board_date()
     instruments = load_instruments()
     wanted = set()
     personal = 0
