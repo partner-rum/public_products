@@ -186,7 +186,8 @@
       tip.textContent = (m >= 0 ? "+" : "−") + Math.abs(m) + "% → " + S.fmtSmart(Math.round(v * 10) / 10) + "% ном.";
       var w = tip.offsetWidth, cw = el.clientWidth;
       tip.style.left = Math.max(w / 2 + 2, Math.min(cw - w / 2 - 2, px)) + "px";
-      tip.style.top = (py - 40 > (g.T + 4) * k ? py - 40 : py + 14) + "px";
+      // подпись над точкой, пока есть место до opt.tipTop (в единицах кадра; по умолчанию чуть ниже верха поля)
+      tip.style.top = (py - 40 > (opt.tipTop != null ? opt.tipTop : g.T + 4) * k ? py - 40 : py + 14) + "px";
       var er = el.getBoundingClientRect();
       buLabels.forEach(function (t) {
         var b = t.getBoundingClientRect(), cx = b.left + b.width / 2 - er.left, cy = b.top + b.height / 2 - er.top;
@@ -202,7 +203,12 @@
       m = Math.max(g.rg.min, Math.min(g.rg.max, Math.round(m)));
       if (input) { input.value = m; input.dispatchEvent(new Event("input")); } else set(m);
     }
-    if (input) input.addEventListener("input", function () { set(+input.value); });
+    // один слушатель на ползунок: при повторном монтировании прежний снимаем
+    if (input) {
+      if (input.__puIn) input.removeEventListener("input", input.__puIn);
+      input.__puIn = function () { if (active()) set(+input.value); };
+      input.addEventListener("input", input.__puIn);
+    }
     function at(e) {
       var rc = el.getBoundingClientRect(), k = rc.width / g.W;
       setMove(g.move((e.clientX - rc.left) / k));

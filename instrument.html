@@ -211,11 +211,12 @@
         закреплённая панель «цифра · сумма входа · Обсудить». Шапка сайта (лупа, меню) здесь
         не нужна: карточка — экран внутри витрины, из неё возвращаются назад */
   #chart { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-  #chart.scr { cursor: ew-resize; }
-  .scrub { position: absolute; inset: 0; pointer-events: none; }
-  .scrub-line { position: absolute; width: 0; border-left: 1.5px dashed rgba(240,110,8,.85); }
-  .scrub-dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #F06E08; box-shadow: 0 0 0 5px rgba(240,110,8,.22); }
-  .scrub-tip { position: absolute; transform: translateX(-50%); white-space: nowrap; padding: 4px 9px; border-radius: 2px; background: #F06E08; color: #191A2F; font-family: var(--f-mono); font-size: 12px; font-weight: 600; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  /* Точка по графику — общий модуль payoff-ui.js; на телефоне она оранжевая, как была */
+  @media (max-width: 760px) {
+    #chart .pu-scrub .l { border-left: 1.5px dashed rgba(240,110,8,.85); }
+    #chart .pu-scrub .d { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #F06E08; box-shadow: 0 0 0 5px rgba(240,110,8,.22); }
+    #chart .pu-scrub span { padding: 4px 9px; background: #F06E08; color: #191A2F; font-size: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  }
   .scrub-hint { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; line-height: 1.4; color: var(--faint); }
   .scrub-hint svg { flex: none; color: var(--solar); }
   .appbar, .btn-ai, .lbl-s { display: none; }
@@ -367,14 +368,7 @@
     .chart-head .scrub-hint { flex: 1; min-width: 0; margin: 0; font-size: 13px; color: var(--faint); }
     .chart-head .scrub-hint svg { color: var(--faint); }
     .tabs { margin-left: auto; flex: none; }
-    #chart.scr { cursor: crosshair; }
     #chart:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
-    .scrub-line { border-left: 1px dashed rgba(242,243,247,.42); }
-    .scrub-dot { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: #F2F3F7;
-      box-shadow: 0 0 0 4px #191A2F, 0 0 0 5px rgba(242,243,247,.32); }
-    .scrub[data-st="up"] .scrub-dot { background: #55C08A; }
-    .scrub[data-st="dn"] .scrub-dot { background: #E0705A; }
-    .scrub-tip { background: #F2F3F7; color: #191A2F; font-size: 13px; padding: 5px 10px; box-shadow: 0 8px 22px rgba(0,0,0,.38); }
 
     /* Расчёт на сумму — строкой под графиком: вход · ход актива · выплата · результат */
     .panel .calc { margin-top: 8px; padding: 18px 0 0; border: 0; border-top: 1px solid var(--border-soft); border-radius: 0; background: none;
@@ -409,29 +403,12 @@
     #scenarios > div[style*="border-left"] { border-left: 0 !important; border-radius: 2px !important; background: rgba(255,255,255,.045) !important; color: var(--hushed) !important; }
     .disclaimer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border-soft); }
 
-    /* Сцена входа графика: линия дорисовывается, зоны и подписи проявляются, точка едет */
-    #chart.pf-wait .pf-line { stroke-dasharray: 1 1.01; stroke-dashoffset: 1; }
-    #chart.pf-wait .pf-zone, #chart.pf-wait .pf-ann, #chart.pf-wait .scrub { opacity: 0; }
-    #chart.pf-draw .pf-line { stroke-dasharray: 1 1.01; animation: pfDraw 1.15s cubic-bezier(.16,1,.3,1) both; }
-    #chart.pf-draw .pf-zone { animation: pfIn .8s .4s cubic-bezier(.16,1,.3,1) both; }
-    #chart.pf-draw .pf-ann { animation: pfIn .5s .75s ease-out both; }
-    #chart.pf-draw .scrub { animation: pfIn .35s .85s ease-out both; }
   }
-  @keyframes pfDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  @keyframes pfIn { from { opacity: 0; } to { opacity: 1; } }
   @media (min-width: 761px) and (max-width: 1000px) {
     .head { gap: 28px; }
     .quote-big { font-size: 84px; }
     .calc .calc-o .v, .calc .calc-l b { font-size: 26px; }
     .panel .calc { gap: 16px 40px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #chart.pf-draw .pf-line, #chart.pf-draw .pf-zone, #chart.pf-draw .pf-ann, #chart.pf-draw .scrub { animation: none; }
-  }
-  /* Печать и случай, когда сцена не запустилась: график виден целиком */
-  @media print {
-    #chart.pf-wait .pf-line { stroke-dashoffset: 0; }
-    #chart.pf-wait .pf-zone, #chart.pf-wait .pf-ann, #chart.pf-wait .scrub { opacity: 1; }
   }
 </style>
 <script src="metrika.js?v=10" defer></script>
@@ -548,6 +525,7 @@
 
 <script src="data/instruments.js?v=fx8"></script>
 <script src="data/lib.js?v=ax10"></script>
+<script src="payoff-ui.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="contact.js?v=11"></script>
 <script src="share.js?v=9"></script>
@@ -704,169 +682,22 @@
     ? { W: 380, H: 280, colors: C, padL: 50, padR: 14, padT: 18, padB: 46, font: 13, xCount: 3, yCount: 3 }
     : DESK ? { W: 1000, H: 340, colors: CD, padL: 66, padR: 24, padT: 28, padB: 56, font: 12.5, xCount: 7, yCount: 5 }
     : { W: W, H: H, colors: C, padL: 60, padR: 28, padT: 22, padB: 50 });
-  // Цена входа в % номинала: по номиналу у облигационных форм, по премии у варрантов
-  const ENTRY = S.isAtPar(inst) ? 100 : (inst.quote || 0);
-  // Зоны между линией выплаты и ценой входа — из той же calc.pct, что считает
-  // калькулятор: выше входа доход (зелёная заливка), ниже — убыток (диагональная
-  // штриховка). Вставляются под кадр; линию выплаты помечаем для сцены входа.
-  function payoffZones(svg) {
-    const g = chartGeo();
-    if (!g) return svg;
-    const rg = g.rg, pts = [];
-    for (let i = 0; i <= 240; i++) { const m = rg.min + (rg.max - rg.min) * i / 240; pts.push([g.x(100 + m), g.y(S.calc.pct(inst, m))]); }
-    const yE = Math.max(g.T, Math.min(g.H - g.B, g.y(ENTRY)));
-    const x0 = pts[0][0], x1 = pts[pts.length - 1][0];
-    const d = "M" + x0.toFixed(1) + " " + yE.toFixed(1) + pts.map((p) => " L" + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("") +
-      " L" + x1.toFixed(1) + " " + yE.toFixed(1) + " Z";
-    const id = "pz" + Math.random().toString(36).slice(2, 7);
-    const defs = "<defs>" +
-      '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="' + g.T + '" x2="0" y2="' + yE.toFixed(1) + '">' +
-        '<stop offset="0" stop-color="#55C08A" stop-opacity="0.32"/><stop offset="1" stop-color="#55C08A" stop-opacity="0.05"/></linearGradient>' +
-      '<pattern id="' + id + 'h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-        '<rect width="7" height="7" fill="#E0705A" fill-opacity="0.08"/><line x1="0" y1="0" x2="0" y2="7" stroke="#E0705A" stroke-opacity="0.6" stroke-width="1.3"/></pattern>' +
-      '<clipPath id="' + id + 'u"><rect x="0" y="0" width="' + g.W + '" height="' + yE.toFixed(1) + '"/></clipPath>' +
-      '<clipPath id="' + id + 'd"><rect x="0" y="' + yE.toFixed(1) + '" width="' + g.W + '" height="' + (g.H - yE).toFixed(1) + '"/></clipPath>' +
-      "</defs>";
-    const zone = '<g class="pf-zone"><path d="' + d + '" fill="url(#' + id + 'g)" clip-path="url(#' + id + 'u)"/>' +
-      '<path d="' + d + '" fill="url(#' + id + 'h)" clip-path="url(#' + id + 'd)"/></g>';
-    const open = svg.indexOf(">") + 1;
-    let out = svg.slice(0, open) + defs + zone + svg.slice(open);
-    const k = out.lastIndexOf("<path ");                       // линия выплаты рисуется последней
-    out = out.slice(0, k) + '<path class="pf-line" pathLength="1" ' + out.slice(k + 6);
-    return out.replace('stroke-width="2.5" stroke-linejoin', 'stroke-width="2.8" stroke-linejoin');
-  }
+  // Зоны дохода и убытка, точка по графику и сцена входа — общие с доской (payoff-ui.js):
+  // выше цены входа доход (зелёная заливка), ниже — убыток (штриховка); палец или мышь
+  // по графику двигает ползунок калькулятора, и наоборот — один расчёт, два входа.
+  const PU = window.PayoffUI;
   const chartPayoff = () => (inst.type === "discount" ? S.discountChart(inst, chOpt())
-    : DESK ? payoffZones(S.payoffChart(inst, chOpt())) : S.payoffChart(inst, chOpt()));
-
-  // ── 1. Выплата пальцем по графику (Dribbble, 09.10.2026) ────────────────────────
-  // Геометрия — та же, что у payoffChart в data/lib.js: рамка chartFrame, X — ход актива по
-  // границам S.calc.move, Y — от данных с запасом 14% и 1,6 сверху. Правишь там — правь здесь
-  function chartGeo() {
-    const o = chOpt(), rg = S.calc.move(inst);
-    if (!rg || inst.type === "discount") return null;
-    const base = inst.type === "warrant" ? 0 : inst.type === "digital" ? (inst.floorPct || 0) : 100;
-    let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i <= 240; i++) { const v = S.calc.pct(inst, rg.min + (rg.max - rg.min) * i / 240); if (v < lo) lo = v; if (v > hi) hi = v; }
-    const pad = Math.max(6, (hi - lo) * 0.14);
-    const yMin = Math.max(0, Math.min(lo, base) - pad), yMax = hi + pad * 1.6;
-    const L = o.padL, R = o.padR, T = o.padT, B = o.padB, W = o.W, H = o.H;
-    return { W, H, T, B, rg,
-      x: (lvl) => L + ((lvl - (100 + rg.min)) / (rg.max - rg.min)) * (W - L - R),
-      move: (px) => rg.min + ((px - L) / (W - L - R)) * (rg.max - rg.min),
-      y: (v) => H - B - ((v - yMin) / (yMax - yMin)) * (H - T - B) };
-  }
-  let introRun = null, introDone = false;   // сцена входа графика (компьютер, один раз)
+    : DESK ? PU.zones(S.payoffChart(inst, chOpt()), inst, chOpt()) : S.payoffChart(inst, chOpt()));
+  let introShown = false;   // сцена входа графика — на компьютере, один раз за визит страницы
   function mountScrub() {
-    const el = document.getElementById("chart"), g = chartGeo();
-    scrubSet = null;
-    if (!g || inst.quote == null) return;
-    el.classList.add("scr");
-    const ov = document.createElement("div");
-    ov.className = "scrub"; ov.setAttribute("aria-hidden", "true");
-    ov.innerHTML = '<i class="scrub-line"></i><i class="scrub-dot"></i><span class="scrub-tip"></span>';
-    el.appendChild(ov);
-    const line = ov.children[0], dot = ov.children[1], tip = ov.children[2];
-    const buLabels = [].filter.call(el.querySelectorAll("text"), (t) => /^б\/у/.test(t.textContent));
-    let cur = 0;
-    scrubSet = function (m) {
-      cur = m;
-      const k = el.clientWidth / g.W, v = S.calc.pct(inst, m), px = g.x(100 + m) * k, py = g.y(v) * k;
-      line.style.left = px + "px"; line.style.top = g.T * k + "px"; line.style.height = (g.H - g.T - g.B) * k + "px";
-      dot.style.left = px + "px"; dot.style.top = py + "px";
-      tip.textContent = (m >= 0 ? "+" : "−") + Math.abs(m) + "% → " + S.fmtSmart(Math.round(v * 10) / 10) + "% ном.";
-      const w = tip.offsetWidth, cw = el.clientWidth;
-      tip.style.left = Math.max(w / 2 + 2, Math.min(cw - w / 2 - 2, px)) + "px";
-      tip.style.top = (py - 40 > (DESK ? (g.T + 22) * k : 0) ? py - 40 : py + 14) + "px";
-      const er = el.getBoundingClientRect();
-      buLabels.forEach((t) => {
-        const b = t.getBoundingClientRect(), cx = b.left + b.width / 2 - er.left, cy = b.top + b.height / 2 - er.top;
-        t.style.opacity = Math.abs(cx - px) < 44 && Math.abs(cy - py) < 28 ? ".22" : "";
-      });
-      if (DESK) {
-        // Точка красится по результату: выше цены входа — доход, ниже — убыток
-        ov.dataset.st = v > ENTRY + 0.005 ? "up" : v < ENTRY - 0.005 ? "dn" : "";
-        el.setAttribute("aria-valuenow", String(m));
-        el.setAttribute("aria-valuetext", "Ход актива " + tip.textContent);
-      }
-    };
-    let drag = false;
-    function setMove(m) {
-      m = Math.max(g.rg.min, Math.min(g.rg.max, Math.round(m)));
-      const mv = document.getElementById("calc-move");
-      if (mv) { mv.value = m; mv.dispatchEvent(new Event("input")); } else scrubSet(m);
-    }
-    function at(e) {
-      const r = el.getBoundingClientRect(), k = r.width / g.W;
-      setMove(g.move((e.clientX - r.left) / k));
-    }
-    const userTook = () => { if (introRun) introRun.stop(); };
-    el.onpointerdown = (e) => {
-      if (mode !== "payoff" || !scrubSet) return;
-      userTook();
-      drag = true;
-      try { el.setPointerCapture(e.pointerId); } catch (x) {}
-      at(e);
-      const h = document.getElementById("scrub-hint"); if (h) h.style.opacity = ".55";
-    };
-    // Компьютер: точка идёт за мышью без нажатия; телефон — только за пальцем
-    el.onpointermove = (e) => {
-      if (mode !== "payoff" || !scrubSet) return;
-      if (drag || (DESK && e.pointerType === "mouse")) { userTook(); at(e); }
-    };
-    el.onpointerup = el.onpointercancel = () => { drag = false; };
-    if (DESK) {
-      // График — сам себе ползунок: стрелки ±1%, Shift — ±5%, Home/End — края
-      el.tabIndex = 0;
-      el.onkeydown = (e) => {
-        if (mode !== "payoff" || !scrubSet) return;
-        const st = e.shiftKey ? 5 : 1;
-        const m = e.key === "ArrowRight" || e.key === "ArrowUp" ? cur + st
-          : e.key === "ArrowLeft" || e.key === "ArrowDown" ? cur - st
-          : e.key === "Home" ? g.rg.min : e.key === "End" ? g.rg.max : null;
-        if (m == null) return;
-        e.preventDefault(); userTook(); setMove(m);
-      };
-    }
-    const mv = document.getElementById("calc-move");
-    scrubSet(mv ? +mv.value : g.rg.val);
-    if (DESK) chartIntro(el, g, setMove);
-  }
-
-  // Сцена входа: линия дорисовывается, зоны и подписи проявляются, точка едет от
-  // старта (S₀) к рабочему сценарию и тянет за собой суммы под графиком. Один раз
-  // за визит страницы, когда график попал в кадр. Любое движение мыши, нажатие или
-  // клавиша её прерывают. По умолчанию всё видно: класс ожидания ставит скрипт.
-  function chartIntro(el, g, setMove) {
-    const svg = el.querySelector("svg");
-    if (introDone || !svg || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.IntersectionObserver) return;
-    const kids = [].slice.call(svg.children);
-    const ax = kids.findIndex((n) => /rotate\(-90\)/.test(n.getAttribute("transform") || ""));
-    kids.forEach((n, i) => {
-      if (i > ax && n.tagName.toLowerCase() !== "defs" && !n.classList.contains("pf-line") && !n.classList.contains("pf-zone")) n.classList.add("pf-ann");
-    });
-    el.classList.add("pf-wait");
-    const target = g.rg.val, from = Math.max(g.rg.min, Math.min(g.rg.max, 0));
-    const io = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return;
-      io.disconnect();
-      introDone = true;
-      let raf = 0, timer = 0, t0 = 0, done = false;
-      const end = () => { done = true; clearTimeout(timer); cancelAnimationFrame(raf); el.classList.remove("pf-wait", "pf-draw"); introRun = null; };
-      introRun = { stop: end };
-      setMove(from);
-      el.classList.remove("pf-wait"); el.classList.add("pf-draw");
-      timer = setTimeout(function () {
-        const step = (t) => {
-          if (done) return;
-          if (!t0) t0 = t;
-          const p = Math.min(1, (t - t0) / 950), e = 1 - Math.pow(1 - p, 3);
-          setMove(from + (target - from) * e);
-          if (p < 1) raf = requestAnimationFrame(step); else end();
-        };
-        raf = requestAnimationFrame(step);
-      }, 950);
-    }, { threshold: 0.35 });
-    io.observe(el);
+    const el = document.getElementById("chart");
+    const sc = PU.scrub(el, inst, chOpt(), {
+      desk: DESK, input: document.getElementById("calc-move"), intro: DESK && !introShown,
+      tipTop: DESK ? chOpt().padT + 22 : 0,          // на компьютере подпись не заходит на верхние аннотации
+      active: () => mode === "payoff",
+      onUser: () => { const h = document.getElementById("scrub-hint"); if (h) h.style.opacity = ".55"; } });
+    if (DESK) introShown = true;
+    scrubSet = sc ? sc.set : null;
   }
 
   // --- Контент по типу продукта ---
@@ -1430,17 +1261,9 @@
   // продаёт её участие в росте. Та же логика, что у figure() на главной и у нижней
   // панели телефона: участие · коэффициент · купон · цена · премия. Котировка
   // при этом остаётся в параметрах («Цена входа»), а дубль главной цифры оттуда уходит.
-  const HF = (function () {
-    const q = inst.quote, r2 = (n) => Math.round(n * 100) / 100;
-    if (inst.type === "protection" && inst.participation != null) return [r2(inst.participation * 100), "участие в росте", /^Участие в росте$/];
-    if (inst.type === "protection") return [inst.protectionPct != null ? inst.protectionPct : 100, "защита капитала", /^Защита капитала$/];
-    if (inst.type === "booster") return [inst.ku || q, "коэффициент участия", /^Коэффициент участия$/];
-    if (inst.type === "autocall") return [inst.couponPa != null ? inst.couponPa : q, "условный купон · % годовых", /^Купон$/];
-    if (inst.type === "revconv") return [inst.couponPa != null ? inst.couponPa : q, "купон · % годовых", /^Купон$/];
-    if (inst.type === "rcdigital") return [S.rcdCoupon(inst), "купон за срок · % номинала", /^Купон$/];
-    if (inst.type === "discount") return [q, "цена · % номинала", /^Котировка$/];
-    return [q, "премия · % номинала", /^Котировка \(премия\)$/];
-  })();
+  const HK = PU.hero(inst);
+  const HF = [HK.v, HK.label, { part: /^Участие в росте$/, prot: /^Защита капитала$/, ku: /^Коэффициент участия$/,
+    cpn: /^Купон$/, price: /^Котировка$/, prem: /^Котировка \(премия\)$/ }[HK.kind]];
   document.getElementById("quote").innerHTML = HF[0] != null ? S.quoteBig(+HF[0]) : "";
   document.getElementById("quote-sub").textContent = (HF[1] + " · индикативно").split(" · ").join(String.fromCharCode(160) + "· ");
   // «Изменение за день» дублируется в шапке (quote-chg) и в метриках. У всех
@@ -1520,7 +1343,6 @@
       const m = move ? +move.value : 0;
       if (mvOut) mvOut.textContent = (m >= 0 ? "+" : "") + m + "%";
       const payout = nominal * S.calc.pct(inst, m) / 100, net = payout - amount;
-      if (scrubSet && mode === "payoff") scrubSet(m);
       payoutEl.textContent = S.fmtInt(Math.round(payout)) + " ₽";
       // Ноль — без знака и без цвета: «+0 ₽» зелёным читался как доход
       const n0 = Math.round(net);
@@ -1570,19 +1392,14 @@
     document.getElementById("chart-caption").textContent = cap;
     // SVG без текстовой альтернативы (WCAG 1.1.1) → контейнер role=img + подпись
     const chartEl = document.getElementById("chart");
+    PU.unscrub(chartEl);
     chartEl.innerHTML = m === "payoff" ? content.payoff() : chartUnderlying();
-    chartEl.classList.remove("scr");
     if (m === "payoff") mountScrub(); else scrubSet = null;
     const sh = document.getElementById("scrub-hint"); if (sh) sh.hidden = !(m === "payoff" && scrubSet);
     if (DESK && m === "payoff" && scrubSet) {
-      const rg = chartGeo().rg;
-      chartEl.setAttribute("role", "slider");
-      chartEl.setAttribute("aria-valuemin", String(rg.min));
-      chartEl.setAttribute("aria-valuemax", String(rg.max));
+      // role=slider, границы и текущее значение ставит PayoffUI.scrub
       chartEl.setAttribute("aria-label", "Диаграмма выплат: ход базового актива к дате расчёта. Стрелки меняют сценарий. " + cap);
     } else {
-      chartEl.removeAttribute("tabindex"); chartEl.onkeydown = null;
-      ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"].forEach((a) => chartEl.removeAttribute(a));
       chartEl.setAttribute("role", "img");
       chartEl.setAttribute("aria-label", (m === "payoff" ? "Диаграмма выплат. " : "График базового актива. ") + cap);
     }
