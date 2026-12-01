@@ -761,6 +761,70 @@
     .mx-sheet, .mx-sheet.on { transition:none; transform:none; }
     .mx-dots i { transition:none; }
   }
+
+  /* ══ ГЛАВНАЯ 2.0 — стенд 01.12.2026 («Нравится, дальше», пункт 9 разбора дизайна) ══
+     Из тех же деталей, что карточка и доска. Компьютер (≥1100): справа в герое продукт
+     дня — главная цифра, график выплаты с зонами, точка за мышью, расчёт на вход;
+     свечей и макета телефона «События» нет. На всём компьютере оранжевый остаётся у
+     одной кнопки «Открыть доску»: подписи, рамки и цифры ленты — светом. Телефон
+     (вкладки, html.tg-on) этот блок не трогает. */
+  .hday { display: none; }
+  @media (min-width: 1100px) {
+    html.hd-on:not(.tg-on) .bg-market, html.hd-on:not(.tg-on) #hevslot { display: none; }
+    html.hd-on:not(.tg-on) .hero { display: grid; grid-template-columns: minmax(0, 1fr) 560px; grid-template-rows: 1fr auto auto auto 1fr;
+      column-gap: 56px; align-items: end; padding: 34px 0 30px; }
+    html.hd-on:not(.tg-on) .hero > h1 { grid-column: 1; grid-row: 2; }
+    html.hd-on:not(.tg-on) .hero > .sub { grid-column: 1; grid-row: 3; }
+    html.hd-on:not(.tg-on) .hero > .coop { grid-column: 1; grid-row: 4; }
+    html.hd-on:not(.tg-on) .hday { display: block; grid-column: 2; grid-row: 1 / -1; align-self: center;
+      border: 1px solid var(--line); border-radius: 2px; background: rgba(255,255,255,0.025); padding: 18px 20px 14px; }
+    .hd-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+    .hd-n { min-width: 0; }
+    .hd-n a { display: block; font-family: var(--display); font-size: 1.125rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; color: var(--tx); text-wrap: balance; }
+    .hd-n a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(242,243,247,.4); }
+    .hd-m { display: block; margin-top: 6px; font-size: 0.78125rem; color: var(--mut); }
+    .hd-f { flex: none; text-align: right; }
+    .hd-f .q, .hd-f { font-family: var(--m); font-size: 2.75rem; font-weight: 500; line-height: .9; letter-spacing: -0.04em; white-space: nowrap; }
+    .hd-f .q-dec { font-size: .45em; letter-spacing: -0.02em; }
+    .hd-f i { display: block; margin-top: 8px; font-family: var(--f); font-style: normal; font-size: 0.75rem; line-height: 1.35;
+      letter-spacing: 0; color: var(--mut); white-space: normal; max-width: 190px; margin-left: auto; }
+    .hd-ch { margin-top: 8px; }
+    .hd-ch svg { display: block; width: 100%; height: auto; }
+    .hd-ro { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--rule-soft); font-size: 0.78125rem; color: var(--mut); }
+    .hd-ro b { font-family: var(--m); font-weight: 500; color: var(--tx); margin-left: 4px; }
+    .hd-ft { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .hd-pg { display: inline-flex; align-items: center; gap: 4px; font-family: var(--m); font-size: 0.75rem; color: var(--mut); }
+    .hd-pg button { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 2px; background: none; color: var(--tx); font-size: 1.05rem; line-height: 1; cursor: pointer; }
+    .hd-pg button:hover { border-color: rgba(242,243,247,.4); }
+    .hd-pg span { padding: 0 6px; }
+    .hd-go { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 500; color: var(--tx);
+      border: 1px solid rgba(242,243,247,.26); border-radius: 2px; padding: 8px 13px; }
+    .hd-go:hover { background: rgba(255,255,255,.06); }
+  }
+  @media (min-width: 1100px) and (max-width: 1279px) {
+    html.hd-on:not(.tg-on) .hero { grid-template-columns: minmax(0, 1fr) 470px; column-gap: 40px; }
+  }
+  .om .ocv { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border: 1px solid var(--line); border-radius: 2px; margin-bottom: 10px; }
+  .om:hover .ocv { border-color: rgba(242,243,247,.28); }
+  /* Один оранжевый на экран компьютера — «Открыть доску» */
+  @media (min-width: 861px) {
+    html:not(.tg-on) .coop a { color: var(--tx); border-color: rgba(242,243,247,.22); }
+    html:not(.tg-on) .coop a:hover { background: rgba(255,255,255,.06); color: var(--tx); border-color: rgba(242,243,247,.42); }
+    html:not(.tg-on) .tape-cap { color: var(--mut); }
+    html:not(.tg-on) .tape-cap .tdot { background: var(--tx); box-shadow: none; animation: none; }
+    html:not(.tg-on) .tape-box { border-left-color: var(--line); }
+    html:not(.tg-on) .tape .qt { color: var(--tx); }
+    html:not(.tg-on) .launch .launch-go { color: var(--mut); }
+    html:not(.tg-on) .launch:hover .tape-box { border-color: rgba(242,243,247,.3); }
+    html:not(.tg-on) .prow { border-left-color: var(--rule-soft); }
+    html:not(.tg-on) .prow:hover { border-color: rgba(242,243,247,.26); }
+    html:not(.tg-on) .ost.upn { color: var(--tx); border-color: rgba(242,243,247,.3); }
+    html:not(.tg-on) .endcta a, html:not(.tg-on) .mnone a { color: var(--tx); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(242,243,247,.3); }
+    html:not(.tg-on) .in-mc.accent { border-color: var(--line); }
+    html:not(.tg-on) .in-mc em, html:not(.tg-on) .in-hint a, html:not(.tg-on) .in-line a { color: var(--tx); }
+    html:not(.tg-on) .nav-about { color: var(--mut) !important; border-color: rgba(242,243,247,.22) !important; }
+    html:not(.tg-on) .ca-dock-go { background: #22243B !important; color: #F2F3F7 !important; }
+  }
 </style>
 <script src="metrika.js?v=10" defer></script>
 <script>
@@ -1343,6 +1407,7 @@
       <a href="partners.html#ag">Агентами и партнёрами<svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div id="hevslot"></div>
+    <div class="hday" id="hday" hidden></div>
   </section>
 
   <!-- Телефон (≤860px): экраны после первого (продукт дня, размещение, ставки,
@@ -1433,6 +1498,7 @@
 <script src="data/morning.js?v=1"></script>
 <script src="data/events.js?v=15"></script>
 <script src="data/talks.js?v=5"></script>
+<script src="payoff-ui.js?v=1"></script>
 <script>
   // Утренний обзор больше НЕ зашит в страницу — он приезжает из data/morning.js,
   // который пишет бот. Дата там в ISO, свежесть считается ниже в коде.
@@ -1938,6 +2004,7 @@
         .filter(function (p) { return p[1]; })
         .map(function (p) { return p[0] + ' <b>' + esc(p[1]) + '</b>'; }).join(" · ");
       return '<a class="om" href="offerings.html#' + encodeURIComponent(o.id) + '">' +
+        (o.hero && o.hero.cover ? '<img class="ocv" src="' + esc(o.hero.cover) + '" alt="" loading="lazy">' : "") +
         '<span class="ok">' + esc(o.kind || "") + '</span><span class="on">' + esc(o.name) + '</span>' +
         '<span class="r2"><span class="ost ' + (o.status === "live" ? "live" : "upn") + '">' + esc(o.statusLabel || "") + '</span>' +
         '<span class="ops">' + ps + '</span></span></a>';
@@ -2165,6 +2232,87 @@
         if (legacyCopy(url)) done(btn); else say(url, true);
       }
     });
+  })();
+</script>
+<script>
+  // ── Главная 2.0 (стенд 01.12.2026, пункт 9 разбора) ──
+  // Компьютер: справа в герое — продукт дня на языке карточки: главная цифра, график
+  // выплаты с зонами дохода и убытка, точка идёт за мышью, расчёт на минимальный вход.
+  // Заменяет свечи (рисовали рыночный шум, а продаём формулу) и макет телефона
+  // «События». Пятёрка — та же, что в колонке «Актуальные продукты» (window.soDay);
+  // наведение на строку колонки показывает её продукт здесь. Телефон (вкладки) не трогаем.
+  (function () {
+    var S = window.SITE, PU = window.PayoffUI, host = document.getElementById("hday");
+    if (!S || !PU || !host || document.documentElement.classList.contains("tg-on") || !window.matchMedia("(min-width: 1100px)").matches) return;
+    var day = window.soDay ? window.soDay() : { items: [] };
+    var items = (day.items || []).filter(function (r) { return r && r.type !== "discount" && S.calc.move(r); });
+    if (!items.length) return;
+    var M = window.MORNING || {}, cur = -1, introDone = false;
+    var C = { line: "#F2F3F7", gold: "#E9C49B", grid: "rgba(255,255,255,0.07)", axis: "rgba(255,255,255,0.17)",
+      lab: "rgba(242,243,247,0.5)", lab2: "rgba(242,243,247,0.8)" };
+    var O = { W: 560, H: 200, colors: C, padL: 50, padR: 14, padT: 22, padB: 46, font: 12, xCount: 5, yCount: 4 };
+    var AR = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function esc(s) { return S.esc ? S.esc(s) : String(s == null ? "" : s); }
+    // Подпись: «Продукт дня» — только при сегодняшнем обзоре, иначе «Актуальный продукт»
+    var age = null;
+    if (M.date) { var p = String(M.date).split("-").map(Number), t = new Date();
+      age = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(p[0], p[1] - 1, p[2])) / 864e5); }
+    var dm = M.date ? M.date.split("-").reverse().slice(0, 2).join(".") : "";
+    var kicker = day.derived ? "По темам обзора" + (dm ? " " + dm : "") : age === 0 ? "Продукт дня" : dm ? "Из обзора " + dm : "Актуальный продукт";
+
+    function readout(r, m) {
+      var nom = Number(r.minNom) || 1e6, ent = PU.entry(r) || nom, pay = nom * S.calc.pct(r, m) / 100, net = Math.round(pay - ent);
+      var bk = S.basketOf(r), u = bk.on ? bk.Nom : r.underlying;
+      return '<span class="k">' + esc(u) + ' <b>' + (m >= 0 ? "+" : "−") + Math.abs(m) + '%</b></span>' +
+        '<span class="k">выплата <b>' + S.fmtInt(Math.round(pay)) + ' ₽</b></span>' +
+        '<span class="k">результат <b style="color:' + (net > 0 ? "var(--up)" : net < 0 ? "#E0705A" : "var(--mut)") + '">' +
+          (net > 0 ? "+" : net < 0 ? "−" : "") + S.fmtInt(Math.abs(net)) + ' ₽</b></span>';
+    }
+    function draw(i) {
+      if (i === cur) return;
+      cur = i;
+      var r = items[i], HF = PU.hero(r), href = "instrument.html?id=" + encodeURIComponent(r.id), rg = S.calc.move(r);
+      var sp = String.fromCharCode(160);
+      host.innerHTML =
+        '<div class="hd-top">' +
+          '<div class="hd-n"><a href="' + href + '">' + esc(r.name) + '</a>' +
+            '<span class="hd-m">' + kicker + (PU.entry(r) ? " · " + PU.fromRub(PU.entry(r)) : "") + '</span></div>' +
+          '<div class="hd-f">' + (HF.v != null ? S.quoteBig(+HF.v) : "") +
+            '<i>' + (HF.label + " · индикативно").split(" · ").map(function (s) { return s.split(" ").join(sp); }).join(sp + "· ") + '</i></div>' +
+        '</div>' +
+        '<div class="hd-ch" role="img" aria-label="График выплаты: ' + esc(r.name) + '">' + PU.zones(S.payoffChart(r, O), r, O) + '</div>' +
+        '<input class="hd-mv" type="range" min="' + rg.min + '" max="' + rg.max + '" value="' + rg.val + '" step="1" hidden>' +
+        '<div class="hd-ro" aria-live="polite"></div>' +
+        '<div class="hd-ft">' +
+          (items.length > 1 ? '<span class="hd-pg"><button type="button" data-d="-1" aria-label="Предыдущий продукт">‹</button>' +
+            '<span>' + (i + 1) + ' / ' + items.length + '</span><button type="button" data-d="1" aria-label="Следующий продукт">›</button></span>' : '<span></span>') +
+          '<a class="hd-go" href="' + href + '">Открыть продукт' + AR + '</a>' +
+        '</div>';
+      var ch = host.querySelector(".hd-ch"), mv = host.querySelector(".hd-mv"), ro = host.querySelector(".hd-ro");
+      mv.addEventListener("input", function () { ro.innerHTML = readout(r, +mv.value); });
+      ro.innerHTML = readout(r, +mv.value);
+      PU.scrub(ch, r, O, { desk: true, input: mv, intro: !introDone });
+      introDone = true;
+    }
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-d]") : null;
+      if (!b) return;
+      var had = document.activeElement === b, d = +b.getAttribute("data-d");
+      draw((cur + d + items.length) % items.length);
+      if (had) { var nb = host.querySelector('[data-d="' + d + '"]'); if (nb) nb.focus(); }
+    });
+    // Наведение на строку «Актуальных продуктов» показывает её продукт в герое
+    var mp = document.getElementById("mprod");
+    if (mp) mp.addEventListener("mouseover", function (e) {
+      var a = e.target.closest ? e.target.closest(".prow .pmain") : null;
+      if (!a) return;
+      var id = decodeURIComponent((/id=([^&]+)/.exec(a.getAttribute("href") || "") || [])[1] || "");
+      var k = items.findIndex(function (r) { return r.id === id; });
+      if (k >= 0) draw(k);
+    });
+    host.hidden = false;
+    document.documentElement.classList.add("hd-on");
+    draw(0);
   })();
 </script>
 <script src="intro.js?v=7"></script>
