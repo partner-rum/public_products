@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-01 10:32",
+  "updated": "2026-12-01 13:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -19,82 +19,82 @@ window.RATES = {
       "id": "RUSFAR",
       "term": "овернайт",
       "days": 1,
-      "rate": 14.08
+      "rate": 14.13
     },
     {
       "id": "RUSFAR1W",
       "term": "1 неделя",
       "days": 7,
-      "rate": 14.03
+      "rate": 14.05
     },
     {
       "id": "RUSFAR2W",
       "term": "2 недели",
       "days": 14,
-      "rate": 14.01
+      "rate": 14.04
     },
     {
       "id": "RUSFAR1M",
       "term": "1 месяц",
       "days": 30,
-      "rate": 13.99
+      "rate": 14.05
     },
     {
       "id": "RUSFAR3M",
       "term": "3 месяца",
       "days": 90,
-      "rate": 14.08
+      "rate": 14.12
     }
   ],
   "funds": [
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.778,
+      "price": 14.779,
       "ter": 0.2,
-      "rate": 13.88
+      "rate": 13.93
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
       "price": 136.51,
       "ter": 0.2,
-      "rate": 13.88
+      "rate": 13.93
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
       "price": 2.1467,
       "ter": 0.29,
-      "rate": 13.79
+      "rate": 13.84
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 19.9725,
+      "price": 19.9735,
       "ter": 0.3,
-      "rate": 13.78
+      "rate": 13.83
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.341,
+      "price": 161.346,
       "ter": 0.3,
-      "rate": 13.78
+      "rate": 13.83
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 182.62,
+      "price": 182.65,
       "ter": 0.69,
-      "rate": 13.39
+      "rate": 13.44
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 168.83,
+      "price": 168.78,
       "ter": 1.15,
-      "rate": 12.93
+      "rate": 12.98
     }
   ],
   "ofz": [
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.18,
-      "rate": 12.93
+      "rate": 13.07
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.85,
-      "rate": 13.71
+      "rate": 13.9
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.13,
-      "rate": 13.63
+      "rate": 13.69
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.46,
-      "rate": 14.78
+      "rate": 14.86
     }
   ],
   "deposits": [
@@ -209,6 +209,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Совкомбанк",
+      "name": "Социальный",
+      "rate": 20.0,
+      "kind": "deposit",
+      "termMonths": 12,
+      "daysFrom": 365,
+      "daysTo": 365,
+      "minAmount": 1,
+      "url": "https://finuslugi.ru/vklady/sovcombank_socialnyj",
+      "promo": true,
+      "floating": false,
+      "refill": true,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "ВТБ",
       "name": "Выгодное начало",
       "rate": 20.0,
@@ -237,22 +253,6 @@ window.RATES = {
       "promo": true,
       "floating": false,
       "refill": false,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "Совкомбанк",
-      "name": "Социальный",
-      "rate": 20.0,
-      "kind": "deposit",
-      "termMonths": 12,
-      "daysFrom": 365,
-      "daysTo": 365,
-      "minAmount": 1,
-      "url": "https://finuslugi.ru/vklady/sovcombank_socialnyj",
-      "promo": true,
-      "floating": false,
-      "refill": true,
       "capitalization": false,
       "feature": null
     },
@@ -465,6 +465,38 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Банк «Санкт-Петербург»",
+      "name": "Пенсионный (% в конце срока)",
+      "rate": 15.2,
+      "kind": "deposit",
+      "termMonths": 3,
+      "daysFrom": 31,
+      "daysTo": 1097,
+      "minAmount": 10000,
+      "url": "https://finuslugi.ru/vklady/bank_sankt_peterburg_pensionnyj_procenty_v_konce_sroka",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "ОЗОН Банк",
+      "name": "Накопительный счет",
+      "rate": 15.1,
+      "kind": "saving",
+      "termMonths": 0,
+      "daysFrom": 1,
+      "daysTo": 61,
+      "minAmount": 1,
+      "url": "https://finuslugi.ru/vklady/ozon_bank_nakopitelnyj_schet",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
       "bank": "Газпромбанк",
       "name": "ГПБ-счет (на минимальный остаток)",
       "rate": 15.0,
@@ -529,22 +561,6 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "ЛОКО-Банк",
-      "name": "«Локо-Счет Плюс» на ежедневный остаток",
-      "rate": 14.25,
-      "kind": "saving",
-      "termMonths": 0,
-      "daysFrom": 1,
-      "daysTo": 61,
-      "minAmount": 100001,
-      "url": "https://finuslugi.ru/vklady/loko_bank_loko_schet_plyus_na_ezhednevnyj_ostatok_",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
-    },
-    {
       "bank": "Примсоцбанк",
       "name": "Спринт 4",
       "rate": 14.2,
@@ -554,6 +570,22 @@ window.RATES = {
       "daysTo": 122,
       "minAmount": 10000,
       "url": "https://finuslugi.ru/vklady/primsocbank_sprint_4",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "БыстроБанк",
+      "name": "Отличный старт плюс",
+      "rate": 14.2,
+      "kind": "deposit",
+      "termMonths": 4,
+      "daysFrom": 120,
+      "daysTo": 380,
+      "minAmount": 10000,
+      "url": "https://finuslugi.ru/vklady/bystrobank_otlichnyj_start",
       "promo": false,
       "floating": false,
       "refill": false,
@@ -657,6 +689,22 @@ window.RATES = {
       "feature": "Для новых накоплений"
     },
     {
+      "bank": "ЛОКО-Банк",
+      "name": "Новые деньги (онлайн)",
+      "rate": 13.8,
+      "kind": "deposit",
+      "termMonths": 6,
+      "daysFrom": 100,
+      "daysTo": 1100,
+      "minAmount": 300000,
+      "url": "https://finuslugi.ru/vklady/loko_bank_novye_dengi_onlajn",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Газпромбанк",
       "name": "ГПБ-счет (на ежедневный остаток)",
       "rate": 13.75,
@@ -753,22 +801,6 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "РосДорБанк",
-      "name": "ONLINE-Ключевая минус 0,5%",
-      "rate": 13.5,
-      "kind": "deposit",
-      "termMonths": 6,
-      "daysFrom": 62,
-      "daysTo": 546,
-      "minAmount": 100000,
-      "url": "https://finuslugi.ru/vklady/rosdorbank_online_klyuchevaya_minus_0_5",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
-    },
-    {
       "bank": "ЛОКО-Банк",
       "name": "«Локо-Счет Плюс» на минимальный остаток",
       "rate": 13.5,
@@ -778,6 +810,22 @@ window.RATES = {
       "daysTo": 61,
       "minAmount": 100000,
       "url": "https://finuslugi.ru/vklady/loko_bank_loko_schet_na_minimalnyj_ostatok",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "РосДорБанк",
+      "name": "ONLINE-Ключевая минус 0,5%",
+      "rate": 13.5,
+      "kind": "deposit",
+      "termMonths": 6,
+      "daysFrom": 62,
+      "daysTo": 546,
+      "minAmount": 100000,
+      "url": "https://finuslugi.ru/vklady/rosdorbank_online_klyuchevaya_minus_0_5",
       "promo": false,
       "floating": false,
       "refill": true,
@@ -842,6 +890,38 @@ window.RATES = {
       "daysTo": 0,
       "minAmount": 30000000,
       "url": "https://finuslugi.ru/vklady/bank_perm_novye_dengi",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "Банк Пермь",
+      "name": "Новые деньги",
+      "rate": 13.1,
+      "kind": "deposit",
+      "termMonths": 9,
+      "daysFrom": 1,
+      "daysTo": 0,
+      "minAmount": 30000000,
+      "url": "https://finuslugi.ru/vklady/bank_perm_novye_dengi",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "Банк «Кубань Кредит»",
+      "name": "Ключевой VIP",
+      "rate": 13.1,
+      "kind": "deposit",
+      "termMonths": 9,
+      "daysFrom": 181,
+      "daysTo": 545,
+      "minAmount": 50000000,
+      "url": "https://finuslugi.ru/vklady/bank_kuban_kredit_klyuchevoj_vip",
       "promo": false,
       "floating": false,
       "refill": true,
