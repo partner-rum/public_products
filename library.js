@@ -1070,6 +1070,12 @@
     current = id;
     art.innerHTML = articleHTML(id);
     art.style.setProperty("--fc", FAM[famOf(id)].color);
+    // Иллюстрация серии в шапке — своя у каждой статьи (ill.js); при смене статьи проявляется
+    var pa = document.getElementById("ph-art");
+    if (pa && window.RumIll && pa.getAttribute("data-id") !== id) {
+      pa.innerHTML = RumIll.svg(id); pa.setAttribute("data-id", id);
+      pa.classList.remove("swap"); void pa.offsetWidth; pa.classList.add("swap");
+    }
     bindArticle(id);
     animate(art);
     document.querySelectorAll(".toc-i").forEach(function (el) {

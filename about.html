@@ -31,8 +31,8 @@
      Метку ?v= ставит make_library.py по содержимому файлов; он же собирает страницы
      статей из этой страницы. После правки about.html, library.js или library.css —
      python make_library.py -->
-<link href="library.css?v=4efba2fd" rel="stylesheet">
-<link rel="preload" href="library.js?v=ef6128c2" as="script">
+<link href="library.css?v=1971b311" rel="stylesheet">
+<link rel="preload" href="library.js?v=28089ab5" as="script">
 <script>
   // Телефон: список статей и статья — два экрана. Класс ставится до первой отрисовки,
   // иначе страница статьи на мгновение показывалась целиком, с вводной и оглавлением.
@@ -74,6 +74,8 @@
   <h1>Как это работает</h1>
   <p>Сначала базовые бумаги, из которых всё собрано, затем сами продукты. По каждому: как устроен, профиль выплаты, риск и когда уместен.</p>
   <p class="maplink">Все типы рынка с формулами выплат — в <a href="map.html">карте структурных продуктов ↗</a></p>
+  <!-- Иллюстрация открытой статьи (серия «конструкции выплаты», ill.js) — только компьютер -->
+  <div class="ph-art" id="ph-art" aria-hidden="true"></div>
 </section>
 
 <section class="wrap principles">
@@ -113,7 +115,8 @@
 <script src="data/instruments.js"></script>
 <script src="data/market.js"></script>
 <script src="market-lib.js?v=9"></script>
-<script src="library.js?v=ef6128c2"></script>
+<script src="ill.js?v=1"></script>
+<script src="library.js?v=28089ab5"></script>
 <script src="chat.js?v=34"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
