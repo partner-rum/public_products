@@ -1,0 +1,307 @@
+// payoff-ui.js — «язык формы выплаты», общий для доски (board.html) и карточки
+// продукта (instrument.html). Стенд 01.12.2026, пункты 1–6 разбора дизайна.
+//
+// Что здесь: значок формы выплаты (тот же, что в «Продуктах» на телефоне, tabs.js),
+// сумма входа «от N ₽», главная цифра продукта, зоны дохода и убытка на большом
+// графике, ведение точки мышью / пальцем / клавиатурой и сцена входа графика.
+// Своей математики нет: выплата — SITE.calc.pct, границы — SITE.calc.move,
+// кадр — тот же, что строит SITE.payoffChart (data/lib.js). Разойтись они не могут.
+(function () {
+  "use strict";
+  var S = window.SITE;
+  if (!S || !S.calc) return;
+
+  // Цвет семейства — как в Библиотеке (FAM в about.html) и в tabs.js
+  var FAMC = { warrant: "#E0A24A", digital: "#E0A24A", protection: "#4F86E6", discount: "#5E9B82",
+    autocall: "#46A9A0", revconv: "#C77FA1", rcdigital: "#C77FA1", booster: "#E0705A" };
+  function rgba(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+  }
+
+  // ── Значок формы выплаты ────────────────────────────────────────────────────
+  // Линия строится той же calc.pct, что большие графики: «клюшка» у CALL, полка у
+  // колл-спреда, ступенька у купонного варранта, пол у защиты. Пунктир — цена
+  // входа: что под ним, то убыток.
+  function glyphPaths(r) {
+    var rg = S.calc.move(r);
+    if (!rg) return '<path d="M8 29.5C16 28.5 25 22 34 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M7 13H35" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="2 3"/>';
+    var n = 40, v = [];
+    for (var i = 0; i <= n; i++) v.push(S.calc.pct(r, rg.min + (rg.max - rg.min) * i / n));
+    var cost = S.isAtPar(r) ? 100 : Number(r.quote) || 0;
+    var lo = Math.min.apply(null, v.concat([cost])), hi = Math.max.apply(null, v.concat([cost])), sp = hi - lo || 1;
+    function yy(val) { return (30 - 17 * (val - lo) / sp).toFixed(1); }
+    return '<path d="M7 ' + yy(cost) + 'H35" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="2 3"/>' +
+      '<path d="' + v.map(function (y, i) { return (i ? "L" : "M") + (8 + 26 * i / n).toFixed(1) + " " + yy(y); }).join("") +
+      '" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  var GLC = {};
+  function glyph(r) {
+    var key = r.id || JSON.stringify(r);
+    if (!GLC[key]) {
+      var c = FAMC[r.type] || "#8A93A6";
+      GLC[key] = '<span class="pu-gl" aria-hidden="true" style="color:' + c + ";background:" + rgba(c, 0.13) +
+        '"><svg viewBox="0 0 42 42" fill="none">' + glyphPaths(r) + "</svg></span>";
+    }
+    return GLC[key];
+  }
+  // Значок ТИПА (для фильтра) — форма первого продукта этого типа на доске;
+  // у варрантов — обычного CALL, а не колл-спреда или пута
+  function typeGlyph(t) {
+    var all = S.INSTRUMENTS || [], r = null;
+    if (t === "warrant") r = all.filter(function (x) { return x.type === "warrant" && x.structure !== "cs" && x.structure !== "put" && !S.basketOf(x).on; })[0];
+    if (!r) r = all.filter(function (x) { return x.type === t && !S.basketOf(x).on; })[0] || all.filter(function (x) { return x.type === t; })[0];
+    if (!r) return "";
+    var c = FAMC[t] || "#8A93A6";
+    return '<svg class="pu-tg" viewBox="5 9 32 24" fill="none" aria-hidden="true" style="color:' + c + '">' + glyphPaths(r) + "</svg>";
+  }
+
+  // ── Сумма входа ─────────────────────────────────────────────────────────────
+  // Сколько денег нужно на минимальный номинал. У варранта и купонного варранта
+  // платится премия, у дисконтной — цена; остальные покупаются по номиналу.
+  // Округляем ВВЕРХ: «от» не должно занижать. Расчёты на витрине — в рублях.
+  function entry(r) {
+    var nom = Number(r.minNom);
+    if (!(nom > 0)) return 0;
+    var pct = r.type === "warrant" || r.type === "digital" || r.type === "discount" ? Number(r.quote) : 100;
+    return pct > 0 ? nom * pct / 100 : 0;
+  }
+  function fromRub(v) {
+    if (!(v > 0)) return "";
+    if (v >= 1e6) return "от " + String(Math.ceil(v / 1e5) / 10).replace(".", ",") + " млн ₽";
+    return "от " + Math.ceil(v / 1000) + " тыс ₽";
+  }
+
+  // ── Главная цифра продукта ──────────────────────────────────────────────────
+  // Та, за которой продукт покупают: участие · коэффициент · купон · цена · премия.
+  // kind — чтобы страница убрала её дубль из своих параметров.
+  function hero(r) {
+    var q = r.quote, r2 = function (n) { return Math.round(n * 100) / 100; };
+    if (r.type === "protection" && r.participation != null) return { v: r2(r.participation * 100), label: "участие в росте", kind: "part" };
+    if (r.type === "protection") return { v: r.protectionPct != null ? r.protectionPct : 100, label: "защита капитала", kind: "prot" };
+    if (r.type === "booster") return { v: r.ku || q, label: "коэффициент участия", kind: "ku" };
+    if (r.type === "autocall") return { v: r.couponPa != null ? r.couponPa : q, label: "условный купон · % годовых", kind: "cpn" };
+    if (r.type === "revconv") return { v: r.couponPa != null ? r.couponPa : q, label: "купон · % годовых", kind: "cpn" };
+    if (r.type === "rcdigital") return { v: S.rcdCoupon(r), label: "купон за срок · % номинала", kind: "cpn" };
+    if (r.type === "discount") return { v: q, label: "цена · % номинала", kind: "price" };
+    return { v: q, label: "премия · % номинала", kind: "prem" };
+  }
+
+  // ── Геометрия графика ───────────────────────────────────────────────────────
+  // Повторяет кадр SITE.payoffChart: те же границы хода, тот же запас по Y
+  function geo(r, o) {
+    var rg = S.calc.move(r);
+    if (!rg || r.type === "discount") return null;
+    var base = r.type === "warrant" ? 0 : r.type === "digital" ? (r.floorPct || 0) : 100;
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i <= 240; i++) { var v = S.calc.pct(r, rg.min + (rg.max - rg.min) * i / 240); if (v < lo) lo = v; if (v > hi) hi = v; }
+    var pad = Math.max(6, (hi - lo) * 0.14);
+    var yMin = Math.max(0, Math.min(lo, base) - pad), yMax = hi + pad * (o.headroom || 1.6);
+    var L = o.padL != null ? o.padL : 58, R = o.padR != null ? o.padR : 26, T = o.padT != null ? o.padT : 20, B = o.padB != null ? o.padB : 48;
+    var W = o.W, H = o.H;
+    return { W: W, H: H, T: T, B: B, L: L, R: R, rg: rg,
+      x: function (lvl) { return L + ((lvl - (100 + rg.min)) / (rg.max - rg.min)) * (W - L - R); },
+      move: function (px) { return rg.min + ((px - L) / (W - L - R)) * (rg.max - rg.min); },
+      y: function (v) { return H - B - ((v - yMin) / (yMax - yMin)) * (H - T - B); } };
+  }
+  function entryPct(r) { return S.isAtPar(r) ? 100 : (r.quote || 0); }
+
+  // ── Зоны дохода и убытка ───────────────────────────────────────────────────
+  // Между линией выплаты и ценой входа: выше — доход (зелёная заливка), ниже —
+  // убыток (диагональная штриховка). Вставляются под кадр; линию выплаты
+  // помечаем классом pf-line для сцены входа.
+  var zid = 0;
+  function zones(svg, r, o) {
+    var g = geo(r, o);
+    if (!g) return svg;
+    var rg = g.rg, pts = [];
+    for (var i = 0; i <= 240; i++) { var m = rg.min + (rg.max - rg.min) * i / 240; pts.push([g.x(100 + m), g.y(S.calc.pct(r, m))]); }
+    var yE = Math.max(g.T, Math.min(g.H - g.B, g.y(entryPct(r))));
+    var x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+    var d = "M" + x0.toFixed(1) + " " + yE.toFixed(1) + pts.map(function (p) { return " L" + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("") +
+      " L" + x1.toFixed(1) + " " + yE.toFixed(1) + " Z";
+    var id = "pz" + (++zid);
+    var defs = "<defs>" +
+      '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="' + g.T + '" x2="0" y2="' + yE.toFixed(1) + '">' +
+        '<stop offset="0" stop-color="#55C08A" stop-opacity="0.32"/><stop offset="1" stop-color="#55C08A" stop-opacity="0.05"/></linearGradient>' +
+      '<pattern id="' + id + 'h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<rect width="7" height="7" fill="#E0705A" fill-opacity="0.08"/><line x1="0" y1="0" x2="0" y2="7" stroke="#E0705A" stroke-opacity="0.6" stroke-width="1.3"/></pattern>' +
+      '<clipPath id="' + id + 'u"><rect x="0" y="0" width="' + g.W + '" height="' + yE.toFixed(1) + '"/></clipPath>' +
+      '<clipPath id="' + id + 'd"><rect x="0" y="' + yE.toFixed(1) + '" width="' + g.W + '" height="' + (g.H - yE).toFixed(1) + '"/></clipPath>' +
+      "</defs>";
+    var zone = '<g class="pf-zone"><path d="' + d + '" fill="url(#' + id + 'g)" clip-path="url(#' + id + 'u)"/>' +
+      '<path d="' + d + '" fill="url(#' + id + 'h)" clip-path="url(#' + id + 'd)"/></g>';
+    var open = svg.indexOf(">") + 1;
+    var out = svg.slice(0, open) + defs + zone + svg.slice(open);
+    var k = out.lastIndexOf("<path ");                          // линия выплаты рисуется последней
+    out = out.slice(0, k) + '<path class="pf-line" pathLength="1" ' + out.slice(k + 6);
+    return out.replace('stroke-width="2.5" stroke-linejoin', 'stroke-width="2.8" stroke-linejoin');
+  }
+
+  // ── Ведение точки по графику ───────────────────────────────────────────────
+  // opt.input — ползунок калькулятора (#calc-move): точка и расчёт под графиком
+  // двигаются вместе, источник один. opt.desk — компьютер: точка идёт за мышью
+  // без нажатия, график — ползунок для клавиатуры. opt.intro — сцена входа.
+  // opt.active() — false, если на графике сейчас не выплата (вкладка актива).
+  function scrub(el, r, o, opt) {
+    opt = opt || {};
+    var g = geo(r, o);
+    if (!g || r.quote == null) return null;
+    var desk = !!opt.desk, input = opt.input || null, active = opt.active || function () { return true; };
+    var E = entryPct(r);
+    el.classList.add("pu-scr");
+    var ov = document.createElement("div");
+    ov.className = "pu-scrub"; ov.setAttribute("aria-hidden", "true");
+    ov.innerHTML = '<i class="l"></i><i class="d"></i><span></span>';
+    el.appendChild(ov);
+    var line = ov.children[0], dot = ov.children[1], tip = ov.children[2];
+    var buLabels = [].filter.call(el.querySelectorAll("text"), function (t) { return /^б\/у/.test(t.textContent); });
+    var cur = 0, run = null, drag = false;
+    function set(m) {
+      cur = m;
+      var k = el.clientWidth / g.W, v = S.calc.pct(r, m), px = g.x(100 + m) * k, py = g.y(v) * k;
+      line.style.left = px + "px"; line.style.top = g.T * k + "px"; line.style.height = (g.H - g.T - g.B) * k + "px";
+      dot.style.left = px + "px"; dot.style.top = py + "px";
+      tip.textContent = (m >= 0 ? "+" : "−") + Math.abs(m) + "% → " + S.fmtSmart(Math.round(v * 10) / 10) + "% ном.";
+      var w = tip.offsetWidth, cw = el.clientWidth;
+      tip.style.left = Math.max(w / 2 + 2, Math.min(cw - w / 2 - 2, px)) + "px";
+      tip.style.top = (py - 40 > (g.T + 4) * k ? py - 40 : py + 14) + "px";
+      var er = el.getBoundingClientRect();
+      buLabels.forEach(function (t) {
+        var b = t.getBoundingClientRect(), cx = b.left + b.width / 2 - er.left, cy = b.top + b.height / 2 - er.top;
+        t.style.opacity = Math.abs(cx - px) < 44 && Math.abs(cy - py) < 28 ? ".22" : "";
+      });
+      ov.dataset.st = v > E + 0.005 ? "up" : v < E - 0.005 ? "dn" : "";
+      if (desk) {
+        el.setAttribute("aria-valuenow", String(m));
+        el.setAttribute("aria-valuetext", "Ход актива " + tip.textContent);
+      }
+    }
+    function setMove(m) {
+      m = Math.max(g.rg.min, Math.min(g.rg.max, Math.round(m)));
+      if (input) { input.value = m; input.dispatchEvent(new Event("input")); } else set(m);
+    }
+    if (input) input.addEventListener("input", function () { set(+input.value); });
+    function at(e) {
+      var rc = el.getBoundingClientRect(), k = rc.width / g.W;
+      setMove(g.move((e.clientX - rc.left) / k));
+    }
+    function took() { if (run) run.stop(); if (opt.onUser) opt.onUser(); }
+    el.onpointerdown = function (e) {
+      if (!active()) return;
+      took(); drag = true;
+      try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      at(e);
+    };
+    el.onpointermove = function (e) {
+      if (!active()) return;
+      if (drag || (desk && e.pointerType === "mouse")) { took(); at(e); }
+    };
+    el.onpointerup = el.onpointercancel = function () { drag = false; };
+    if (desk) {
+      el.tabIndex = 0;
+      el.setAttribute("role", "slider");
+      el.setAttribute("aria-valuemin", String(g.rg.min));
+      el.setAttribute("aria-valuemax", String(g.rg.max));
+      el.onkeydown = function (e) {
+        if (!active()) return;
+        var st = e.shiftKey ? 5 : 1;
+        var m = e.key === "ArrowRight" || e.key === "ArrowUp" ? cur + st
+          : e.key === "ArrowLeft" || e.key === "ArrowDown" ? cur - st
+          : e.key === "Home" ? g.rg.min : e.key === "End" ? g.rg.max : null;
+        if (m == null) return;
+        e.preventDefault(); took(); setMove(m);
+      };
+    }
+    set(input ? +input.value : g.rg.val);
+    // Позиция точки считается от ширины графика. Паспорт рисуется и в скрытой
+    // панели (телефон: полноэкранный паспорт открывается после отрисовки), и окно
+    // меняет размер — пересчитываем, когда график получил или сменил размер.
+    if (el.__puRO) el.__puRO.disconnect();
+    if (window.ResizeObserver) { el.__puRO = new ResizeObserver(function () { if (el.clientWidth) set(cur); }); el.__puRO.observe(el); }
+    if (opt.intro) run = intro(el, g, setMove, function () { run = null; });
+    return { set: set, setMove: setMove, geo: g, stop: function () { if (run) run.stop(); } };
+  }
+  // Снять ведение с контейнера (переключили график на актив)
+  function unscrub(el) {
+    if (el.__puRO) { el.__puRO.disconnect(); el.__puRO = null; }
+    el.classList.remove("pu-scr", "pu-wait", "pu-draw");
+    el.onpointerdown = el.onpointermove = el.onpointerup = el.onpointercancel = el.onkeydown = null;
+    el.removeAttribute("tabindex");
+    ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"].forEach(function (a) { el.removeAttribute(a); });
+  }
+
+  // ── Сцена входа графика ────────────────────────────────────────────────────
+  // Линия дорисовывается, зоны и подписи проявляются, точка едет от старта (S₀)
+  // к рабочему сценарию. Запускается, когда график попал в кадр. Любое движение
+  // мыши, нажатие или клавиша её прерывают. По умолчанию всё видно: класс
+  // ожидания ставит скрипт, при reduced-motion и без IntersectionObserver сцены нет.
+  function intro(el, g, setMove, onEnd) {
+    var svg = el.querySelector("svg");
+    if (!svg || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.IntersectionObserver) return null;
+    var kids = [].slice.call(svg.children);
+    var ax = -1;
+    kids.forEach(function (n, i) { if (/rotate\(-90\)/.test(n.getAttribute("transform") || "")) ax = i; });
+    kids.forEach(function (n, i) {
+      if (i > ax && n.tagName.toLowerCase() !== "defs" && !n.classList.contains("pf-line") && !n.classList.contains("pf-zone")) n.classList.add("pf-ann");
+    });
+    el.classList.add("pu-wait");
+    var target = g.rg.val, from = Math.max(g.rg.min, Math.min(g.rg.max, 0));
+    var raf = 0, timer = 0, t0 = 0, done = false, io = null;
+    function end() {
+      done = true; clearTimeout(timer); cancelAnimationFrame(raf); if (io) io.disconnect();
+      el.classList.remove("pu-wait", "pu-draw");
+      if (onEnd) onEnd();
+    }
+    io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting || done) return;
+      io.disconnect();
+      setMove(from);
+      el.classList.remove("pu-wait"); el.classList.add("pu-draw");
+      timer = setTimeout(function () {
+        function step(t) {
+          if (done) return;
+          if (!t0) t0 = t;
+          var p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3);
+          setMove(from + (target - from) * e);
+          if (p < 1) raf = requestAnimationFrame(step); else end();
+        }
+        raf = requestAnimationFrame(step);
+      }, 900);
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return { stop: end };
+  }
+
+  // ── Стили модуля ───────────────────────────────────────────────────────────
+  var css =
+    ".pu-gl{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:2px}" +
+    ".pu-gl svg{width:100%;height:100%;display:block}" +
+    ".pu-tg{width:24px;height:18px;flex:none;display:block}" +
+    ".pu-scr{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:crosshair}" +
+    ".pu-scr:focus-visible{outline:2px solid #F2F3F7;outline-offset:6px}" +
+    ".pu-scrub{position:absolute;inset:0;pointer-events:none}" +
+    ".pu-scrub .l{position:absolute;width:0;border-left:1px dashed rgba(242,243,247,.42)}" +
+    ".pu-scrub .d{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#F2F3F7;" +
+      "box-shadow:0 0 0 4px #191A2F,0 0 0 5px rgba(242,243,247,.32)}" +
+    ".pu-scrub[data-st=up] .d{background:#55C08A}.pu-scrub[data-st=dn] .d{background:#E0705A}" +
+    ".pu-scrub span{position:absolute;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:2px;" +
+      "background:#F2F3F7;color:#191A2F;font:600 13px 'JetBrains Mono',Consolas,monospace;box-shadow:0 8px 22px rgba(0,0,0,.38)}" +
+    ".pu-wait .pf-line{stroke-dasharray:1 1.01;stroke-dashoffset:1}" +
+    ".pu-wait .pf-zone,.pu-wait .pf-ann,.pu-wait .pu-scrub{opacity:0}" +
+    ".pu-draw .pf-line{stroke-dasharray:1 1.01;animation:puDraw 1.1s cubic-bezier(.16,1,.3,1) both}" +
+    ".pu-draw .pf-zone{animation:puIn .8s .35s cubic-bezier(.16,1,.3,1) both}" +
+    ".pu-draw .pf-ann{animation:puIn .5s .7s ease-out both}" +
+    ".pu-draw .pu-scrub{animation:puIn .35s .8s ease-out both}" +
+    "@keyframes puDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}" +
+    "@keyframes puIn{from{opacity:0}to{opacity:1}}" +
+    "@media (prefers-reduced-motion:reduce){.pu-draw .pf-line,.pu-draw .pf-zone,.pu-draw .pf-ann,.pu-draw .pu-scrub{animation:none}}" +
+    "@media print{.pu-wait .pf-line{stroke-dashoffset:0}.pu-wait .pf-zone,.pu-wait .pf-ann,.pu-wait .pu-scrub{opacity:1}}";
+  var st = document.createElement("style");
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  window.PayoffUI = { FAMC: FAMC, glyph: glyph, typeGlyph: typeGlyph, entry: entry, fromRub: fromRub,
+    hero: hero, geo: geo, zones: zones, scrub: scrub, unscrub: unscrub };
+})();

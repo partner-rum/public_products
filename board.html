@@ -311,6 +311,162 @@
     .btn-solar { min-height: 44px; }
     .item { min-height: 48px; }
   }
+
+  /* ══ ДОСКА 2.0 — стенд 01.12.2026 («Нравится, дальше», пункт 6 разбора дизайна) ══
+     Каталог форм выплаты. Фильтры — двумя рядами над списком: базовый актив (срок и
+     валюта — списками справа) и форма выплаты со своей линией выплаты. В строке
+     списка — значок формы и сумма входа «от N ₽». На компьютере доска открывается
+     с продуктом: первым из продуктов дня. Паспорт — на языке новой карточки: главная
+     цифра, большой график с зонами дохода и убытка, точка идёт за мышью, расчёт на
+     сумму строкой под графиком, параметры строкой. Оранжевый на экране один —
+     «Отправить клиенту». Общие куски — payoff-ui.js. */
+  ::selection { background: rgba(240,110,8,.38); color: #fff; }
+  .head { align-items: center; }
+  .head .search { flex: 0 1 380px; min-width: 0; }
+  .fbar { display: flex; flex-direction: column; gap: 10px; margin: 0 0 22px; }
+  .frow { display: flex; align-items: center; gap: 16px; }
+  .frow > .chips { flex: 1 1 auto; min-width: 0; }
+  .fsel { display: flex; gap: 8px; flex: none; margin-left: auto; }
+  .sel { -webkit-appearance: none; appearance: none; height: 32px; border: 1px solid var(--border); border-radius: 2px; padding: 0 30px 0 12px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23F2F3F7' stroke-opacity='.6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+    font: 500 12.5px var(--f-body); color: var(--hushed); cursor: pointer; }
+  .sel:hover { color: var(--ink); border-color: rgba(242,243,247,.3); }
+  .sel:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .sel.on { color: var(--ink); border-color: rgba(242,243,247,.72); background-color: rgba(255,255,255,.08); }
+  .sel option { background: #22243B; color: #F2F3F7; }
+  .kf { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .kf .n { margin-left: 0; }
+  /* Выбор — светом, не оранжевым: оранжевый у действий */
+  .kf.active { border-color: rgba(242,243,247,.72); background: rgba(255,255,255,.08); }
+  .kinds .kf { gap: 6px; padding: 6px 10px 6px 8px; }
+  .kinds .pu-tg { width: 21px; height: 16px; }
+  .kinds .kf:not(.active) .pu-tg { opacity: .8; }
+  .list-top { justify-content: flex-start; align-items: center; gap: 16px; margin: 0 0 8px; }
+  .list-top .count { margin-right: auto; font-family: var(--f-body); font-size: 13px; color: var(--hushed); }
+  .list-top .cmp-chip { border: 0; background: none; padding: 2px 0; font-size: 12.5px; }
+  .list-top .cmp-chip.on { color: var(--ink); background: none; text-decoration: underline; text-underline-offset: 3px; }
+  .cmp-bar { border-color: rgba(242,243,247,.3); }
+  .cmp-bar .rst { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .item { display: flex; align-items: center; gap: 12px; padding-top: 11px; padding-bottom: 11px; }
+  .item .ib { flex: 1; min-width: 0; }
+  .item .nm { display: block; }
+  .item .q { flex: none; }
+  .item .mt { display: block; margin-top: 4px; font-family: var(--f-body); font-size: 12px; letter-spacing: normal; color: var(--faint); }
+  .item.active { border-left-color: var(--ink); }
+  .item.active .mt { color: var(--hushed); }
+  .list.cmp .item .ck { top: 1px; }
+  .pp-title { margin: 0; }
+  .dl-s { display: none; }
+  .pp-hint { display: none; }
+  @media (max-width: 900px) {
+    .head { flex-wrap: wrap; gap: 12px; }
+    .head .search { flex: 1 1 100%; }
+    .frow { flex-direction: column; align-items: stretch; gap: 8px; }
+    .fsel { margin-left: 0; }
+    .sel { min-height: 44px; }
+  }
+  /* Узкий телефон: расчёт живёт внутри блока графика, и две колонки сумм
+     («1 180 000 ₽») на 320 px вылезали за край паспорта — ставим их столбиком */
+  @media (max-width: 400px) {
+    .panel { padding: 20px 16px; }
+    .chart-box { padding: 12px 12px 10px; }
+    .chart-box .calc { padding: 12px; }
+    .chart-box .calc-out { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (min-width: 901px) {
+    .wrap { padding-bottom: 120px; }                       /* под строку ассистента */
+    .head { margin: 30px 0 20px; gap: 32px; }
+    h1 { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; }
+    .head .search { height: 42px; }
+
+    /* Один оранжевый: «Доска» в шапке — текущая страница, «Сотрудничество» и
+       «Спросить» у ассистента на этой странице тихие */
+    .nav .btn-solar { background: transparent; color: var(--ink) !important; box-shadow: inset 0 0 0 1px rgba(242,243,247,.26); }
+    .nav .btn-solar:hover { background: rgba(255,255,255,.06); }
+    .nav .btn-solar svg path { stroke: var(--ink); }
+    html .nav-about { color: var(--hushed) !important; border-color: rgba(242,243,247,.22) !important; }
+    html .ca-dock-go { background: #22243B !important; color: #F2F3F7 !important; }
+    html .ca-dock-go:hover { background: #2E3150 !important; }
+
+    /* Паспорт без коробки: его отделяет воздух и тонкая линейка */
+    .layout { gap: 0; }
+    .panel { background: none; border: 0; border-radius: 0; padding: 0 2px 0 32px; }
+    .panel-wrap { border-left: 1px solid var(--border-soft); margin-left: 24px; }
+    .disclaimer { padding-left: 32px; }
+    .placeholder { min-height: 360px; }
+
+    .pp-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title hero" "sub hero" "act hero";
+      column-gap: 24px; row-gap: 0; align-items: end; }
+    .pp-l { display: contents; }
+    .pp-title { grid-area: title; }
+    .pp-sub { grid-area: sub; align-self: start; }
+    .pp-actions { grid-area: act; }
+    .quote-block { grid-area: hero; align-self: end; }
+    .pp-title { font-size: 28px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.14; text-wrap: balance; }
+    .badge { display: none; }                               /* дублировал подзаголовок */
+    .pp-sub { margin-top: 10px; font-size: 14px; line-height: 1.5; max-width: 58ch; }
+    .pp-actions { margin-top: 18px; gap: 6px; }
+    .quote-block { flex: none; text-align: right; margin: 0; padding-bottom: 4px; }
+    .quote-big { font-size: 80px; line-height: .84; font-weight: 500; letter-spacing: -0.04em; white-space: nowrap; }
+    .quote-big .q-dec { font-size: .4em; letter-spacing: -0.02em; margin-left: .06em; }
+    .quote-sub { margin: 12px 0 0 auto; max-width: 205px; font-size: 13px; line-height: 1.4; color: var(--hushed); }
+    /* «Обсудить продукт» — заявка нам; на доске работает агент, поэтому кнопка тихая и компактная */
+    .pp-actions .ct-btn { padding: 8px 14px; font-size: 13px; }
+    .dl-l { display: none; } .dl-s { display: inline; }
+
+    .chart-box { margin-top: 26px; border: 0; border-top: 1px solid var(--border-soft); border-radius: 0; padding: 18px 0 0; }
+    .chart-head { flex-wrap: nowrap; justify-content: flex-start; gap: 18px; margin-bottom: 4px; }
+    .chart-title { flex: none; font-family: var(--display); font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+    .pp-hint { display: block; flex: 1; min-width: 0; font-size: 13px; color: var(--faint); }
+    .tabs { margin-left: auto; flex: none; }
+
+    /* Расчёт на сумму — строкой под графиком: вход · ход актива · выплата · результат */
+    .chart-box .calc { margin-top: 12px; padding: 18px 0 0; border: 0; border-top: 1px solid var(--border-soft); border-radius: 0; background: none;
+      display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 40px; }
+    .chart-box .calc-row { margin: 0; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 10px; }
+    .chart-box .calc-l { display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--faint); }
+    .chart-box .calc-l b { font-size: 26px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
+    .chart-box .calc-c, .chart-box .calc-range { display: none; }
+    .chart-box .calc-input { width: 170px; height: 40px; padding: 0 12px; font-size: 18px; background: transparent; border: 1px solid rgba(242,243,247,.24); }
+    .chart-box .calc-input:hover { border-color: rgba(242,243,247,.42); }
+    .chart-box .calc-input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+    .chart-box .calc-out { display: contents; }
+    .chart-box .calc-o { background: none; border: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 10px; }
+    .chart-box .calc-o .v { font-size: 26px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+    .chart-box .calc-o .k { margin: 0; font-size: 13px; color: var(--faint); }
+    .chart-box .calc-o .k::first-letter { text-transform: uppercase; }
+    .chart-box .calc-note { flex-basis: 100%; margin: 0; font-size: 12.5px; }
+    .chart-caption { margin-top: 10px; font-size: 12px; }
+
+    /* Параметры — строкой характеристик, без плиток */
+    .metrics { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 26px; padding: 18px 0; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+    .metric { background: none; border-radius: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 6px; max-width: 280px; }
+    .metric .k { margin: 0; font-size: 12.5px; color: var(--faint); }
+    .metric .k::first-letter { text-transform: uppercase; }
+    .metric .v { font-size: 15px; }
+
+    /* Разделы — без коробок: заголовок и воздух */
+    .sec { margin-top: 44px; }
+    .sec .h { margin: 0 0 6px; padding: 0; border: 0; font-family: var(--display); font-size: 19px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+    .sec > div[style*="border-left"] { border-left: 0 !important; border-radius: 2px !important; background: rgba(255,255,255,.045) !important; color: var(--hushed) !important; }
+  }
+  @media (min-width: 901px) and (max-width: 1199px) {
+    .layout { grid-template-columns: minmax(290px, 330px) minmax(0, 1fr); }
+    .panel { padding-left: 24px; }
+    .panel-wrap { margin-left: 18px; }
+    .disclaimer { padding-left: 24px; }
+    /* Узкий компьютер: главная цифра — под подзаголовком, в строку с подписью;
+       сбоку от заголовка ей не хватало места, и колонка текста сжималась вдвое */
+    .pp-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "sub" "hero" "act"; }
+    .quote-block { display: flex; align-items: baseline; gap: 14px; text-align: left; margin-top: 16px; padding: 0; }
+    .quote-big { font-size: 52px; }
+    .quote-sub { margin: 0; max-width: none; }
+    .chart-box .calc { gap: 14px 26px; }
+    .chart-box .calc-l b, .chart-box .calc-o .v { font-size: 21px; }
+    .chart-box .calc-input { width: 150px; font-size: 16px; }
+    .frow { flex-wrap: wrap; }
+  }
 </style>
 <script src="metrika.js?v=10" defer></script>
 </head>
@@ -344,18 +500,29 @@
 <div class="wrap" role="main" id="content">
   <div class="head">
     <h1>Текущие продукты</h1>
-    <span class="count" id="count" role="status" aria-live="polite"></span>
+    <input class="search" id="search" type="search" placeholder="Поиск: название, тикер, актив…" aria-label="Поиск по инструментам">
   </div>
   <span class="sr-only" id="sr-live" aria-live="polite"></span>
 
+  <!-- Фильтры двумя рядами: базовый актив (и срок, валюта списками), форма выплаты -->
+  <div class="fbar">
+    <div class="frow">
+      <div class="chips" id="f-cls" role="group" aria-label="Базовый актив"></div>
+      <div class="fsel">
+        <select class="sel" id="s-tenor" aria-label="Срок"></select>
+        <select class="sel" id="s-ccy" aria-label="Валюта"></select>
+      </div>
+    </div>
+    <div class="chips kinds" id="kinds" role="group" aria-label="Форма выплаты"></div>
+  </div>
+
   <div class="layout">
     <aside class="aside">
-      <div class="controls">
-        <input class="search" id="search" type="search" placeholder="Поиск: название, тикер, актив…" aria-label="Поиск по инструментам">
-        <div class="chips" id="kinds"></div>
-        <div class="chips chips-sub"><span class="chips" id="f-tenor"></span><span class="chips" id="f-ccy"></span></div>
+      <div class="list-top">
+        <span class="count" id="count" role="status" aria-live="polite"></span>
+        <button class="cmp-chip" id="cmp-chip" type="button" aria-pressed="false" title="Сравнить 2–3 продукта">⇄ Сравнить</button>
+        <button class="ta" id="toggle-all" type="button"></button>
       </div>
-      <div class="list-top"><button class="ta" id="toggle-all" type="button"></button></div>
       <div class="list" id="list"><!-- seo:start --><div class="seo-pre"><p>Доска инструментов Rumberg: 130 структурных продуктов для квалифицированных инвесторов. Котировки индикативные, обновляются по мере пересчёта прайсинга.</p><h2>Дисконтные облигации</h2><ul><li>Дисконтная облигация на ВЭБ.РФ · 3 года.</li><li>Дисконтная облигация на ВЭБ.РФ · 5 лет.</li><li>Дисконтная облигация на Газпром нефть · 3 года.</li><li>Дисконтная облигация на Газпром нефть · 5 лет.</li><li>Дисконтная облигация на Магнит · 3 года.</li><li>Дисконтная облигация на Магнит · 5 лет.</li><li>Дисконтная облигация на Ростелеком · 3 года.</li><li>Дисконтная облигация на Ростелеком · 5 лет.</li><li>Дисконтная облигация на Северсталь · 3 года.</li><li>Дисконтная облигация на Северсталь · 5 лет.</li></ul><h2>Облигации с защитой капитала</h2><ul><li>Защита капитала · MU · 2 года, базовый актив — Micron Technology (MU), валюта USD.</li><li>Защита капитала · MU · до +50% · 2 года, базовый актив — Micron Technology (MU), валюта USD.</li><li>Защита капитала · QCOM · 2 года, базовый актив — Qualcomm (QCOM), валюта USD.</li><li>Защита капитала · QCOM · до +50% · 2 года, базовый актив — Qualcomm (QCOM), валюта USD.</li><li>Защита капитала · DELL · 2 года, базовый актив — Dell Technologies (DELL), валюта USD.</li><li>Защита капитала · DELL · до +50% · 2 года, базовый актив — Dell Technologies (DELL), валюта USD.</li><li>Защита капитала · SMCI · 2 года, базовый актив — Super Micro Computer (SMCI), валюта USD.</li><li>Защита капитала · SMCI · до +50% · 2 года, базовый актив — Super Micro Computer (SMCI), валюта USD.</li><li>Защита капитала · ORCL · 2 года, базовый актив — Oracle (ORCL), валюта USD.</li><li>Защита капитала · ORCL · до +50% · 2 года, базовый актив — Oracle (ORCL), валюта USD.</li><li>Защита капитала · MU · 3 года, базовый актив — Micron Technology (MU), валюта USD.</li><li>Защита капитала · MU · до +50% · 3 года, базовый актив — Micron Technology (MU), валюта USD.</li><li>Защита капитала · QCOM · 3 года, базовый актив — Qualcomm (QCOM), валюта USD.</li><li>Защита капитала · QCOM · до +50% · 3 года, базовый актив — Qualcomm (QCOM), валюта USD.</li><li>Защита капитала · DELL · 3 года, базовый актив — Dell Technologies (DELL), валюта USD.</li><li>Защита капитала · DELL · до +50% · 3 года, базовый актив — Dell Technologies (DELL), валюта USD.</li><li>Защита капитала · SMCI · 3 года, базовый актив — Super Micro Computer (SMCI), валюта USD.</li><li>Защита капитала · SMCI · до +50% · 3 года, базовый актив — Super Micro Computer (SMCI), валюта USD.</li><li>Защита капитала · ORCL · 3 года, базовый актив — Oracle (ORCL), валюта USD.</li><li>Защита капитала · ORCL · до +50% · 3 года, базовый актив — Oracle (ORCL), валюта USD.</li><li>Защита капитала · худшая из корзины · 1 год, базовый актив — Полюс / Сбербанк / Лукойл.</li><li>Защита капитала · худшая из корзины · 2 года, базовый актив — Полюс / Сбербанк / Лукойл.</li><li>Защита капитала · Сбербанк · 1 год.</li><li>Защита капитала · Лукойл · 1 год.</li><li>Защита капитала · Полюс · 1 год.</li><li>Защита капитала · Сбербанк · 2 года.</li><li>Защита капитала · Лукойл · 2 года.</li><li>Защита капитала · Полюс · 2 года.</li><li>Защита капитала · ОФЗ 26238 · 2 года.</li><li>Защита капитала · ОФЗ 26238 · рост от +5% · 2 года.</li><li>Защита капитала · CSI 300 · 2 года.</li><li>Защита капитала · CSI 300 · 3 года.</li><li>Защита капитала · S&amp;P 500 · с переоценкой по курсу · 2 года.</li><li>Защита капитала · S&amp;P 500 · с переоценкой по курсу · 3 года.</li><li>Защита капитала · S&amp;P 500 · с переоценкой по курсу · 5 лет.</li><li>Защита капитала · ОФЗ 26238 · 3 года.</li><li>Защита капитала · ОФЗ 26248 · 2 года.</li></ul><h2>Варранты</h2><ul><li>CALL 100 · ОФЗ 26238 · 2 года.</li><li>CALL 100 · ОФЗ 26238 · 3 года.</li><li>CALL 105 · ОФЗ 26238 · 2 года.</li><li>CALL 105 · ОФЗ 26238 · 3 года.</li><li>CALL 100 · ОФЗ 26248 · 2 года.</li><li>CALL 105 · ОФЗ 26248 · 2 года.</li><li>CALL 100 · NBIS · 2 года, базовый актив — Nebius Group (NBIS), валюта USD.</li><li>CALL 100 · NBIS · 3 года, базовый актив — Nebius Group (NBIS), валюта USD.</li><li>CS 100–150 · NBIS · 2 года, базовый актив — Nebius Group (NBIS), валюта USD.</li><li>CS 100–150 · NBIS · 3 года, базовый актив — Nebius Group (NBIS), валюта USD.</li><li>CALL 100 · NVDA · 2 года, базовый актив — NVIDIA (NVDA), валюта USD.</li><li>CALL 100 · NVDA · 3 года, базовый актив — NVIDIA (NVDA), валюта USD.</li><li>CS 100–150 · NVDA · 2 года, базовый актив — NVIDIA (NVDA), валюта USD.</li><li>CS 100–150 · NVDA · 3 года, базовый актив — NVIDIA (NVDA), валюта USD.</li><li>CALL 100 · SPY · 2 года, базовый актив — S&amp;P 500 (SPY), валюта USD.</li><li>CALL 100 · SPY · 3 года, базовый актив — S&amp;P 500 (SPY), валюта USD.</li><li>CALL 100 · GLD · 2 года, базовый актив — Золото (GLD), валюта USD.</li><li>CALL 100 · GLD · 3 года, базовый актив — Золото (GLD), валюта USD.</li><li>CALL 100 · IBIT · 2 года, базовый актив — Bitcoin (IBIT), валюта USD.</li><li>CALL 100 · IBIT · 3 года, базовый актив — Bitcoin (IBIT), валюта USD.</li><li>CS 100–150 · IBIT · 2 года, базовый актив — Bitcoin (IBIT), валюта USD.</li><li>CS 100–150 · IBIT · 3 года, базовый актив — Bitcoin (IBIT), валюта USD.</li><li>CALL 100 · CSI 300 · 2 года, валюта USD.</li><li>CALL 100 · CSI 300 · 3 года, валюта USD.</li><li>CALL 100 · Hang Seng · 2 года, валюта USD.</li><li>CALL 100 · Hang Seng · 3 года, валюта USD.</li><li>CALL 100 · MU · 2 года, базовый актив — Micron Technology (MU), валюта USD.</li><li>CS 100–150 · MU · 2 года, базовый актив — Micron Technology (MU), валюта USD.</li><li>CALL 100 · QCOM · 2 года, базовый актив — Qualcomm (QCOM), валюта USD.</li><li>CS 100–150 · QCOM · 2 года, базовый актив — Qualcomm (QCOM), валюта USD.</li><li>CALL 100 · DELL · 2 года, базовый актив — Dell Technologies (DELL), валюта USD.</li><li>CS 100–150 · DELL · 2 года, базовый актив — Dell Technologies (DELL), валюта USD.</li><li>CALL 100 · SMCI · 2 года, базовый актив — Super Micro Computer (SMCI), валюта USD.</li><li>CS 100–150 · SMCI · 2 года, базовый актив — Super Micro Computer (SMCI), валюта USD.</li><li>CALL 100 · ORCL · 2 года, базовый актив — Oracle (ORCL), валюта USD.</li><li>CS 100–150 · ORCL · 2 года, базовый актив — Oracle (ORCL), валюта USD.</li><li>CALL 100 · MU · 3 года, базовый актив — Micron Technology (MU), валюта USD.</li><li>CS 100–150 · MU · 3 года, базовый актив — Micron Technology (MU), валюта USD.</li><li>CALL 100 · QCOM · 3 года, базовый актив — Qualcomm (QCOM), валюта USD.</li><li>CS 100–150 · QCOM · 3 года, базовый актив — Qualcomm (QCOM), валюта USD.</li><li>CALL 100 · DELL · 3 года, базовый актив — Dell Technologies (DELL), валюта USD.</li><li>CS 100–150 · DELL · 3 года, базовый актив — Dell Technologies (DELL), валюта USD.</li><li>CALL 100 · SMCI · 3 года, базовый актив — Super Micro Computer (SMCI), валюта USD.</li><li>CS 100–150 · SMCI · 3 года, базовый актив — Super Micro Computer (SMCI), валюта USD.</li><li>CALL 100 · ORCL · 3 года, базовый актив — Oracle (ORCL), валюта USD.</li><li>CS 100–150 · ORCL · 3 года, базовый актив — Oracle (ORCL), валюта USD.</li><li>CALL 100 · худшая из корзины · 1 год, базовый актив — Полюс / Сбербанк / Лукойл.</li><li>CALL 100 · худшая из корзины · 2 года, базовый актив — Полюс / Сбербанк / Лукойл.</li><li>CALL 100 · Яндекс · 1 год.</li><li>CALL 100 · Яндекс · 2 года.</li><li>PUT 100 · Яндекс · 1 год.</li><li>PUT 100 · Яндекс · 2 года.</li><li>CALL 100 · худшая из корзины · 2 года, базовый актив — Яндекс / Новатэк / Лукойл.</li><li>CALL 100 · Сбербанк · 1 год.</li><li>CALL 100 · Лукойл · 1 год.</li><li>CALL 100 · Полюс · 1 год.</li><li>CALL 100 · Сбербанк · 2 года.</li><li>CALL 100 · Лукойл · 2 года.</li><li>CALL 100 · Полюс · 2 года.</li><li>Call, базовый актив — CNYRUB, срок 1 год.</li><li>CALL 100 · Газпром · 1 год.</li><li>CALL 100 · ДОМ.РФ · 1 год.</li><li>CALL 100 · ОФЗ 26254 · 2 года, базовый актив — ОФЗ-26254.</li><li>CALL 105 · ОФЗ 26254 · 2 года, базовый актив — ОФЗ-26254.</li><li>Средняя динамика корзины · 1 год, базовый актив — Газпром/Лукойл/Мечел/Озон/Полюс/ВК.</li><li>Средняя динамика корзины · 2 года, базовый актив — Газпром/Лукойл/Мечел/Озон/Полюс/ВК.</li><li>Средняя динамика корзины · 1 год, базовый актив — Лукойл/Озон/Полюс.</li><li>Средняя динамика корзины · 2 года, базовый актив — Лукойл/Озон/Полюс.</li><li>CALL 100 · худшая из корзины · 3 года, базовый актив — Amazon / Alphabet / Meta / Microsoft / Oracle, валюта USD.</li><li>CALL 100 · худшая из корзины · 3 года, базовый актив — Amazon / Alphabet / Meta / Microsoft, валюта USD.</li><li>CS 100–200 · среднее по корзине · 3 года, базовый актив — Nebius / CoreWeave / IREN / Applied Digital, валюта USD.</li><li>CS 100–200 · среднее по корзине · 5 лет, базовый актив — Nebius / CoreWeave / IREN / Applied Digital, валюта USD.</li></ul><h2>Бустеры</h2><ul><li>Бустер · Яндекс · 9 месяцев.</li><li>Бустер · Сбербанк · 9 месяцев.</li><li>Бустер · Лукойл · 9 месяцев.</li><li>Бустер · Т-Банк · 9 месяцев.</li></ul><h2>Автоколлы</h2><ul><li>Автоколл · Полупроводники США · 3 года, базовый актив — NVDA / AMD / INTC, валюта USD.</li><li>Автоколл · Big Tech США · 3 года, базовый актив — NVDA / TSLA / AMZN / GOOGL, валюта USD.</li></ul><h2>Реверс-конвертиблы</h2><ul><li>Реверс-конвертибл на Газпром · 6 месяцев.</li></ul><h2>Реверс-конвертиблы с условным купоном</h2><ul><li>Условный купон 28,5% · ОФЗ 26248 · 1 год.</li></ul><h2>Купонные варранты</h2><ul><li>Купонный варрант CALL 105 · ОФЗ 26248 · 1,5 года.</li><li>Купонный варрант CALL 105 · USDRUB · 1 год.</li><li>Купонный варрант CALL 105 · USDRUB · 2 года.</li></ul></div><!-- seo:end --></div>
       <div class="cmp-bar" id="cmp-bar">
         <span class="cnt" id="cmp-cnt"></span><span id="cmp-hint"></span>
@@ -374,6 +541,8 @@
 <script src="data/instruments.js?v=fx8"></script>
 <script src="data/lib.js?v=ax10"></script>
 <script src="data/harden.js?v=1"></script>
+<script src="data/morning.js?v=1"></script>
+<script src="payoff-ui.js?v=1"></script>
 <script src="share.js?v=9"></script>
 <script src="contact.js?v=11"></script>
 <script>
@@ -393,7 +562,7 @@
   }
   const TYPE_LABEL = { discount: "Дисконтные облигации", protection: "Защита капитала", warrant: "Варранты", digital: "Купонные варранты", booster: "Бустеры", autocall: "Автоколлы", revconv: "Реверс-конвертиблы", rcdigital: "Условный купон" };
 
-  let type = "all", tenor = "all", ccy = "all", q = "", selected = null, mode = "payoff";
+  let type = "all", tenor = "all", ccy = "all", cls = "all", q = "", selected = null, mode = "payoff", introShown = false;
   // Храним СВЁРНУТЫЕ группы: по умолчанию раскрыты все. Раньше здесь был набор
   // раскрытых — доска открывалась с нулём видимых инструментов из 38.
   const closedGroups = new Set();
@@ -407,12 +576,23 @@
   if (["short", "mid", "long"].includes(QS.get("tenor"))) tenor = QS.get("tenor");
   if (["RUB", "USD"].includes(QS.get("ccy"))) ccy = QS.get("ccy");
   if (QS.get("q")) q = QS.get("q");
+  // Базовый актив — первый ряд фильтров (Доска 2.0). Порядок как в «Продуктах»
+  // на телефоне (tabs.js); класс, которого в списке нет, дописывается в конец.
+  const CLS_ORDER = ["Акции РФ", "Акции США", "Облигации", "Индекс", "Товары", "Крипто", "Валюта"];
+  const CLS_LIST = CLS_ORDER.filter(c => S.INSTRUMENTS.some(r => r.cls === c))
+    .concat([...new Set(S.INSTRUMENTS.map(r => r.cls).filter(c => c && CLS_ORDER.indexOf(c) < 0))]);
+  if (CLS_LIST.indexOf(QS.get("cls")) >= 0) cls = QS.get("cls");
+  // Чипс формы выплаты = семейство: реверс-конвертибл с условным купоном живёт
+  // в одном чипсе с обычным (по одному продукту — отдельный чипс не помещался в ряд).
+  // Старые ссылки ?type=rcdigital ведут в этот чипс.
+  const famOf = t => (t === "rcdigital" ? "revconv" : t);
+  type = famOf(type);
 
   // Пишем состояние в адрес, не засоряя историю: одна запись на визит, чтобы
   // «Назад» уводил к предыдущей странице, а не отматывал двадцать нажатий фильтра
   function syncURL() {
     const p = new URLSearchParams(location.search);
-    [["type", type], ["tenor", tenor], ["ccy", ccy], ["q", q.trim()]]
+    [["type", type], ["cls", cls], ["tenor", tenor], ["ccy", ccy], ["q", q.trim()]]
       .forEach(([k, v]) => { if (v && v !== "all") p.set(k, v); else p.delete(k); });
     const s = p.toString();
     history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash);
@@ -467,10 +647,20 @@
   // на них не было видно (правка по фидбеку 10.08.2026).
   // На узком экране viewBox уже, поэтому кегль подписей задаём крупнее: иначе
   // 11px внутри 620-й системы координат сжимаются до нечитаемых ~5px.
+  // Доска 2.0: на компьютере паспорт без коробки, график во всю его ширину. Кадр
+  // ≈ ширине колонки, поэтому подписи идут в натуральный кегль. Подписи-аннотации —
+  // песочным, а не оранжевым: оранжевый на экране один, у кнопки «Отправить клиенту».
+  // Между линией выплаты и ценой входа — зоны дохода и убытка (payoff-ui.js).
+  const DESK = window.matchMedia("(min-width: 901px)").matches;
+  const CD = Object.assign({}, C, { line: "#F2F3F7", gold: "#E9C49B", grid: "rgba(255,255,255,0.07)",
+    lab: "rgba(242,243,247,0.5)", lab2: "rgba(242,243,247,0.8)" });
   const chOpt = () => (window.innerWidth < 620
     ? { W: 380, H: 280, colors: C, padL: 50, padR: 14, padT: 18, padB: 46, font: 13, xCount: 3, yCount: 3 }
-    : { W: W, H: H, colors: C, padL: 56, padR: 26, padT: 20, padB: 48 });
-  const chartPayoff = (r) => (r.type === "discount" ? S.discountChart(r, chOpt()) : S.payoffChart(r, chOpt()));
+    : !DESK ? { W: W, H: H, colors: C, padL: 56, padR: 26, padT: 20, padB: 48 }
+    : window.innerWidth >= 1200 ? { W: 820, H: 300, colors: CD, padL: 62, padR: 20, padT: 26, padB: 54, font: 12.5, xCount: 6, yCount: 5 }
+    : { W: 640, H: 290, colors: CD, padL: 58, padR: 18, padT: 24, padB: 52, font: 12, xCount: 5, yCount: 4 });
+  const chartPayoff = (r) => (r.type === "discount" ? S.discountChart(r, chOpt())
+    : DESK && window.PayoffUI ? PayoffUI.zones(S.payoffChart(r, chOpt()), r, chOpt()) : S.payoffChart(r, chOpt()));
 
   // --- Контент паспорта (без дублей: котировка и изменение — только в шапке) ---
   function buildContent(inst) {
@@ -875,17 +1065,20 @@
     const atPar = S.isAtPar(inst);   // покупка по номиналу, не по премии (S.isAtPar — общий для всех поверхностей)
     const price0 = atPar ? inst.minNom : Math.round(inst.minNom * inst.quote / 100), cfg = S.calc.move(inst);
     const bk = S.basketOf(inst);
-    const slider = cfg ? '<div class="calc-row"><label class="calc-l">' + S.esc(bk.on ? bk.Nom : inst.underlying) + ': <b id="calc-mv"></b></label>' +
+    // Доска 2.0: калькулятор живёт в блоке графика. На компьютере это строка расчёта
+    // под графиком — сумма, ход актива, выплата, результат; ползунок скрыт, его роль
+    // играет сам график (точка за мышью, стрелки). На телефоне — прежний вид.
+    const slider = cfg ? '<div class="calc-row"><label class="calc-l" for="calc-move"><span class="calc-ln">' + S.esc(bk.on ? bk.Nom : inst.underlying) +
+      '</span><span class="calc-c">: </span><b id="calc-mv"></b></label>' +
       '<input class="calc-range" id="calc-move" type="range" min="' + cfg.min + '" max="' + cfg.max + '" value="' + cfg.val + '" step="1" aria-label="Сценарий по базовому активу"></div>' : '';
-    return '<div class="sec"><h2 class="h">Калькулятор выплаты</h2>' +
-      '<div class="calc">' +
+    return '<div class="calc">' +
         '<div class="calc-row"><label class="calc-l" for="calc-amt">Сумма вложения, ₽</label>' +
-          '<input class="calc-input" id="calc-amt" type="number" inputmode="numeric" min="0" max="1000000000" step="1000" value="' + price0 + '"></div>' +
+          '<input class="calc-input" id="calc-amt" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="' + S.fmtInt(price0) + '"></div>' +
         slider +
         '<div class="calc-out"><div class="calc-o"><div class="v" id="calc-payout"></div><div class="k">выплата при погашении</div></div>' +
           '<div class="calc-o"><div class="v" id="calc-net"></div><div class="k">результат</div></div></div>' +
         '<div class="calc-note" id="calc-note"></div>' +
-      '</div></div>';
+      '</div>';
   }
   function wireCalc(inst) {
     const amt = document.getElementById("calc-amt"); if (!amt) return;
@@ -895,7 +1088,7 @@
     const MAX_AMT = 1e9;
     function run() {
       // Клемп суммы: отрицательное → 0, свыше 1 млрд → 1 млрд, мусор/экспонента → 0.
-      const raw = parseFloat(amt.value);
+      const raw = parseFloat(String(amt.value).split(" ").join("").split(String.fromCharCode(160)).join("").replace(",", "."));
       let amount = raw, clampNote = "";
       if (!isFinite(amount) || amount < 0) { amount = 0; if (raw < 0) clampNote = "Сумма не может быть отрицательной. "; }
       else if (amount > MAX_AMT) { amount = MAX_AMT; clampNote = "Максимум для расчёта — 1 млрд ₽. "; }
@@ -905,8 +1098,10 @@
       if (mvOut) mvOut.textContent = (m >= 0 ? "+" : "") + m + "%";
       const payout = nominal * S.calc.pct(inst, m) / 100, net = payout - amount;
       payoutEl.textContent = S.fmtInt(Math.round(payout)) + " ₽";
-      netEl.textContent = (net >= 0 ? "+" : "−") + S.fmtInt(Math.round(Math.abs(net))) + " ₽";
-      netEl.style.color = net >= 0 ? "var(--up)" : "var(--loss)";
+      // Ноль — без знака и без цвета: «+0 ₽» зелёным читался как доход
+      const n0 = Math.round(net);
+      netEl.textContent = (n0 > 0 ? "+" : n0 < 0 ? "−" : "") + S.fmtInt(Math.abs(n0)) + " ₽";
+      netEl.style.color = n0 > 0 ? "var(--up)" : n0 < 0 ? "var(--loss)" : "var(--hushed)";
       const be = S.calc.breakeven(inst);
       const bk = S.basketOf(inst), uCalc = bk.on ? bk.gen : inst.underlying;
       if (inst.type === "warrant" && inst.structure === "put") noteEl.textContent = clampNote + "Экспозиция на номинал " + S.fmtInt(Math.round(nominal)) + " ₽ за премию = сумму вложения. Безубыток — при падении " + uCalc + " примерно на " + S.fmtSmart(Math.abs(be)) + "%; выше — выплата не покрывает премию.";
@@ -921,6 +1116,11 @@
     }
     amt.addEventListener("input", run);
     if (move) move.addEventListener("input", run);
+    // Поле текстовое: после ввода сумма показывается с разрядами («1 000 000»)
+    amt.addEventListener("blur", function () {
+      const n = parseFloat(String(amt.value).split(" ").join("").split(String.fromCharCode(160)).join("").replace(",", "."));
+      if (isFinite(n) && n >= 0) amt.value = S.fmtInt(Math.min(n, MAX_AMT));
+    });
     run();
   }
 
@@ -1205,6 +1405,7 @@
     const chip = document.getElementById("cmp-chip");
     if (chip) { chip.classList.toggle("on", on); chip.setAttribute("aria-pressed", on); }
     document.getElementById("list").classList.toggle("cmp", on);
+    render();
     if (!on) {
       cmp = [];
       document.querySelectorAll(".item").forEach(el => { el.classList.remove("picked"); el.removeAttribute("aria-pressed"); });
@@ -1223,34 +1424,41 @@
     // «Отправить клиенту», а «Обсудить продукт» (заявка НАМ) уходит в тихие.
     return '<span class="sh-host" id="sh-host"></span><a class="btn-pdf btn-secondary" href="onepager.html?id=' + encodeURIComponent(inst.id) + '&print=1">' +
       '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1 V9 M7 9 L4 6 M7 9 L10 6" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12 H12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round"/></svg>' +
-      'Скачать one-pager (PDF)</a><span class="ct-host" id="ct-host"></span>';
+      '<span class="dl-l">Скачать one-pager (PDF)</span><span class="dl-s">One-pager (PDF)</span></a><span class="ct-host" id="ct-host"></span>';
   }
 
+  // Главная цифра паспорта — та, за которой продукт покупают (payoff-ui.js: участие,
+  // коэффициент, купон, цена, премия), а не котировка: у защиты капитала крупно
+  // стояло «100%». Её дубль уходит из параметров — по подписи доски.
+  const HERO_DUP = { part: /^участие в росте$/, ku: /^коэффициент участия$/, cpn: /^купон/,
+    price: /^цена входа$/, prem: /^цена входа$/, prot: /^защита капитала$/ };
+  function heroOf(inst) {
+    return window.PayoffUI ? PayoffUI.hero(inst) : { v: inst.quote, label: "котировка · % от номинала", kind: "" };
+  }
   function passportHTML(inst) {
     const c = buildContent(inst);
     const U = S.underlyingInfo(inst.underlying);
-    return '<div class="pp-top"><div>' +
-        '<div class="pp-title-row"><div class="pp-title">' + S.displayName(inst) + '</div>' +
-          '<div class="pp-actions">' + actionsHTML(inst) + '</div></div>' +
+    const HF = heroOf(inst), dup = HERO_DUP[HF.kind];
+    const sp = String.fromCharCode(160);
+    const ccy = inst.currency && inst.currency !== "RUB" ? sp + "· " + S.esc(inst.currency) : "";
+    const hint = DESK && inst.type !== "discount" && S.calc.move(inst)
+      ? '<span class="pp-hint" id="pp-hint">Ведите мышью по графику или стрелками — расчёт на вашу сумму под ним</span>' : "";
+    return '<div class="pp-top"><div class="pp-l">' +
+        '<h2 class="pp-title">' + S.displayName(inst) + '</h2>' +
         '<span class="badge">' + c.badge + '</span>' +
         '<div class="pp-sub">' + c.subtitle + '</div>' +
+        '<div class="pp-actions">' + actionsHTML(inst) + '</div>' +
       '</div>' +
       '<div class="quote-block">' +
-        '<div class="quote-big">' + S.quoteBig(inst.quote) + '</div>' +
-        '<div class="quote-sub">' + (inst.type === "booster" ? "коэффициент участия · индикативно"
-          : (inst.type === "autocall" || inst.type === "revconv") ? "купон · % годовых · индикативно"
-          // У этого типа купон ОДИН и за срок, а не годовой: подпись «% годовых»
-          // завышала бы его ровно во столько раз, сколько лет живёт выпуск.
-          : inst.type === "rcdigital" ? "купон за срок · % номинала · индикативно"
-          : "котировка · индикативно · % от номинала · " + (S.esc(inst.currency) || "RUB")) + '</div>' +
+        '<div class="quote-big">' + (HF.v != null ? S.quoteBig(+HF.v) : "") + '</div>' +
+        '<div class="quote-sub">' + (HF.label + " · индикативно").split(" · ").map(p => p.split(" ").join(sp)).join(sp + "· ") + ccy + '</div>' +
       '</div></div>' +
       '<div class="chart-box">' +
-        '<div class="chart-head"><span class="chart-title" id="chart-title"></span>' +
+        '<div class="chart-head"><span class="chart-title" id="chart-title"></span>' + hint +
         (U ? '<div class="tabs" role="tablist" aria-label="Вид графика"><button class="tab" id="tab-payoff" role="tab" type="button">Выплата</button><button class="tab" id="tab-under" role="tab" type="button">Базовый актив</button></div>' : '') +
-        '</div><div id="chart"></div><div class="chart-caption" id="chart-caption"></div>' +
+        '</div><div id="chart"></div>' + calcHTML(inst) + '<div class="chart-caption" id="chart-caption"></div>' +
       '</div>' +
-      '<div class="metrics">' + c.metrics.map(m => '<div class="metric"><div class="v">' + m[0] + '</div><div class="k">' + m[1] + '</div></div>').join("") + '</div>' +
-      calcHTML(inst) +
+      '<div class="metrics">' + c.metrics.filter(m => m && !(dup && dup.test(String(m[1])))).map(m => '<div class="metric"><div class="v">' + m[0] + '</div><div class="k">' + m[1] + '</div></div>').join("") + '</div>' +
       '<div class="sec"><h2 class="h">Пример расчёта</h2><div class="intro">' + c.exampleIntro + '</div>' +
         c.scenarios.map(s => '<div class="scenario"><div class="l">' + s[0] + '</div><div class="d">' + s[1] + '</div><div class="r" style="color:' + s[3] + '">' + s[2] + '</div></div>').join("") +
         (S.isFxSensitive(S.esc(inst.underlying)) ? '<div style="margin-top:12px;padding:9px 13px;border-left:1px solid #F06E08;background:rgba(240,110,8,0.12);border-radius:0 7px 7px 0;font-size:12.5px;line-height:1.5;color:#EAB286">' + (S.fxGrowth(inst) ? S.LEGAL.fxGrowth : S.LEGAL.fx) + '</div>' : '') + '</div>' +
@@ -1266,14 +1474,26 @@
     document.getElementById("chart-title").textContent = m === "payoff" ? "Диаграмма выплат" : "Базовый актив — " + inst.underlying;
     const cap = m === "payoff" ? c.payoffCaption : (U.desc + " Динамика за 12 месяцев; данные — демо.");
     document.getElementById("chart-caption").textContent = cap;
+    const hint = document.getElementById("pp-hint");
+    if (hint) hint.hidden = m !== "payoff";
     // SVG-график без текстовой альтернативы (WCAG 1.1.1) → контейнер role=img + подпись из caption
     const chartEl = document.getElementById("chart");
+    if (window.PayoffUI) PayoffUI.unscrub(chartEl);
     chartEl.innerHTML = m === "payoff" ? c.payoff() : chartUnderlying(inst, U);
     chartEl.setAttribute("role", "img");
     chartEl.setAttribute("aria-label", (m === "payoff" ? "Диаграмма выплат. " : "График базового актива. ") + cap);
+    // Доска 2.0: точка по графику — за мышью (компьютер) или пальцем (телефон), сумма
+    // под графиком пересчитывается вместе с ней. На компьютере график — ползунок для
+    // клавиатуры. Сцена входа (линия дорисовывается, точка едет к рабочему сценарию)
+    // — один раз за визит, у первого открытого продукта.
+    if (m === "payoff" && window.PayoffUI && inst.type !== "discount") {
+      const sc = PayoffUI.scrub(chartEl, inst, chOpt(), { desk: DESK, input: document.getElementById("calc-move"),
+        intro: DESK && !introShown, active: () => mode === "payoff" });
+      if (sc && DESK) introShown = true;
+    }
   }
 
-  function select(id, fromUser) {
+  function select(id, fromUser, auto) {
     selected = id;
     const inst = S.INSTRUMENTS.find(r => r.id === id);
     if (!inst) return;
@@ -1308,7 +1528,11 @@
         // aria-current живёт и тут: select() подсвечивает строку без render()
         if (on) el.setAttribute("aria-current", "true"); else el.removeAttribute("aria-current");
       });
-    history.replaceState(null, "", "#" + id);
+    // Продукт, открытый доской сама (продукт дня), в адрес не пишем: ссылка на
+    // доску остаётся ссылкой на доску
+    if (!auto) history.replaceState(null, "", "#" + id);
+    else if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    document.getElementById("panel").scrollTop = 0;
     if (fromUser && window.matchMedia("(max-width: 900px)").matches) {
       document.getElementById("panel-wrap").classList.add("open");
     }
@@ -1387,18 +1611,61 @@
     long: r => tenorY(r) > 3
   };
 
+  // Несколько слов через пробел — И, а не подстрока: «сбер защита» находит
+  // защиту капитала на Сбербанк, а не ноль результатов
+  function qWords() { return q.trim().toLowerCase().split(/\s+/).filter(Boolean); }
+  // skip — фильтр, который не учитываем: так считаются числа на чипсах (сколько
+  // продуктов будет, если выбрать этот актив или эту форму при остальном выборе)
+  function passes(r, skip, words) {
+    return (skip === "type" || type === "all" || famOf(r.type) === type) &&
+      (skip === "cls" || cls === "all" || r.cls === cls) &&
+      (skip === "tenor" || tenor === "all" || TENOR_TEST[tenor](r)) &&
+      (skip === "ccy" || ccy === "all" || (r.currency || "RUB") === ccy) &&
+      (!words.length || words.every(w => idx[r.id].includes(w)));
+  }
   function filtered() {
-    // Несколько слов через пробел — И, а не подстрока: «сбер защита» находит
-    // защиту капитала на Сбербанк, а не ноль результатов
-    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return S.INSTRUMENTS.filter(r =>
-      (type === "all" || r.type === type) &&
-      (tenor === "all" || TENOR_TEST[tenor](r)) &&
-      (ccy === "all" || (r.currency || "RUB") === ccy) &&
-      (!words.length || words.every(w => idx[r.id].includes(w))));
+    const words = qWords();
+    return S.INSTRUMENTS.filter(r => passes(r, null, words));
+  }
+  function plural(n, one, few, many) {
+    const a = n % 10, b = n % 100;
+    return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? few : many;
   }
 
-  function itemHTML(r) {
+  // Продукты дня — пятёрка утреннего обзора (data/morning.js), та же, что в колонке
+  // главной и в «Продуктах» на телефоне. Сверху списка, пока фильтры не тронуты.
+  // «Продукты дня» — только при сегодняшнем обзоре, до трёх дней — «Актуальные
+  // продукты», старше — группы нет.
+  const DAY = (function () {
+    const M = window.MORNING;
+    if (!M || !Array.isArray(M.products) || !/^\d{4}-\d{2}-\d{2}$/.test(M.date || "")) return null;
+    const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    const age = Math.round((Date.parse(today) - Date.parse(M.date)) / 864e5);
+    if (!(age >= 0 && age <= 3)) return null;
+    const ids = M.products.filter(id => S.INSTRUMENTS.some(r => r.id === id));
+    if (!ids.length) return null;
+    const d = M.date.split("-");
+    return { ids, label: age === 0 ? "Продукты дня" : "Актуальные продукты", note: "из обзора " + d[2] + "." + d[1] };
+  })();
+  function showDay() {
+    return !!DAY && type === "all" && cls === "all" && tenor === "all" && ccy === "all" && !q.trim() && !cmpMode;
+  }
+  function dayGroupHTML() {
+    if (!showDay()) return "";
+    const open = !closedGroups.has("__day");
+    const items = DAY.ids.map(id => S.INSTRUMENTS.find(r => r.id === id)).filter(Boolean);
+    return '<h2 class="gh"><button class="group-h day' + (open ? " open" : "") + '" data-g="__day" aria-expanded="' + open + '">' +
+        '<span class="chev">▶</span><span class="name">' + DAY.label + '</span><span class="gc">' + DAY.note + '</span></button></h2>' +
+      '<div class="group-items' + (open ? " open" : "") + '">' + items.map(r => itemHTML(r, true)).join("") + '</div>';
+  }
+
+  // Продукт дня стоит вне группы своего актива, поэтому имя — полное. У продукта,
+  // заведённого без актива и срока в названии (бывает «Call»), — короткое имя и актив
+  function fullName(r) {
+    const n = S.displayName(r) || "";
+    return n.indexOf("·") >= 0 ? n : shortName(r) + " · " + (r.underlying || "");
+  }
+  function itemHTML(r, full) {
     // Метка метрики обязательна: в одном столбце премии варрантов, цены
     // дисконтных, купоны автоколлов и КУ бустеров — голая цифра обманывает
     // (та же правка была на главной 24.08). Защита капитала показывает
@@ -1415,18 +1682,18 @@
     else if (r.type === "discount") { qv = S.fmt2(r.quote) + "%"; ql = "цена"; }
     else { qv = S.fmt2(r.quote) + "%"; ql = "премия"; }
     const picked = cmp.indexOf(r.id) >= 0;
-    // Вторая строка: срок, валюта и порог входа. Без них агент открывал паспорт
-    // только чтобы отсеять долларовый продукт или увидеть, что вход от 30 млн.
-    // Рубли и типовой минимум 1 млн не подписываем — это шум, они у большинства.
-    const meta = [r.tenor,
-      (r.currency && r.currency !== "RUB") ? r.currency : "",
-      (r.minNom && r.minNom > 1000000) ? "от " + Math.round(r.minNom / 1000000) + " млн" : ""
-    ].filter(Boolean).join(" · ");
-    return '<button class="item' + (r.id === selected && !cmpMode ? " active" : "") + (picked ? " picked" : "") +
-      '" data-id="' + r.id + '"' + (cmpMode ? ' aria-pressed="' + picked + '"' : "") +
-      (r.id === selected && !cmpMode ? ' aria-current="true"' : "") + '>' +
-      '<div class="r1"><span class="nm"><span class="ck"></span>' + shortName(r) + '</span><span class="q">' + qv + '<i>' + ql + '</i></span></div>' +
-      (meta ? '<div class="r2"><span class="mt">' + meta + '</span></div>' : "") +
+    const on = r.id === selected && !cmpMode;
+    // Доска 2.0: слева — значок формы выплаты (тот же, что в «Продуктах» на телефоне),
+    // во второй строке — валюта, если не рубли, и сумма входа «от N ₽» (минимальный
+    // номинал × цена входа). Срок не повторяем — он в названии.
+    const meta = [(r.currency && r.currency !== "RUB") ? r.currency : "",
+      window.PayoffUI ? PayoffUI.fromRub(PayoffUI.entry(r)) : ""].filter(Boolean).join(" · ");
+    return '<button class="item' + (on ? " active" : "") + (picked ? " picked" : "") +
+      '" data-id="' + r.id + '"' + (cmpMode ? ' aria-pressed="' + picked + '"' : "") + (on ? ' aria-current="true"' : "") + '>' +
+      (window.PayoffUI ? PayoffUI.glyph(r) : "") +
+      '<span class="ib"><span class="nm"><span class="ck"></span>' + (full ? fullName(r) : shortName(r)) + '</span>' +
+      (meta ? '<span class="mt">' + meta + '</span>' : "") + '</span>' +
+      '<span class="q">' + qv + '<i>' + ql + '</i></span>' +
     '</button>';
   }
 
@@ -1452,7 +1719,8 @@
 
   function render() {
     const list = filtered();
-    document.getElementById("count").textContent = "инструментов: " + list.length;
+    renderFilters();
+    document.getElementById("count").textContent = list.length + " " + plural(list.length, "продукт", "продукта", "продуктов");
 
     const groups = new Map();
     list.forEach(r => {
@@ -1465,16 +1733,16 @@
     // варранты», «Бустеры») показываем сразу — тап ради трёх строк лишний
     const small = MOBILE && list.length <= 12;
 
-    document.getElementById("list").innerHTML = sorted.length ? sorted.map(([name, items], gi) => {
+    document.getElementById("list").innerHTML = dayGroupHTML() + (sorted.length ? sorted.map(([name, items], gi) => {
       const open = searching || small || !closedGroups.has(name);
       const meta = items.length + (open ? "" : " · " + groupRange(items));
       return '<h2 class="gh"><button class="group-h' + (open ? " open" : "") + '" data-g="' + name.replace(/"/g, "&quot;") + '" aria-expanded="' + open + '">' +
           '<span class="chev">▶</span><span class="name">' + name + '</span><span class="gc">' + meta + '</span></button></h2>' +
-        '<div class="group-items' + (open ? " open" : "") + '">' + items.map(itemHTML).join("") + '</div>';
-    }).join("") : '<div class="empty-list">Ничего не найдено — измените фильтр или запрос.</div>';
+        '<div class="group-items' + (open ? " open" : "") + '">' + items.map(r => itemHTML(r)).join("") + '</div>';
+    }).join("") : '<div class="empty-list">Ничего не найдено — измените фильтр или запрос.</div>');
 
     // «Развернуть всё / Свернуть всё» — при поиске группы раскрыты принудительно
-    const names = sorted.map(g => g[0]);
+    const names = sorted.map(g => g[0]).concat(showDay() ? ["__day"] : []);
     const anyClosed = names.some(n => closedGroups.has(n));
     const ta = document.getElementById("toggle-all");
     ta.hidden = searching || small || sorted.length < 2;
@@ -1487,6 +1755,10 @@
     if (selected && !list.some(r => r.id === selected)) {
       selected = null;
       document.getElementById("panel").innerHTML = '<div class="placeholder">Выберите инструмент из списка</div>';
+    }
+    if (!selected && !MOBILE && !cmpMode) {
+      const first = document.querySelector("#list .item");
+      if (first) select(first.getAttribute("data-id"), false, true);
     }
   }
 
@@ -1507,45 +1779,75 @@
     }
   });
 
-  // Фильтр по семейству
-  const counts = { all: S.INSTRUMENTS.length };
-  S.INSTRUMENTS.forEach(r => counts[r.type] = (counts[r.type] || 0) + 1);
-  // Тип без единого продукта в чипсы не идёт: пустой фильтр обещает раздел,
-  // которого на доске нет. Исключение — тип, выбранный ссылкой ?type=: иначе
-  // активный чипс исчезал бы вместе с объяснением, почему список пуст.
-  document.getElementById("kinds").innerHTML = ["all", "warrant", "digital", "discount", "autocall", "revconv", "rcdigital", "booster", "protection"]
-    .filter(t => t === "all" || counts[t] || t === type).map(t =>
-    '<button class="kf' + (t === type ? " active" : "") + '" data-k="' + t + '" aria-pressed="' + (t === type) + '">' +
-    (t === "all" ? "Все" : TYPE_LABEL[t]) + '<span class="n">' + (counts[t] || 0) + '</span></button>').join("");
-  document.querySelectorAll(".kf").forEach(b => b.addEventListener("click", () => {
-    type = b.getAttribute("data-k");
-    document.querySelectorAll(".kf").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); });
-    render(); syncURL();
-  }));
-
-  // Второй ряд: срок и валюта. Тип отвечает «что за продукт», эти два — «подойдёт
-  // ли клиенту». Раньше и то и другое можно было узнать, только открыв паспорт.
+  // ── Фильтры (Доска 2.0): два ряда над списком ──
+  // Первый — базовый актив, справа срок и валюта списками; второй — форма выплаты,
+  // у каждой своя линия выплаты (значок из payoff-ui.js). Числа на чипсах считаются
+  // с учётом остального выбора и запроса: сколько продуктов покажет нажатие. Пустой
+  // чипс не рисуется — кроме выбранного (иначе пропал бы вместе с объяснением,
+  // почему список пуст, например при ссылке ?type=).
+  const TYPE_ORDER = ["all", "warrant", "digital", "protection", "discount", "booster", "autocall", "revconv"];
+  // Подписи чипсов короче заголовков паспорта — как в «Продуктах» на телефоне (tabs.js)
+  const TYPE_CHIP = { warrant: "Варранты", digital: "Купонные варранты", protection: "Защита капитала", discount: "Дисконтные",
+    booster: "Бустеры", autocall: "Автоколлы", revconv: "Реверс-конвертиблы" };
   const TENOR_LABEL = { all: "Любой срок", short: "До года", mid: "1–3 года", long: "Больше 3 лет" };
-  const CCY_LABEL = { all: "Любая валюта", RUB: "₽", USD: "$" };
-  function subChips(host, map, get, set) {
-    host.innerHTML = Object.keys(map).map(k => {
-      const n = k === "all" ? "" : '<span class="n">' +
-        S.INSTRUMENTS.filter(r => map === TENOR_LABEL ? TENOR_TEST[k](r) : (S.esc(r.currency) || "RUB") === k).length + "</span>";
-      return '<button class="kf sub' + (k === get() ? " active" : "") + '" data-v="' + k + '" aria-pressed="' +
-        (k === get()) + '">' + map[k] + n + "</button>";
-    }).join("");
-    host.querySelectorAll(".kf").forEach(b => b.addEventListener("click", () => {
-      set(b.getAttribute("data-v"));
-      host.querySelectorAll(".kf").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); });
-      render(); syncURL();
-    }));
+  const CCY_LABEL = { all: "Любая валюта", RUB: "В рублях", USD: "В долларах" };
+  function clsLabel(c) {
+    if (c === "Индекс") return "Индексы";
+    if (c === "Товары") return S.INSTRUMENTS.filter(r => r.cls === c).every(r => /золот|gld/i.test(r.underlying || "")) ? "Золото" : "Сырьё";
+    return c;
   }
-  subChips(document.getElementById("f-tenor"), TENOR_LABEL, () => tenor, v => { tenor = v; });
-  subChips(document.getElementById("f-ccy"), CCY_LABEL, () => ccy, v => { ccy = v; });
+  function countBy(skip, test) {
+    const words = qWords();
+    let n = 0;
+    S.INSTRUMENTS.forEach(r => { if (passes(r, skip, words) && test(r)) n++; });
+    return n;
+  }
+  function fchip(attr, val, on, inner) {
+    return '<button class="kf' + (on ? " active" : "") + '" type="button" ' + attr + '="' + S.esc(val) + '" aria-pressed="' + on + '">' + inner + '</button>';
+  }
+  function fillSel(sel, map, cur, skip, mk) {
+    sel.innerHTML = Object.keys(map).map(k => {
+      const n = k === "all" ? -1 : countBy(skip, mk(k));
+      return '<option value="' + k + '"' + (k === cur ? " selected" : n === 0 ? " disabled" : "") + '>' + map[k] +
+        (n < 0 ? "" : " · " + n) + '</option>';
+    }).join("");
+    sel.classList.toggle("on", cur !== "all");
+  }
+  function renderFilters() {
+    document.getElementById("f-cls").innerHTML =
+      fchip("data-c", "all", cls === "all", 'Все<span class="n">' + countBy("cls", () => true) + '</span>') +
+      CLS_LIST.map(c => {
+        const n = countBy("cls", r => r.cls === c);
+        return n || c === cls ? fchip("data-c", c, c === cls, S.esc(clsLabel(c)) + '<span class="n">' + n + '</span>') : "";
+      }).join("");
+    document.getElementById("kinds").innerHTML = TYPE_ORDER.map(t => {
+      if (t !== "all" && !S.INSTRUMENTS.some(r => famOf(r.type) === t) && t !== type) return "";
+      const n = countBy("type", r => t === "all" || famOf(r.type) === t);
+      if (t !== "all" && !n && t !== type) return "";
+      return fchip("data-k", t, t === type, (t === "all" ? "Все"
+        : (window.PayoffUI ? PayoffUI.typeGlyph(t) : "") + TYPE_CHIP[t]) + '<span class="n">' + n + '</span>');
+    }).join("");
+    fillSel(document.getElementById("s-tenor"), TENOR_LABEL, tenor, "tenor", k => r => TENOR_TEST[k](r));
+    fillSel(document.getElementById("s-ccy"), CCY_LABEL, ccy, "ccy", k => r => (r.currency || "RUB") === k);
+  }
+  // Один обработчик на ряд: чипсы перерисовываются при каждом выборе. Фокус
+  // клавиатуры возвращаем на ту же кнопку — иначе он падал бы на body.
+  function onChip(hostId, attr, set) {
+    const host = document.getElementById(hostId);
+    host.addEventListener("click", e => {
+      const b = e.target.closest ? e.target.closest("[" + attr + "]") : null;
+      if (!b) return;
+      const v = b.getAttribute(attr), had = document.activeElement === b;
+      set(v); render(); syncURL();
+      if (had) { const nb = host.querySelector("[" + attr + '="' + CSS.escape(v) + '"]'); if (nb) nb.focus(); }
+    });
+  }
+  onChip("f-cls", "data-c", v => { cls = v; });
+  onChip("kinds", "data-k", v => { type = v; });
+  document.getElementById("s-tenor").addEventListener("change", e => { tenor = e.target.value; render(); syncURL(); });
+  document.getElementById("s-ccy").addEventListener("change", e => { ccy = e.target.value; render(); syncURL(); });
 
-  // Чипс «Сравнить» — в том же ряду, что фильтры по типу
-  document.getElementById("kinds").insertAdjacentHTML("beforeend",
-    '<button class="cmp-chip" id="cmp-chip" type="button" aria-pressed="false" title="Сравнить 2–3 продукта">⇄ Сравнить</button>');
+  // «Сравнить» — над списком, рядом с числом продуктов
   document.getElementById("cmp-chip").addEventListener("click", () => setCmpMode(!cmpMode));
   document.getElementById("cmp-reset").addEventListener("click", () => setCmpMode(false));
   const searchEl = document.getElementById("search");
@@ -1596,7 +1898,7 @@
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash) {
     const r = S.INSTRUMENTS.find(x => x.id === hash);
-    if (r) { selected = hash; closedGroups.delete(r.underlying); if (type !== "all" && r.type !== type) type = "all"; }
+    if (r) { selected = hash; closedGroups.delete(r.underlying); if (type !== "all" && r.type !== type) type = "all"; if (cls !== "all" && r.cls !== cls) cls = "all"; }
   }
   // Deep-link на сравнение: ?cmp=ID1,ID2[,ID3] — сейлз отправляет клиенту готовое
   // сравнение одной ссылкой. Неизвестные id молча отбрасываем (продукт мог быть снят).
@@ -1616,10 +1918,7 @@
       const chip = document.getElementById("cmp-chip");
       if (chip) { chip.classList.add("on"); chip.setAttribute("aria-pressed", "true"); }
       document.getElementById("list").classList.add("cmp");
-      document.querySelectorAll(".kf").forEach(x => {
-        const on = x.getAttribute("data-k") === "all";
-        x.classList.toggle("active", on); x.setAttribute("aria-pressed", on);
-      });
+      cls = "all";
     }
   }
 
@@ -1627,7 +1926,14 @@
   if (cmp.length >= 2) { cmpBarUpdate(); renderCompare(); }
   // Deep-link по #id — явное намерение открыть инструмент: на мобиле раскрываем
   // полноэкранный паспорт (fromUser=true), иначе видна вся доска вместо продукта.
-  else if (selected) select(selected, !!hash);
+  // Без ссылки на продукт первый открывает render() — второй раз не открываем
+  // (иначе сцена входа графика уходила бы с перерисованным паспортом)
+  else if (selected && hash) {
+    select(selected, true);
+    // Ссылка на продукт: его строка — в видимой части списка, а не где-то ниже
+    const li = document.getElementById("list"), a = li.querySelector(".item.active");
+    if (a && !MOBILE) li.scrollTop += a.getBoundingClientRect().top - li.getBoundingClientRect().top - li.clientHeight / 3;
+  }
 
   // ── Полоса под шапкой: синусоида-фон + лента мотивирующих фраз (декор) ──
   (function ribbon() {
