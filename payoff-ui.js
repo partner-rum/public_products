@@ -23,19 +23,39 @@
   // Линия строится той же calc.pct, что большие графики: «клюшка» у CALL, полка у
   // колл-спреда, ступенька у купонного варранта, пол у защиты. Пунктир — цена
   // входа: что под ним, то убыток.
+  // Линия по функции выплаты f на отрезке [a, b]; cost — пунктир цены входа (необязателен),
+  // dot — точка на линии («где актив сейчас», необязательна)
+  function shapePaths(f, a, b, cost, dot) {
+    var n = 40, v = [];
+    for (var i = 0; i <= n; i++) v.push(f(a + (b - a) * i / n));
+    var ext = cost != null ? v.concat([cost]) : v;
+    var lo = Math.min.apply(null, ext), hi = Math.max.apply(null, ext), sp = hi - lo;
+    function yy(val) { return (sp ? 30 - 17 * (val - lo) / sp : 21.5).toFixed(1); }
+    var s = cost != null ? '<path d="M7 ' + yy(cost) + 'H35" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="2 3"/>' : "";
+    s += '<path d="' + v.map(function (y, i) { return (i ? "L" : "M") + (8 + 26 * i / n).toFixed(1) + " " + yy(y); }).join("") +
+      '" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    if (dot != null && dot >= a && dot <= b)
+      s += '<circle cx="' + (8 + 26 * (dot - a) / (b - a)).toFixed(1) + '" cy="' + yy(f(dot)) + '" r="3.6" fill="#F2F3F7" stroke="#191A2F" stroke-width="1.8"/>';
+    return s;
+  }
   function glyphPaths(r) {
     var rg = S.calc.move(r);
     if (!rg) return '<path d="M8 29.5C16 28.5 25 22 34 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path d="M7 13H35" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="2 3"/>';
-    var n = 40, v = [];
-    for (var i = 0; i <= n; i++) v.push(S.calc.pct(r, rg.min + (rg.max - rg.min) * i / n));
-    var cost = S.isAtPar(r) ? 100 : Number(r.quote) || 0;
-    var lo = Math.min.apply(null, v.concat([cost])), hi = Math.max.apply(null, v.concat([cost])), sp = hi - lo || 1;
-    function yy(val) { return (30 - 17 * (val - lo) / sp).toFixed(1); }
-    return '<path d="M7 ' + yy(cost) + 'H35" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="2 3"/>' +
-      '<path d="' + v.map(function (y, i) { return (i ? "L" : "M") + (8 + 26 * i / n).toFixed(1) + " " + yy(y); }).join("") +
-      '" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    return shapePaths(function (m) { return S.calc.pct(r, m); }, rg.min, rg.max, S.isAtPar(r) ? 100 : Number(r.quote) || 0, null);
   }
+  // Значок по своей функции выплаты (выпуски на placements.html: у них другая схема данных).
+  // o: { f, lo, hi, cost?, dot?, type — семейство для цвета, title? }
+  function glyphFn(o) {
+    var c = FAMC[o.type] || "#8A93A6";
+    return '<span class="pu-gl" aria-hidden="true" style="color:' + c + ";background:" + rgba(c, 0.13) +
+      '"><svg viewBox="0 0 42 42" fill="none">' + (o.icon === "coupon" ? COUPON_ICON : shapePaths(o.f, o.lo, o.hi, o.cost, o.dot)) + "</svg></span>";
+  }
+  // Форма выплаты неизвестна (в данных нет барьера) — нейтральный значок «купоны»:
+  // столбики выплат по датам, без линии выплаты и без точки — ничего не обещает
+  var COUPON_ICON = '<path d="M7 31H35" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4"/>' +
+    [11, 18, 25].map(function (x) { return '<path d="M' + x + ' 30V24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'; }).join("") +
+    '<path d="M32 30V12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
   var GLC = {};
   function glyph(r) {
     var key = r.id || JSON.stringify(r);
@@ -302,6 +322,6 @@
   st.textContent = css;
   document.head.appendChild(st);
 
-  window.PayoffUI = { FAMC: FAMC, glyph: glyph, typeGlyph: typeGlyph, entry: entry, fromRub: fromRub,
+  window.PayoffUI = { FAMC: FAMC, glyph: glyph, glyphFn: glyphFn, typeGlyph: typeGlyph, entry: entry, fromRub: fromRub,
     hero: hero, geo: geo, zones: zones, scrub: scrub, unscrub: unscrub };
 })();

@@ -189,6 +189,24 @@
   @media (max-width: 430px) {
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  /* ══ ВЫПУСКИ — стенд 01.12.2026 (пункт 8 разбора дизайна) ══
+     Строка: значок формы выплаты с точкой «где актив сейчас» (payoff-ui.js), серия,
+     ISIN и параметр, справа Bid. Красного столбца динамики в списке больше нет —
+     она в паспорте. Выбор — светом, не оранжевым: оранжевый у «Обсудить выпуск». */
+  .item { display: flex; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+  .item .ib { flex: 1; min-width: 0; }
+  .item .serial { display: block; }
+  .item .meta { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; color: var(--faint); }
+  .item .meta .isin { font-size: 11.5px; color: var(--faint); }
+  .item .bid { flex: none; text-align: right; }
+  .item .bid b { display: block; font-family: var(--f-mono); font-size: 13px; font-weight: 500; color: var(--ink); }
+  .item .bid i { display: block; margin-top: 2px; font-style: normal; font-size: 11px; color: var(--faint); }
+  .item .bid.no b { color: var(--faint); }
+  .item.matured .pu-gl { opacity: .45; }
+  .item.active { border-left-color: var(--ink); }
+  .kf.active { border-color: rgba(242,243,247,.72); }
+  .pl-now svg { margin-top: 8px; }
+  .pl-cap { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--faint); text-wrap: pretty; }
 </style>
 <script src="metrika.js?v=10" defer></script>
 </head>
@@ -252,6 +270,7 @@
 <script src="data/placements.js?v=1"></script>
 <script src="data/placement_docs.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
+<script src="payoff-ui.js?v=1"></script>
 <script src="contact.js?v=11"></script>
 <script>
   const S = window.SITE;
@@ -261,7 +280,7 @@
   const D = window.PLACEMENTS_DATA || null;
   const TODAY = new Date().toISOString().slice(0, 10);
   const KINDS = {
-    coupon:        { label: "Купонный", fg: "#F06E08", bg: "rgba(240,110,8,0.16)" },
+    coupon:        { label: "Купонный", fg: "#6CC7BE", bg: "rgba(70,169,160,0.16)" },
     // #4F86E6 на своей заливке давал 4,14:1 — ниже порога; светлее проходит.
     participation: { label: "Участие в росте", fg: "#89B0F0", bg: "rgba(79,134,230,0.16)" }
   };
@@ -397,7 +416,7 @@
       pay.push(["Участие в росте", p.participationPct != null ? fmtN(p.participationPct) + "%" : "—", true]);
       pay.push(["Защита номинала", p.protectionPct ? fmtN(p.protectionPct) + "%" : "не предусмотрена"]);
       if (p.strikePct != null) pay.push(["Страйк", fmtN(p.strikePct) + "% нач. уровня" + (p.strike2Pct ? " · потолок " + fmtN(p.strike2Pct) + "%" : "")]);
-      pay.push(["Опцион", (p.optType || "") + (p.style === "EUROPEAN" ? " · европейский" : "")]);
+      pay.push(["Опцион", ({ CALL_SPREAD: "колл-спред", CALL: "CALL", PUT: "PUT" }[p.optType] || p.optType || "") + (p.style === "EUROPEAN" ? " · европейский" : "")]);
     }
     if (i.fx) pay.push(["Валютная составляющая", "с валютной переоценкой (FX)"]);
 
@@ -426,6 +445,8 @@
         '<div class="tile"><div class="v" style="color:' + (i.perfPct != null ? perfColor(i.perfPct) : "var(--faint)") + '">' + (fmtPerf(i.perfPct) || "—") + '</div><div class="k">динамика БА</div></div>' +
         '<div class="tile"><div class="v">' + fmtD(S.esc(i.maturity)) + '</div><div class="k">погашение</div></div>' +
       '</div>' +
+      (function () { const sh = plShape(i), ch = plChart(i, sh);
+        return ch ? '<div class="sec pl-now"><div class="h">Где актив сейчас</div>' + ch + '<p class="pl-cap">' + plChartCap(i, sh) + '</p></div>' : ""; })() +
       '<div class="sec"><div class="h">Базовый актив</div>' + assets + '</div>' +
       '<div class="sec"><div class="h">Параметры выплаты</div>' + kv(pay) +
         (i.fx ? '<div style="margin-top:12px;padding:9px 13px;border-left:3px solid #F06E08;background:rgba(240,110,8,0.12);border-radius:0 7px 7px 0;font-size:12.5px;line-height:1.5;color:#EAB286">' + S.LEGAL.fx + '</div>' : '') + '</div>' +
@@ -545,16 +566,89 @@
     return (pct != null && pct >= 100) ? '<span class="prot">защита 100%</span>' : "";
   }
 
+  // Форма выплаты выпуска (payoff-ui.js): f(уровень актива, % от начального) →
+  // выплата на погашении, % номинала; dot — где актив сейчас (100 + динамика).
+  // Рисуем только то, что следует из данных:
+  // • участие — опцион (CALL, колл-спред, PUT) с участием и защитой номинала;
+  // • купонный с барьером защиты EKI (≤ 200%) — тело как у реверс-конвертибла: на
+  //   барьере и выше номинал, ниже — по перформансу; при одном наблюдении сверху
+  //   купон за период, если актив не ниже купонного барьера;
+  // • кредитная нота (CLN) — выплата от актива не зависит;
+  // • барьер не заполнен или служебный (MULTI 500%) — форма неизвестна, значок «купоны».
+  function plShape(i) {
+    const p = i.payoff || {}, cur = i.perfPct != null ? 100 + i.perfPct : null;
+    const near = (a, b) => [cur != null ? Math.min(a, cur - 8) : a, cur != null ? Math.max(b, cur + 8) : b];
+    if (i.kind === "coupon") {
+      if (/CLN/i.test(i.serial || "")) return { f: () => 100, lo: 0, hi: 1, dot: null, type: "discount" };
+      const pr = p.protection || {};
+      const B = pr.type === "EKI" && pr.barrierPct != null && pr.barrierPct <= 200 ? pr.barrierPct : null;
+      if (B == null) return { icon: "coupon", type: "autocall" };
+      const Kp = pr.strikePct || 100, cb = p.couponBarrierPct;
+      const cpn = p.obsCount === 1 && p.couponPeriodPct && cb != null ? p.couponPeriodPct : 0;
+      const [lo, hi] = near(Math.min(B, cb || B) - 35, Math.max(B, cb || B) + 30);
+      return { f: l => (l >= B ? 100 : l * 100 / Kp) + (cpn && l >= cb ? cpn : 0), lo, hi, dot: cur, type: "autocall", chart: true, cpn, multi: p.obsCount > 1 };
+    }
+    const K = p.strikePct || 100, K2 = p.strike2Pct || null, part = (p.participationPct || 100) / 100, prot = p.protectionPct || 0;
+    const put = p.optType === "PUT";
+    const f = put ? l => prot + part * Math.max(K - l, 0) : l => prot + part * Math.max(Math.min(l, K2 || Infinity) - K, 0);
+    const [lo, hi] = put ? near(K - 50, K + 30) : near(K - 35, K2 ? K2 + 20 : K + 50);
+    return { f, lo, hi, dot: cur, type: prot > 0 ? "protection" : "warrant", chart: true };
+  }
+
+  // «Где актив сейчас» — в паспорте: та же форма выплаты крупно, отметка текущего
+  // уровня и его динамика (красная/зелёная — здесь, рядом с защитой, страйком и датами,
+  // а не столбцом по всему списку). Погашенным и без известной формы — не рисуем.
+  function plChart(i, sh) {
+    if (i.matured || !sh || !sh.chart || sh.dot == null || !S.chartFrame) return "";
+    const narrow = window.innerWidth < 620;
+    const W = narrow ? 380 : 640, H = narrow ? 250 : 236;
+    let vmin = Infinity, vmax = -Infinity;
+    for (let k = 0; k <= 120; k++) { const v = sh.f(sh.lo + (sh.hi - sh.lo) * k / 120); if (v < vmin) vmin = v; if (v > vmax) vmax = v; }
+    const pad = Math.max(6, (vmax - vmin) * 0.14);
+    const fr = S.chartFrame({ W, H, xMin: sh.lo, xMax: sh.hi, yMin: Math.max(0, vmin - pad), yMax: vmax + pad * 1.5,
+      colors: { grid: "rgba(255,255,255,0.07)", axis: "rgba(255,255,255,0.17)", lab: "rgba(242,243,247,0.5)" },
+      padL: narrow ? 58 : 56, padR: narrow ? 12 : 20, padT: 22, padB: 46, font: narrow ? 13 : 12, xCount: narrow ? 3 : 6, yCount: 4,
+      xLabel: narrow ? "уровень актива, % от начального" : "уровень актива на финальную фиксацию, % от начального", yLabel: "выплата, % ном." });
+    const pts = [];
+    for (let k = 0; k <= 240; k++) { const l = sh.lo + (sh.hi - sh.lo) * k / 240; pts.push(fr.x(l).toFixed(1) + " " + fr.y(sh.f(l)).toFixed(1)); }
+    const cx = fr.x(sh.dot), cy = fr.y(sh.f(sh.dot)), right = cx < W * 0.62;
+    const perf = fmtPerf(i.perfPct), col = i.perfPct > 0 ? "#55C08A" : i.perfPct < 0 ? "#E0705A" : "rgba(242,243,247,0.7)";
+    const fs = narrow ? 13 : 12.5, ty = fr.T + 12;   // подпись — у верха пунктира: там линия выплаты её не перечёркивает
+    return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block" role="img" aria-label="Форма выплаты и уровень актива сейчас: ' + perf + ' от начального">' +
+      fr.svg +
+      '<path d="M' + pts.join(" L") + '" fill="none" stroke="#F2F3F7" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<line x1="' + cx.toFixed(1) + '" y1="' + fr.T + '" x2="' + cx.toFixed(1) + '" y2="' + (H - fr.B) + '" stroke="rgba(242,243,247,0.4)" stroke-dasharray="3 4"/>' +
+      '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="6.5" fill="#F2F3F7" stroke="#22243B" stroke-width="3"/>' +
+      '<text x="' + (cx + (right ? 12 : -12)).toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="' + (right ? "start" : "end") +
+        '" font-size="' + fs + '" font-family="JetBrains Mono, monospace" fill="rgba(242,243,247,0.75)">сейчас <tspan fill="' + col + '" font-weight="600">' + perf + '</tspan></text>' +
+      '</svg>';
+  }
+  function plChartCap(i, sh) {
+    const d = (i.dates || {}).expiry, upd = D.updated;
+    return "Линия — выплата на погашении в зависимости от уровня актива на финальную фиксацию" + (d ? " (" + fmtD(d) + ")" : "") +
+      ". Точка — где актив сейчас" + (upd ? " (" + fmtD(upd) + ")" : "") + ": ориентир, а не расчёт — до фиксации уровень ещё изменится." +
+      (sh.cpn ? " Купон за период — при уровне не ниже купонного барьера." : "") +
+      (sh.multi ? " Купоны по прошлым датам наблюдений здесь не показаны." : "");
+  }
+
+  // Строка выпуска (стенд 01.12.2026, пункт 8 разбора). Раньше справа шёл красный
+  // столбец «БА −10…−17%», и список открывался впечатлением «всё в минусе», хотя у
+  // половины выпусков защита номинала, а динамика актива — не результат по выпуску.
+  // Теперь: значок формы выплаты с точкой «где актив сейчас» и Bid; цифра динамики —
+  // в паспорте, где рядом защита, страйк и даты.
   function itemHTML(i) {
-    const perfTxt = fmtPerf(i.perfPct);
+    const sh = plShape(i);
+    const prot = (i.payoff || {}).protectionPct;
+    const param = keyParam(i) + (prot != null && prot >= 100 ? " · защита 100%" : "");
+    const bidOk = !i.matured && i.bid != null;
+    const bidV = i.matured ? "погашен" : bidOk ? fmtN(i.bid) + "%" : "—";
     return '<button class="item' + (i.matured ? " matured" : "") + (i.isin === selected ? " active" : "") +
-      '" data-isin="' + i.isin + '" aria-label="' + i.serial + ", " + keyParam(i) + ", ISIN " + i.isin +
-      (perfTxt ? ", базовый актив " + perfTxt : "") + '">' +
-      '<div class="r1"><span class="serial">' + S.esc(i.serial) + '</span><span class="param">' + keyParam(i) + '</span></div>' +
-      '<div class="r2"><span class="isin">' + S.esc(i.isin) + '</span>' + protBadge(i) +
-      // Подпись обязательна: голое «−13,6%» ничего не сообщает о том, ЧЬЯ это динамика
-      '<span class="perf" style="color:' + (i.perfPct != null ? perfColor(i.perfPct) : "var(--faint)") + '">' +
-        (perfTxt ? '<span class="perf-k">БА</span>' + perfTxt : "—") + '</span></div>' +
+      '" data-isin="' + i.isin + '" aria-label="' + i.serial + ", " + param + ", ISIN " + i.isin +
+      (bidOk ? ", Bid " + fmtN(i.bid) + "% индикативно" : i.matured ? ", погашен" : ", без котировки") + '">' +
+      (window.PayoffUI ? PayoffUI.glyphFn(sh) : "") +
+      '<span class="ib"><span class="serial">' + S.esc(i.serial) + '</span>' +
+        '<span class="meta"><span class="isin">' + S.esc(i.isin) + '</span> · ' + param + '</span></span>' +
+      '<span class="bid' + (bidOk ? "" : " no") + '"><b>' + bidV + '</b><i>' + (i.matured ? "" : bidOk ? "Bid" : "нет Bid") + '</i></span>' +
     '</button>';
   }
 
