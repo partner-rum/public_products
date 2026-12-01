@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-01 16:32",
+  "updated": "2026-12-01 19:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,7 +50,7 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.778,
+      "price": 14.779,
       "ter": 0.2,
       "rate": 13.93
     },
@@ -71,28 +71,28 @@ window.RATES = {
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 19.9735,
+      "price": 19.973,
       "ter": 0.3,
       "rate": 13.83
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.34,
+      "price": 161.347,
       "ter": 0.3,
       "rate": 13.83
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 182.66,
+      "price": 182.68,
       "ter": 0.69,
       "rate": 13.44
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 168.82,
+      "price": 168.79,
       "ter": 1.15,
       "rate": 12.98
     }
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.18,
-      "rate": 13.08
+      "rate": 13.06
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.85,
-      "rate": 13.98
+      "rate": 13.81
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.13,
-      "rate": 13.77
+      "rate": 13.68
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.46,
-      "rate": 14.8
+      "rate": 14.78
     }
   ],
   "deposits": [
@@ -641,6 +641,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "ЛОКО-Банк",
+      "name": "Новые деньги (онлайн)",
+      "rate": 13.9,
+      "kind": "deposit",
+      "termMonths": 6,
+      "daysFrom": 100,
+      "daysTo": 1100,
+      "minAmount": 300000,
+      "url": "https://finuslugi.ru/vklady/loko_bank_novye_dengi_onlajn",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Фора-Банк",
       "name": "Ключ к успеху",
       "rate": 13.9,
@@ -687,22 +703,6 @@ window.RATES = {
       "refill": false,
       "capitalization": false,
       "feature": "Для новых накоплений"
-    },
-    {
-      "bank": "ЛОКО-Банк",
-      "name": "Новые деньги (онлайн)",
-      "rate": 13.8,
-      "kind": "deposit",
-      "termMonths": 6,
-      "daysFrom": 100,
-      "daysTo": 1100,
-      "minAmount": 300000,
-      "url": "https://finuslugi.ru/vklady/loko_bank_novye_dengi_onlajn",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": false,
-      "feature": null
     },
     {
       "bank": "Газпромбанк",
@@ -977,6 +977,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "ИТ Банк",
+      "name": "Срочный",
+      "rate": 12.5,
+      "kind": "deposit",
+      "termMonths": 1,
+      "daysFrom": 14,
+      "daysTo": 1100,
+      "minAmount": 15000,
+      "url": "https://finuslugi.ru/vklady/it_bank_srochnyj",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Абсолют Банк",
       "name": "Абсолютный максимум+",
       "rate": 12.4,
@@ -1050,22 +1066,6 @@ window.RATES = {
       "daysTo": 1095,
       "minAmount": 30000,
       "url": "https://finuslugi.ru/vklady/nbd_bank_novogodnij_dohodnyj",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "АЛТЫНБАНК",
-      "name": "Яз",
-      "rate": 11.75,
-      "kind": "deposit",
-      "termMonths": 1,
-      "daysFrom": 30,
-      "daysTo": 30,
-      "minAmount": 100000,
-      "url": "https://finuslugi.ru/vklady/altynbank_yaz",
       "promo": false,
       "floating": false,
       "refill": false,
