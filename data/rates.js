@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-01 19:32",
+  "updated": "2026-12-02 10:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,49 +50,49 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.779,
+      "price": 14.786,
       "ter": 0.2,
       "rate": 13.93
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 136.51,
+      "price": 136.54,
       "ter": 0.2,
       "rate": 13.93
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
-      "price": 2.1467,
+      "price": 2.1476,
       "ter": 0.29,
       "rate": 13.84
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 19.973,
+      "price": 19.981,
       "ter": 0.3,
       "rate": 13.83
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.347,
+      "price": 161.4,
       "ter": 0.3,
       "rate": 13.83
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 182.68,
+      "price": 182.72,
       "ter": 0.69,
       "rate": 13.44
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 168.79,
+      "price": 168.83,
       "ter": 1.15,
       "rate": 12.98
     }
@@ -102,29 +102,29 @@ window.RATES = {
       "id": "SU26207RMFS9",
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
-      "years": 0.18,
-      "rate": 13.06
+      "years": 0.17,
+      "rate": 12.73
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
-      "years": 0.85,
-      "rate": 13.81
+      "years": 0.84,
+      "rate": 13.75
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.13,
-      "rate": 13.68
+      "rate": 13.62
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.46,
-      "rate": 14.78
+      "rate": 14.71
     }
   ],
   "deposits": [
@@ -1041,6 +1041,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "ИТ Банк",
+      "name": "Элита",
+      "rate": 12.0,
+      "kind": "deposit",
+      "termMonths": 1,
+      "daysFrom": 10,
+      "daysTo": 1100,
+      "minAmount": 5000000,
+      "url": "https://finuslugi.ru/vklady/it_bank_ehlita",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Банк Синара",
       "name": "Счастливая монета! (выплата % на счет)",
       "rate": 11.9,
@@ -1053,22 +1069,6 @@ window.RATES = {
       "promo": false,
       "floating": false,
       "refill": true,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "НБД-Банк",
-      "name": "Новогодний (доходный)",
-      "rate": 11.75,
-      "kind": "deposit",
-      "termMonths": 1,
-      "daysFrom": 30,
-      "daysTo": 1095,
-      "minAmount": 30000,
-      "url": "https://finuslugi.ru/vklady/nbd_bank_novogodnij_dohodnyj",
-      "promo": false,
-      "floating": false,
-      "refill": false,
       "capitalization": false,
       "feature": null
     }
