@@ -1,8 +1,8 @@
 // Файл сгенерирован update_site.py — руками не править (перезапишется при следующем запуске).
 // Продукты с "src": "sales" добавлены через админку и сохраняются при перегенерации.
-// Обновлено: 2026-11-23
+// Обновлено: 2026-12-02
 window.SITE_DATA = {
-  "updated": "2026-11-23",
+  "updated": "2026-12-02",
   "instruments": [
     {
       "id": "RCD-OFZ248-K100-1Y",
@@ -2249,6 +2249,38 @@ window.SITE_DATA = {
       "spot": 100,
       "tenor": "5 лет",
       "quote": 38,
+      "chg": 0,
+      "minNom": 1000000,
+      "src": "sales"
+    },
+    {
+      "id": "W-ANT-C100-1Y",
+      "type": "warrant",
+      "structure": "call",
+      "name": "CALL 100 · Anthropic · 1 год",
+      "underlying": "Anthropic (ANT)",
+      "cls": "Акции США",
+      "currency": "USD",
+      "strike": 100,
+      "spot": 100,
+      "tenor": "1 год",
+      "quote": 40,
+      "chg": 0,
+      "minNom": 1000000,
+      "src": "sales"
+    },
+    {
+      "id": "W-ANT-P100-1Y",
+      "type": "warrant",
+      "structure": "put",
+      "name": "PUT 100 · Anthropic · 1 год",
+      "underlying": "Anthropic (ANT)",
+      "cls": "Акции США",
+      "currency": "USD",
+      "strike": 100,
+      "spot": 100,
+      "tenor": "1 год",
+      "quote": 35,
       "chg": 0,
       "minNom": 1000000,
       "src": "sales"
