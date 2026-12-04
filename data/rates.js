@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-03 19:32",
+  "updated": "2026-12-04 10:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,49 +50,49 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.795,
+      "price": 14.811,
       "ter": 0.2,
       "rate": 13.51
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 136.56,
+      "price": 136.71,
       "ter": 0.2,
       "rate": 13.51
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
-      "price": 2.1484,
+      "price": 2.1507,
       "ter": 0.29,
       "rate": 13.42
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 19.9885,
+      "price": 20.011,
       "ter": 0.3,
       "rate": 13.41
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.462,
+      "price": 161.64,
       "ter": 0.3,
       "rate": 13.41
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 182.8,
+      "price": 182.96,
       "ter": 0.69,
       "rate": 13.02
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 168.95,
+      "price": 169.09,
       "ter": 1.15,
       "rate": 12.56
     }
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.17,
-      "rate": 13.14
+      "rate": 12.71
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.84,
-      "rate": 13.6
+      "rate": 13.54
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.13,
-      "rate": 13.52
+      "rate": 13.39
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.45,
-      "rate": 14.69
+      "rate": 14.61
     }
   ],
   "deposits": [
@@ -417,6 +417,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Яндекс Банк",
+      "name": "Счет в Сейвах",
+      "rate": 15.5,
+      "kind": "saving",
+      "termMonths": 0,
+      "daysFrom": 1,
+      "daysTo": 62,
+      "minAmount": 1,
+      "url": "https://finuslugi.ru/vklady/yandeks_bank_sejv_bezsroka",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
       "bank": "Банк «Санкт-Петербург»",
       "name": "Накопительный счет БСПБ",
       "rate": 15.5,
@@ -458,22 +474,6 @@ window.RATES = {
       "daysTo": 91,
       "minAmount": 1,
       "url": "https://finuslugi.ru/vklady/sovcombank_nakopitelnyj_schet_onlajn_kopilka",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
-    },
-    {
-      "bank": "Яндекс Банк",
-      "name": "Счет в Сейвах",
-      "rate": 15.0,
-      "kind": "saving",
-      "termMonths": 0,
-      "daysFrom": 1,
-      "daysTo": 62,
-      "minAmount": 1,
-      "url": "https://finuslugi.ru/vklady/yandeks_bank_sejv_bezsroka",
       "promo": false,
       "floating": false,
       "refill": true,
