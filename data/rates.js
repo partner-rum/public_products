@@ -3,15 +3,15 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-07 13:32",
+  "updated": "2026-12-07 16:32",
   "cbr": {
     "key": {
       "rate": 14.0,
       "date": "2026-07-27"
     },
     "ruonia": {
-      "rate": 13.76,
-      "date": "2026-12-03"
+      "rate": 13.94,
+      "date": "2026-12-04"
     }
   },
   "rusfar": [
@@ -50,7 +50,7 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.812,
+      "price": 14.811,
       "ter": 0.2,
       "rate": 13.55
     },
@@ -64,7 +64,7 @@ window.RATES = {
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
-      "price": 2.1514,
+      "price": 2.1515,
       "ter": 0.29,
       "rate": 13.46
     },
@@ -78,21 +78,21 @@ window.RATES = {
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.705,
+      "price": 161.706,
       "ter": 0.3,
       "rate": 13.45
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.03,
+      "price": 183.0,
       "ter": 0.69,
       "rate": 13.06
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.19,
+      "price": 169.14,
       "ter": 1.15,
       "rate": 12.6
     }
@@ -103,14 +103,14 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.16,
-      "rate": 13.29
+      "rate": 13.99
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.83,
-      "rate": 13.66
+      "rate": 13.63
     },
     {
       "id": "SU26212RMFS9",
@@ -124,7 +124,7 @@ window.RATES = {
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.44,
-      "rate": 14.72
+      "rate": 14.74
     }
   ],
   "deposits": [
@@ -209,6 +209,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Совкомбанк",
+      "name": "Социальный",
+      "rate": 20.2,
+      "kind": "deposit",
+      "termMonths": 12,
+      "daysFrom": 365,
+      "daysTo": 365,
+      "minAmount": 1,
+      "url": "https://finuslugi.ru/vklady/sovcombank_socialnyj",
+      "promo": true,
+      "floating": false,
+      "refill": true,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Банк ПСБ",
       "name": "Ярослав Мудрый",
       "rate": 20.0,
@@ -253,22 +269,6 @@ window.RATES = {
       "promo": true,
       "floating": false,
       "refill": false,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "Совкомбанк",
-      "name": "Социальный",
-      "rate": 20.0,
-      "kind": "deposit",
-      "termMonths": 12,
-      "daysFrom": 365,
-      "daysTo": 365,
-      "minAmount": 1,
-      "url": "https://finuslugi.ru/vklady/sovcombank_socialnyj",
-      "promo": true,
-      "floating": false,
-      "refill": true,
       "capitalization": false,
       "feature": null
     },
