@@ -232,6 +232,29 @@
     return comma(s) + " " + (whole == null ? "года" : plu(whole, "год", "года", "лет"));
   }
 
+  // Срок из дат размещения и погашения: «10.12.2026» → «21.06.2027» = «6 месяцев».
+  // Нужен, когда подпись «Срок» у выпуска пустая: без неё идея дайджеста печатала
+  // клиенту «Срок —» (08.12.2026, варрант на ВТБ). Месяцы — до целого; ровные годы
+  // и полугодия после года — годами («2 года», «1,5 года»), как подписаны продукты
+  // на доске. Тот же расчёт подставляет срок в форму выпуска в админке.
+  function dateOf(s) {
+    var t = String(s || "").trim(), m, d, y, mo;
+    if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+    else if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else return null;
+    var x = new Date(Date.UTC(y, mo - 1, d));
+    return (x.getUTCDate() === d && x.getUTCMonth() === mo - 1) ? x : null;
+  }
+  function termFromDates(from, to) {
+    var a = dateOf(from), b = dateOf(to);
+    if (!a || !b || b <= a) return "";
+    var mo = Math.round((b - a) / 86400000 / 30.4375);
+    if (mo < 1 || mo > 600) return "";
+    if (mo % 12 === 0) return (mo / 12) + " " + plu(mo / 12, "год", "года", "лет");
+    if (mo > 12 && mo % 6 === 0) return comma(mo / 12) + " года";
+    return mo + " " + plu(mo, "месяц", "месяца", "месяцев");
+  }
+
   // Страйк выпуска живёт ТОЛЬКО в названии («CALL 105») — отдельного поля у
   // размещения нет. Шаблон дословно тот же, что digitalStrike на offerings.html и
   // bdOffStrike в админке: разойдись они, карточка выпуска и дайджест напечатали
@@ -275,7 +298,8 @@
     var txt = String((o.kind || "") + " " + (o.name || ""));
     var prem = num(o.price);
     var base = {
-      underlying: o.reference || o.name, name: o.name, tenor: tenorText(o.tenor),
+      underlying: o.reference || o.name, name: o.name,
+      tenor: tenorText(o.tenor) || termFromDates(o.placement, o.maturity),
       fx: isFx(o.currency) || !!o.fx,
       p: { asset: o.reference || o.name },
     };
@@ -577,6 +601,8 @@
     }
     return r;
   }
+
+  g.digestTermFromDates = termFromDates;
 
   g.deriveDigestIdea = function (product, source) {
     if (!product) return { supported: false, reason: "Продукт не выбран." };

@@ -5495,8 +5495,10 @@ const SUBMIT_SECTIONS = {
     file: "data/digest.js",
     // audience/risk — готовые «Кому подходит» и «Риск»: админка присылает их у
     // продуктов на корзину, где шаблоны дайджеста писали бы про один актив.
+    // src — из какого продукта выведена идея («offering:<id>», «board:<id>»): по нему
+    // правка идеи в админке находит продукт, чтобы обновить цифры.
     str: ["id", "family", "kind", "name", "underlying", "teaser", "tenor",
-          "hypothesis", "situation", "conclusion", "how", "payout", "audience", "risk"],
+          "hypothesis", "situation", "conclusion", "how", "payout", "audience", "risk", "src"],
     num: [],
     arr: ["factors"],
     obj: { metric: ["v", "k"], p: ["asset", "price", "upside", "protection"],
@@ -6220,7 +6222,20 @@ async function handleSubmit(request, env, cors, ctx) {
     if (Array.isArray(src.factors)) {
       patch.factors = src.factors.map((x) => cleanStr(x, 200)).filter(Boolean).slice(0, 8);
     }
-    if (!Object.keys(patch).length) return json({ ok: false, error: "nothing_to_edit" }, 422, cors);
+    // refresh — цифры идеи, выведенные админкой заново из продукта (срок, цена, график,
+    // базовый актив): поменялся сам продукт. Проходят тот же белый список, что новая
+    // идея; поле, которого в новом выводе нет, из идеи убирается — иначе остался бы
+    // хвост от прежнего продукта (например, «Кому подходит» корзины).
+    const DG_REFRESH = ["family", "kind", "underlying", "tenor", "how", "payout", "audience", "risk",
+                        "src", "metric", "p", "payoff", "fx"];
+    let refresh = null;
+    if (src.refresh && typeof src.refresh === "object") {
+      const { item: r } = sanitizeItem("digest", src.refresh);
+      const lack = ["family", "kind", "underlying", "how", "payout"].filter((k) => !r[k]);
+      if (lack.length) return json({ ok: false, error: "refresh_missing: " + lack.join(", ") }, 422, cors);
+      refresh = r;
+    }
+    if (!Object.keys(patch).length && !refresh) return json({ ok: false, error: "nothing_to_edit" }, 422, cors);
     // тизер и гипотеза обязательны — их нельзя опустошить правкой
     for (const k of ["teaser", "hypothesis"]) {
       if (patch[k] === "") return json({ ok: false, error: "empty: " + k }, 422, cors);
@@ -6239,7 +6254,13 @@ async function handleSubmit(request, env, cors, ctx) {
           if (v === "" || (Array.isArray(v) && !v.length)) delete idea[k];
           else idea[k] = v;
         }
-        return { msg: "Дайджест: правка идеи " + (idea.name || eid) +
+        if (refresh) {
+          for (const k of DG_REFRESH) {
+            if (refresh[k] != null) idea[k] = refresh[k];
+            else delete idea[k];
+          }
+        }
+        return { msg: "Дайджест: правка идеи " + (idea.name || eid) + (refresh ? " + цифры из продукта" : "") +
                       (where === "issue" ? " (в выпуске)" : " (в черновике)") + " (от " + author + ")",
                  out: { id: eid, where } };
       });
@@ -6248,10 +6269,13 @@ async function handleSubmit(request, env, cors, ctx) {
     if (env.ADMIN_CHAT_ID) {
       await tg(env, "sendMessage", { chat_id: env.ADMIN_CHAT_ID, parse_mode: "HTML",
         text: "✏️ <b>Правка дайджеста</b>\n<b>" + esc(author) + "</b> поправил текст идеи «" + esc(eid) + "» " +
+              (refresh ? "и обновил цифры из продукта" + (refresh.tenor ? " (срок — " + esc(refresh.tenor) + ")" : "") + " " : "") +
               (where === "issue" ? "в <b>опубликованном выпуске</b> — PDF пересоберётся автоматически."
                                  : "в черновике.") });
     }
-    return json({ ok: true, id: result.id, where: result.where }, 200, cors);
+    // refreshed — админка пишет «цифры обновлены» только по этому подтверждению:
+    // старый воркер поле refresh молча пропускал бы, и сейлз думал бы, что срок встал.
+    return json({ ok: true, id: result.id, where: result.where, refreshed: !!refresh }, 200, cors);
   }
 
   if (data.action === "digest_remove") {
