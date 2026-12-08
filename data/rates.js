@@ -3,15 +3,15 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-08 13:32",
+  "updated": "2026-12-08 16:32",
   "cbr": {
     "key": {
       "rate": 14.0,
       "date": "2026-07-27"
     },
     "ruonia": {
-      "rate": 13.94,
-      "date": "2026-12-04"
+      "rate": 13.81,
+      "date": "2026-12-07"
     }
   },
   "rusfar": [
@@ -50,14 +50,14 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.819,
+      "price": 14.817,
       "ter": 0.2,
       "rate": 13.46
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 136.85,
+      "price": 136.79,
       "ter": 0.2,
       "rate": 13.46
     },
@@ -78,21 +78,21 @@ window.RATES = {
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.76,
+      "price": 161.768,
       "ter": 0.3,
       "rate": 13.36
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.1,
+      "price": 183.08,
       "ter": 0.69,
       "rate": 12.97
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.19,
+      "price": 169.23,
       "ter": 1.15,
       "rate": 12.51
     }
@@ -103,7 +103,7 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.16,
-      "rate": 13.52
+      "rate": 13.7
     },
     {
       "id": "SU26232RMFS7",
@@ -124,7 +124,7 @@ window.RATES = {
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.44,
-      "rate": 14.81
+      "rate": 14.76
     }
   ],
   "deposits": [
@@ -138,22 +138,6 @@ window.RATES = {
       "daysTo": 365,
       "minAmount": 1,
       "url": "https://finuslugi.ru/vklady/vtb_socialnyj",
-      "promo": true,
-      "floating": false,
-      "refill": true,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "Яндекс Банк",
-      "name": "Вклад с турбо-ставкой",
-      "rate": 30.0,
-      "kind": "deposit",
-      "termMonths": 0,
-      "daysFrom": 14,
-      "daysTo": 14,
-      "minAmount": 200000,
-      "url": "https://finuslugi.ru/vklady/yandeks_bank_vklad_s_turbo_stavkoj",
       "promo": true,
       "floating": false,
       "refill": true,
@@ -221,22 +205,6 @@ window.RATES = {
       "promo": true,
       "floating": false,
       "refill": true,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "Банк ПСБ",
-      "name": "Ярослав Мудрый",
-      "rate": 20.0,
-      "kind": "deposit",
-      "termMonths": 1,
-      "daysFrom": 32,
-      "daysTo": 122,
-      "minAmount": 200000,
-      "url": "https://finuslugi.ru/vklady/promsvyazbank_yaroslav_mudryj",
-      "promo": true,
-      "floating": false,
-      "refill": false,
       "capitalization": false,
       "feature": null
     },
@@ -376,7 +344,7 @@ window.RATES = {
       "termMonths": 0,
       "daysFrom": 14,
       "daysTo": 730,
-      "minAmount": 200000,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/yandeks_bank_sejv_so_srokom",
       "promo": true,
       "floating": false,
@@ -392,7 +360,7 @@ window.RATES = {
       "termMonths": 36,
       "daysFrom": 120,
       "daysTo": 1095,
-      "minAmount": 200000,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/gazprombank_klyuchevoj_moment",
       "promo": false,
       "floating": true,
@@ -408,7 +376,7 @@ window.RATES = {
       "termMonths": 0,
       "daysFrom": 1,
       "daysTo": 61,
-      "minAmount": 1,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/bank_psb_impuls",
       "promo": false,
       "floating": false,
@@ -456,7 +424,7 @@ window.RATES = {
       "termMonths": 0,
       "daysFrom": 1,
       "daysTo": 62,
-      "minAmount": 200000,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/yandeks_bank_sejv_bezsroka",
       "promo": false,
       "floating": false,
@@ -520,7 +488,7 @@ window.RATES = {
       "termMonths": 0,
       "daysFrom": 1,
       "daysTo": 61,
-      "minAmount": 200000,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/gazprombank_gpb_schet_na_minimalnyj_ostatok",
       "promo": false,
       "floating": false,
@@ -616,7 +584,7 @@ window.RATES = {
       "termMonths": 36,
       "daysFrom": 1096,
       "daysTo": 1096,
-      "minAmount": 200000,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/solid_bank_detskij",
       "promo": false,
       "floating": false,
@@ -712,7 +680,7 @@ window.RATES = {
       "termMonths": 4,
       "daysFrom": 61,
       "daysTo": 1095,
-      "minAmount": 200000,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/gazprombank_novye_dengi",
       "promo": false,
       "floating": false,
@@ -728,7 +696,7 @@ window.RATES = {
       "termMonths": 0,
       "daysFrom": 1,
       "daysTo": 61,
-      "minAmount": 200000,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/gazprombank_gpb_schet_na_ezhednevnyj_ostatok",
       "promo": false,
       "floating": false,
@@ -856,7 +824,7 @@ window.RATES = {
       "termMonths": 36,
       "daysFrom": 91,
       "daysTo": 1100,
-      "minAmount": 200000,
+      "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/nrbank_kapital_klyuchevoj_zarplatnyj",
       "promo": false,
       "floating": false,
@@ -925,6 +893,22 @@ window.RATES = {
       "promo": false,
       "floating": false,
       "refill": false,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "Ак Барс Банк",
+      "name": "Ключевой Плюс",
+      "rate": 12.8,
+      "kind": "deposit",
+      "termMonths": 37,
+      "daysFrom": 372,
+      "daysTo": 1116,
+      "minAmount": 300000,
+      "url": "https://finuslugi.ru/vklady/ak_bars_bank_klyuchevoj_plyus",
+      "promo": false,
+      "floating": false,
+      "refill": true,
       "capitalization": true,
       "feature": null
     },
