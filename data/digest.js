@@ -221,7 +221,9 @@ window.DIGEST_ARCHIVE = {
      "type": "call",
      "premiumPct": 21.5,
      "strikePct": 107
-    }
+    },
+    "tenor": "6 месяцев",
+    "src": "offering:sp-2-82-cb-rub"
    },
    {
     "id": "diskontnaya-obligaciya-na-veb.rf-5-let",
