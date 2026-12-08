@@ -30,7 +30,9 @@ window.OFFERINGS = {
      "ext": "PDF",
      "size": "375 КБ"
     }
-   ]
+   ],
+   "placement": "09.12.2026",
+   "tenor": "6 месяцев"
   },
   {
    "id": "sp-1-59",
