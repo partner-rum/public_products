@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-09 10:32",
+  "updated": "2026-12-09 13:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -19,82 +19,82 @@ window.RATES = {
       "id": "RUSFAR",
       "term": "овернайт",
       "days": 1,
-      "rate": 13.66
+      "rate": 13.9
     },
     {
       "id": "RUSFAR1W",
       "term": "1 неделя",
       "days": 7,
-      "rate": 13.84
+      "rate": 13.94
     },
     {
       "id": "RUSFAR2W",
       "term": "2 недели",
       "days": 14,
-      "rate": 13.9
+      "rate": 13.96
     },
     {
       "id": "RUSFAR1M",
       "term": "1 месяц",
       "days": 30,
-      "rate": 13.98
+      "rate": 13.93
     },
     {
       "id": "RUSFAR3M",
       "term": "3 месяца",
       "days": 90,
-      "rate": 14.09
+      "rate": 14.1
     }
   ],
   "funds": [
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.824,
+      "price": 14.825,
       "ter": 0.2,
-      "rate": 13.46
+      "rate": 13.7
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.22,
+      "price": 136.9,
       "ter": 0.2,
-      "rate": 13.46
+      "rate": 13.7
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
       "price": 2.1531,
       "ter": 0.29,
-      "rate": 13.37
+      "rate": 13.61
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
       "price": 20.0345,
       "ter": 0.3,
-      "rate": 13.36
+      "rate": 13.6
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.824,
+      "price": 161.818,
       "ter": 0.3,
-      "rate": 13.36
+      "rate": 13.6
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
       "price": 183.18,
       "ter": 0.69,
-      "rate": 12.97
+      "rate": 13.21
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.23,
+      "price": 169.26,
       "ter": 1.15,
-      "rate": 12.51
+      "rate": 12.75
     }
   ],
   "ofz": [
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.15,
-      "rate": 13.9
+      "rate": 13.91
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.82,
-      "rate": 13.67
+      "rate": 13.96
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.11,
-      "rate": 13.6
+      "rate": 13.79
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.44,
-      "rate": 14.77
+      "rate": 14.89
     }
   ],
   "deposits": [
@@ -594,6 +594,22 @@ window.RATES = {
     },
     {
       "bank": "ЛОКО-Банк",
+      "name": "Новые деньги (онлайн)",
+      "rate": 14.0,
+      "kind": "deposit",
+      "termMonths": 6,
+      "daysFrom": 100,
+      "daysTo": 1100,
+      "minAmount": 300000,
+      "url": "https://finuslugi.ru/vklady/loko_bank_novye_dengi_onlajn",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "ЛОКО-Банк",
       "name": "Формула Локо",
       "rate": 14.0,
       "kind": "deposit",
@@ -618,22 +634,6 @@ window.RATES = {
       "daysTo": 365,
       "minAmount": 1000000,
       "url": "https://finuslugi.ru/vklady/mezhdunarodnyj_finansovyj_klub_srochnyj_vklad_vip_procenty_v_konce_sroka",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "ЛОКО-Банк",
-      "name": "Новые деньги (онлайн)",
-      "rate": 13.9,
-      "kind": "deposit",
-      "termMonths": 6,
-      "daysFrom": 100,
-      "daysTo": 1100,
-      "minAmount": 300000,
-      "url": "https://finuslugi.ru/vklady/loko_bank_novye_dengi_onlajn",
       "promo": false,
       "floating": false,
       "refill": false,
