@@ -97,6 +97,10 @@
 .pf.grown .hb-row .tr i{transform:scaleX(1)}\
 .hb-row .vl{font-family:var(--f-mono);font-size:11.5px;color:var(--ink);text-align:right;white-space:nowrap}\
 .hb-row .vl small{color:var(--faint);font-size:11px}\
+.hb-row .tr i{min-width:2px}\
+.hb-row .nm small{color:var(--faint);font-size:11px}\
+.hb-gap{height:0;border-top:1px dashed var(--border-soft);margin:3px 0}\
+.hb-row.pin{grid-template-columns:auto 1fr 62px}\
 .sb{margin-top:18px}\
 .sb .k{font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:var(--faint);margin-bottom:7px;display:flex;justify-content:space-between}\
 .sb .k span{letter-spacing:0;text-transform:none;font-family:var(--f-body);font-size:12px}\
@@ -276,13 +280,18 @@
   }
   function rankHTML(r) {
     var rows = r.ranking.slice(0, 10), max = rows.length ? rows[0].vol : 1;
-    return '<div class="hb">' + rows.map(function (x) {
+    // эмитент, которого показываем всегда (pinned в данных): вне десятки — отдельной
+    // строкой после отбивки, с настоящим местом и суммой
+    var pins = (r.pinned || []).filter(function (p) { return !rows.some(function (x) { return x.name === p.name; }); });
+    var row = function (x, place) {
       var ours = x.group === "rum";
-      return '<div class="hb-row" title="' + esc(x.name) + ": " + fmtB(x.vol) + " ₽, " + x.n + " вып." + '">' +
-        '<span class="nm' + (ours ? ' ours' : '') + '">' + esc(x.name) + '</span>' +
+      return '<div class="hb-row' + (place ? ' pin' : '') + '" title="' + esc(x.name) + ": " + (x.vol < 1 ? dec(x.vol, 2) + " млрд" : fmtB(x.vol)) + " ₽, " + x.n + " вып." + (place ? " · " + place + "-е место из " + r.issuers : "") + '">' +
+        '<span class="nm' + (ours ? ' ours' : '') + '">' + esc(x.name) + (place ? '<small> · ' + place + '-е место</small>' : '') + '</span>' +
         '<span class="tr"><i style="--gc:' + (COLORS[x.group] || COLORS.other) + ';width:' + (x.vol / max * 100).toFixed(1) + '%"></i></span>' +
-        '<span class="vl">' + (x.vol >= 10 ? Math.round(x.vol) : dec(x.vol, 1)) + '<small> · ' + x.n + '</small></span></div>';
-    }).join("") + '</div>';
+        '<span class="vl">' + (x.vol >= 10 ? Math.round(x.vol) : x.vol >= 1 ? dec(x.vol, 1) : dec(x.vol, 2)) + '<small> · ' + x.n + '</small></span></div>';
+    };
+    return '<div class="hb">' + rows.map(function (x) { return row(x); }).join("") +
+      (pins.length ? '<div class="hb-gap" aria-hidden="true"></div>' + pins.map(function (p) { return row(p, p.place); }).join("") : "") + '</div>';
   }
   function stackHTML(title, note, parts) {
     // parts: [{label, v, color}] → полоса долей + легенда
