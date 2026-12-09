@@ -145,6 +145,8 @@
   .buy .n { display: block; margin-bottom: 8px; font-family: var(--f-mono); font-size: 12px; color: var(--solar-l); }
   .buy b { display: block; margin-bottom: 6px; font-family: var(--display); font-size: 15px; font-weight: 500; }
   .buy p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--hushed); }
+  .buy p a { color: var(--ink); white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.3); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color .2s; }
+  .buy p a:hover { text-decoration-color: var(--ink); }
   .buy-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px 18px; flex-wrap: wrap; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border-soft); }
   .buy-sum { font-size: 14px; line-height: 1.5; color: var(--hushed); }
   .buy-sum b { color: var(--ink); font-family: var(--f-mono); font-weight: 500; white-space: nowrap; }
@@ -152,6 +154,8 @@
     .buy { grid-template-columns: 1fr; }
     .buy li { padding: 14px 0 0; margin-top: 14px; border-left: 0; border-top: 1px solid var(--border-soft); }
     .buy li:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+    .buy p a { position: relative; }
+    .buy p a::after { content: ""; position: absolute; left: -4px; right: -4px; top: -14px; bottom: -14px; }
   }
 
   /* Экран «продукта нет»: снят с витрины, битая или устаревшая ссылка */
@@ -565,7 +569,7 @@
     <ol class="buy">
       <li><span class="n">01</span><b>Напишите нам</b><p>Кнопкой «Обсудить продукт» или в&nbsp;Telegram: сумма и&nbsp;срок, остальное подскажем.</p></li>
       <li><span class="n">02</span><b>Зафиксируем условия</b><p>Котировка на витрине индикативная: точные параметры и&nbsp;даты пришлём перед сделкой.</p></li>
-      <li><span class="n">03</span><b>Купите у своего брокера</b><p>Продукт выпускается облигацией с&nbsp;ISIN, КУВ и&nbsp;КИД&nbsp;— её покупают на брокерский счёт. Нужен статус квалифицированного инвестора.</p></li>
+      <li><span class="n">03</span><b>Купите у своего брокера</b><p>Продукт выпускается облигацией с&nbsp;ISIN, КУВ и&nbsp;КИД&nbsp;— её покупают на брокерский счёт. Нужен статус квалифицированного инвестора. <a href="trade.html">Как проходит сделка&nbsp;↗</a></p></li>
     </ol>
     <div class="buy-foot"><span class="buy-sum" id="buy-sum"></span><span class="ct-host" id="ct-host-b"></span></div>
   </div>
