@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rumberg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как купить или продать — Rumberg</title>
+<meta name="description" content="Структурные облигации Rumberg покупают и продают через своего брокера. Порядок сделки в режиме ОТС с ЦК (OTC с ЦК) Московской биржи: кому звонить и что сказать трейдеру.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rumberg">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Как купить или продать — Rumberg">
+<meta property="og:description" content="Сделка через любого брокера в режиме ОТС с ЦК Московской биржи: порядок и готовый текст поручения трейдеру.">
+<meta property="og:url" content="https://invest.rumberg.ru/trade.html">
+<link rel="canonical" href="https://invest.rumberg.ru/trade.html">
+<meta name="robots" content="noindex, follow">
+<meta property="og:image" content="https://invest.rumberg.ru/og-cover-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191A2F">
+<link href="fonts/fonts.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=1" rel="stylesheet">
+<script src="metrika.js?v=10" defer></script>
+<style>
+  :root {
+    --canvas: #191A2F; --card: #22243B; --well: #1D1E36;
+    --ink: #F2F3F7; --hushed: rgba(242,243,247,0.64); --faint: rgba(242,243,247,0.56);
+    --border: rgba(255,255,255,0.11); --border-soft: rgba(255,255,255,0.07);
+    --solar: #F06E08; --solar-l: #F48834; --blue: #4F86E6; --up: #55C08A; --down: #E0705A;
+    --f-body: 'Onest', system-ui, sans-serif;
+    --f-mono: 'JetBrains Mono', Consolas, monospace;
+    --display: Montserrat, 'Onest', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--f-body); -webkit-font-smoothing: antialiased; }
+  a { text-decoration: none; color: inherit; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .skip { position:absolute; left:-9999px; top:0; background:var(--card); color:var(--ink); padding:10px 14px; border-radius:2px; z-index:99; }
+  .skip:focus { left:12px; top:10px; }
+
+  /* шапка — тот же ряд, что на partners.html */
+  .nav { position: sticky; top: 0; z-index: 20; background: rgba(25,26,47,0.82); border-bottom: 1px solid var(--border); }
+  .nav-in { max-width: 1080px; margin: 0 auto; padding: 0 44px; height: 62px; display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-name { font-size: 14.5px; font-weight: 600; }
+  .brand-tag { font-size: 13px; font-weight: 400; color: var(--hushed); padding-left: 9px; margin-left: 9px; border-left: 1px solid var(--border); white-space: nowrap; }
+  @media (max-width: 1100px) { .brand-tag { display: none; } }
+  .topnav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
+  .topnav a { color: var(--hushed); transition: color .2s; }
+  .topnav a:hover { color: var(--ink); }
+  .btn-solar { background: var(--solar); color: #191A2F !important; border-radius: 2px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 7px; transition: background .3s ease-in-out; }
+  .btn-solar:hover { background: var(--solar-l); }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 44px 84px; }
+
+  /* ── Вводная ── */
+  h1 { margin: 50px 0 14px; font-family: var(--display); font-size: clamp(28px, 4vw, 40px); font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; }
+  .lead { margin: 0; font-size: 16.5px; line-height: 1.62; color: var(--hushed); max-width: 640px; }
+  .lead b { color: var(--ink); font-weight: 600; }
+  .pick { margin-top: 26px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .pick-l { font-size: 13.5px; color: var(--faint); }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 2px; padding: 3px; gap: 3px; }
+  .seg button { font: 500 14px var(--f-body); color: var(--hushed); background: none; border: 0; border-radius: 2px; padding: 0 20px; min-height: 40px; cursor: pointer; transition: color .2s, background .2s; }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: rgba(255,255,255,0.11); color: var(--ink); }
+
+  /* ── Схема: кто участвует в сделке ── */
+  .sch { margin-top: 38px; padding: 24px 28px 22px; border: 1px solid var(--border); border-radius: 2px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+  .sch-n { position: relative; min-width: 0; padding-right: 22px; }
+  .sch-n:last-child { padding-right: 0; }
+  .sch-n > .sq, .sch-n > b, .sch-n > i, .sch-l { transition: opacity .25s, border-color .25s, background .25s; }
+  .sch-n .sq { width: 34px; height: 34px; border: 1px solid rgba(255,255,255,0.3); border-radius: 2px; display: grid; place-items: center; color: var(--ink); }
+  .sch-n .sq svg { display: block; }
+  .sch-n b { display: block; margin-top: 11px; font-family: var(--display); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+  .sch-n i { display: block; margin-top: 4px; font-style: normal; font-size: 12.5px; line-height: 1.42; color: var(--faint); max-width: 172px; }
+  .sch-n .sh { display: none; }
+  /* линия идёт от знака участника до знака следующего */
+  .sch-l { position: absolute; left: 48px; right: 14px; top: 17px; height: 1px; background: rgba(255,255,255,0.2); }
+  .sch-l::after { content: ""; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-top: 1px solid rgba(255,255,255,0.5); border-right: 1px solid rgba(255,255,255,0.5); transform: rotate(45deg); }
+  .sch-l.rev::after { right: auto; left: 0; transform: rotate(-135deg); }
+  .sch-l .dot { position: absolute; top: -3px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--solar); opacity: 0; }
+  /* Точка проходит путь заявки три раза и останавливается: вечное движение отвлекало бы от текста */
+  .sch.run .sch-l[data-l="1"] .dot { animation: sch-a 3.6s cubic-bezier(.4,0,.2,1) .5s 3 both; }
+  .sch.run .sch-l[data-l="2"] .dot { animation: sch-b 3.6s cubic-bezier(.4,0,.2,1) .5s 3 both; }
+  .sch.run .sch-l[data-l="3"] .dot { animation: sch-c 3.6s cubic-bezier(.4,0,.2,1) .5s 3 both; }
+  .sch.run .sch-n[data-n="ccp"] .sq { animation: sch-hit 3.6s ease .5s 3 both; }
+  @keyframes sch-a { 0% { left: 0; opacity: 0; } 4% { opacity: 1; } 30% { left: calc(100% - 7px); opacity: 1; } 34%, 100% { left: calc(100% - 7px); opacity: 0; } }
+  @keyframes sch-b { 0%, 33% { left: 0; opacity: 0; } 37% { opacity: 1; } 62% { left: calc(100% - 7px); opacity: 1; } 66%, 100% { left: calc(100% - 7px); opacity: 0; } }
+  @keyframes sch-c { 0%, 40% { left: calc(100% - 7px); opacity: 0; } 44% { opacity: 1; } 62% { left: 0; opacity: 1; } 66%, 100% { left: 0; opacity: 0; } }
+  @keyframes sch-hit { 0%, 62% { border-color: rgba(255,255,255,0.3); background: transparent; } 68% { border-color: var(--ink); background: rgba(255,255,255,0.14); } 92%, 100% { border-color: rgba(255,255,255,0.3); background: transparent; } }
+  /* Шаг под мышью подсвечивает свой участок схемы, остальное гаснет */
+  .sch[data-on] .sch-n > .sq, .sch[data-on] .sch-n > b, .sch[data-on] .sch-n > i, .sch[data-on] .sch-l { opacity: .34; }
+  .sch[data-on="1"] :is([data-n="you"], [data-n="us"]) > :is(.sq, b, i),
+  .sch[data-on="2"] :is([data-n="you"], [data-n="br"]) > :is(.sq, b, i), .sch[data-on="2"] [data-l="1"],
+  .sch[data-on="3"] :is([data-n="br"], [data-n="ccp"]) > :is(.sq, b, i), .sch[data-on="3"] [data-l="2"],
+  .sch[data-on="4"] :is([data-n="us"], [data-n="ccp"]) > :is(.sq, b, i), .sch[data-on="4"] [data-l="3"] { opacity: 1; }
+  .sch[data-on="1"] :is([data-n="you"], [data-n="us"]) > .sq,
+  .sch[data-on="2"] :is([data-n="you"], [data-n="br"]) > .sq,
+  .sch[data-on="3"] :is([data-n="br"], [data-n="ccp"]) > .sq,
+  .sch[data-on="4"] :is([data-n="us"], [data-n="ccp"]) > .sq { border-color: var(--ink); background: rgba(255,255,255,0.1); }
+  .sch[data-on="2"] [data-l="1"], .sch[data-on="3"] [data-l="2"], .sch[data-on="4"] [data-l="3"] { background: rgba(255,255,255,0.7); }
+
+  /* ── Способ: ОТС с ЦК ── */
+  .way { margin-top: 58px; scroll-margin-top: 80px; }
+  .way-h { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .way-h h2 { margin: 0; font-family: var(--display); font-size: 25px; font-weight: 500; letter-spacing: -0.01em; }
+  .way-h p { margin: 0; font-size: 14px; color: var(--faint); }
+  .way-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 468px); grid-template-areas: "steps ord" "notes ord"; grid-template-rows: auto 1fr; column-gap: 52px; align-items: start; margin-top: 30px; }
+  .steps { grid-area: steps; }
+  .ord { grid-area: ord; }
+  .notes { grid-area: notes; }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); padding: 0 0 26px; cursor: default; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before { content: ""; position: absolute; left: 19px; top: 38px; bottom: 4px; width: 1px; background: var(--border); }
+  .steps li:last-child::before { display: none; }
+  .steps .n { font-family: var(--display); font-size: 30px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: rgba(242,243,247,0.5); font-variant-numeric: tabular-nums; transition: color .2s; }
+  .steps li:hover .n, .steps li:focus-within .n { color: var(--ink); }
+  .steps h3 { margin: 3px 0 0; font-family: var(--display); font-size: 17.5px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.3; }
+  .steps p { margin: 7px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--hushed); max-width: 420px; }
+  .steps p a, .ord .hint a, .end a.ln { text-decoration: underline; text-decoration-color: rgba(255,255,255,0.3); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .2s, color .2s; }
+  .steps p a:hover, .ord .hint a:hover, .end a.ln:hover { text-decoration-color: var(--ink); }
+  .steps p a { color: var(--ink); }
+
+  /* ── Поручение трейдеру: бланк, который можно заполнить ── */
+  .ord { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 22px 24px 20px; min-width: 0; }
+  .ord-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ord-top h3 { margin: 0; font-size: 13px; font-weight: 400; color: var(--faint); }
+  .ord-side { font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 2px; border: 1px solid rgba(85,192,138,0.5); color: #9ADDBB; white-space: nowrap; }
+  .ord[data-side="sell"] .ord-side { border-color: rgba(224,112,90,0.55); color: #F2A896; }
+  .ord-say { margin: 14px 0 0; font-family: var(--display); font-size: 18px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.36; }
+  .ord-rows { margin-top: 18px; border-top: 1px solid var(--border-soft); }
+  .ord .r { display: grid; grid-template-columns: 142px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--border-soft); }
+  .ord .k { font-size: 13.5px; color: var(--hushed); }
+  .ord .v { min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 9px; }
+  .ord .v b { font-family: var(--f-mono); font-size: 14.5px; font-weight: 500; }
+  .ord .hint { flex-basis: 100%; font-size: 12px; line-height: 1.4; color: var(--faint); }
+  .ord .hint a { color: inherit; }
+  .ord .hint.ok { color: #9ADDBB; }
+  .ord .hint.warn { color: #F2A896; }
+  .ord .u { font-size: 13px; color: var(--faint); white-space: nowrap; }
+  .ord input { flex: 1 1 96px; min-width: 0; width: 100%; background: none; border: 0; border-bottom: 1px dashed rgba(255,255,255,0.34); border-radius: 0; padding: 2px 0 4px; color: var(--ink); font-family: var(--f-mono); font-size: 14.5px; font-weight: 500; outline: none; transition: border-color .2s; }
+  .ord input::placeholder { color: rgba(242,243,247,0.36); font-weight: 400; font-family: var(--f-body); font-size: 13.5px; }
+  .ord input:hover { border-bottom-color: rgba(255,255,255,0.6); }
+  .ord input:focus { border-bottom: 1px solid var(--ink); }
+  .ord .v.nw { flex-wrap: nowrap; }
+  .ord input.num { flex: 0 1 118px; }
+  .ord-act { margin-top: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .btn-line { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; background: none; border: 1px solid rgba(255,255,255,0.3); border-radius: 2px; color: var(--ink); font: 500 14px var(--f-body); cursor: pointer; transition: border-color .2s, background .2s; }
+  .btn-line:hover { border-color: var(--ink); background: rgba(255,255,255,0.06); }
+  .btn-line svg { display: block; }
+  .ord-ok { font-size: 13px; color: #9ADDBB; }
+  .ord-ok.warn { color: #F2A896; }
+  .ord-fb { display: block; width: 100%; margin-top: 12px; min-height: 172px; background: var(--well); border: 1px solid var(--border); border-radius: 2px; color: var(--ink); font: 400 13px/1.55 var(--f-mono); padding: 10px 12px; resize: vertical; }
+  .ord-fb[hidden] { display: none; }
+  .ord-foot { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
+
+  /* ── Что учесть: две оговорки из one-pager, под шагами ── */
+  .notes { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border-soft); max-width: 478px; }
+  .notes-h { font-size: 13px; color: var(--faint); }
+  .nt { margin-top: 14px; padding-left: 16px; position: relative; font-size: 14px; line-height: 1.58; color: var(--hushed); }
+  .nt::before { content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; background: rgba(255,255,255,0.4); }
+  .nt b { color: var(--ink); font-weight: 600; }
+
+  /* ── Закрывающий блок ── */
+  .end { margin-top: 46px; padding: 26px 26px 24px; background: var(--card); border: 1px solid var(--border); border-radius: 2px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .end .q { font-family: var(--display); font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .end .s { margin-top: 5px; font-size: 13.5px; color: var(--hushed); max-width: 470px; line-height: 1.5; }
+  .end .r { margin-left: auto; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .end a.ln { color: var(--ink); }
+  /* окно заявки у правого края открывается влево: закрытое оно всё равно занимает место */
+  .end .ct-menu { left: auto; right: 0; }
+
+  .foot { max-width: 1080px; margin: 0 auto; padding: 0 44px; font-size: 12.5px; color: var(--faint); }
+  .foot-in { padding: 24px 0; border-top: 1px solid var(--border-soft); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .foot a:hover { color: var(--ink); }
+
+  @media (max-width: 980px) {
+    .way-g { grid-template-columns: minmax(0, 1fr); grid-template-areas: "steps" "ord" "notes"; grid-template-rows: none; }
+    .steps p { max-width: 560px; }
+    .ord { max-width: 560px; margin-top: 30px; }
+    .notes { max-width: 560px; }
+  }
+  @media (max-width: 900px) {
+    .nav-in { padding: 0 18px; }
+    .topnav { gap: 14px; font-size: 13px; }
+    .wrap { padding: 0 24px 70px; }
+    .foot { padding: 0 24px; }
+    /* кнопка заявки встаёт под текст: в строке её окно (302px) выезжало за правый край */
+    .end { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .end .r { margin-left: 0; }
+    .end .ct-menu { left: 0; right: auto; }
+  }
+  /* тач-цели не ниже 44px; поля 16px, чтобы айфон не увеличивал страницу при вводе */
+  @media (max-width: 860px) {
+    .seg button { min-height: 44px; padding: 0 22px; }
+    .btn-line { min-height: 46px; }
+    .ord input { font-size: 16px; padding: 6px 0 7px; min-height: 44px; }
+    .ord input::placeholder { font-size: 14.5px; }
+    .ord-fb { font-size: 16px; }
+    .end .ct-btn { min-height: 44px; }
+    .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+    /* ссылки внутри текста: область нажатия растёт невидимой подложкой, строки абзаца не раздвигаются */
+    .end a.ln, .steps p a, .ord .hint a { position: relative; }
+    .end a.ln::after, .steps p a::after, .ord .hint a::after { content: ""; position: absolute; left: -4px; right: -4px; top: -14px; bottom: -14px; }
+    .btn-solar { padding: 12px 15px; min-height: 44px; }
+    .nav-burger { width: 44px !important; height: 44px !important; }
+    .brand { min-height: 44px; }
+  }
+  @media (max-width: 720px) {
+    /* схема сжимается в строку из четырёх знаков: подписи только короткие */
+    .sch { margin-top: 30px; padding: 18px 16px 16px; }
+    .sch-n { padding-right: 6px; }
+    .sch-n i { display: none; }
+    .sch-n b { font-size: 12.5px; margin-top: 8px; }
+    .sch-n .lg { display: none; }
+    .sch-n .sh { display: inline; }
+    .sch-l { left: 42px; right: 8px; }
+  }
+  @media (max-width: 640px) {
+    .topnav a:not(.btn-solar) { display: none; }
+    .wrap { padding: 0 16px 60px; }
+    .foot { padding: 0 16px; }
+    .foot-in { padding: 22px 0; }
+    h1 { margin-top: 34px; }
+    .lead { font-size: 15.5px; }
+    .pick { margin-top: 22px; }
+    .way { margin-top: 44px; }
+    .way-h h2 { font-size: 22px; }
+    .steps li { grid-template-columns: 48px minmax(0, 1fr); }
+    .steps li::before { left: 15px; top: 34px; }
+    .steps .n { font-size: 26px; }
+    .ord { padding: 20px 16px 18px; }
+    .ord .r { grid-template-columns: 118px minmax(0, 1fr); gap: 10px; }
+    .ord-say { font-size: 16.5px; }
+    .end { padding: 22px 18px 20px; }
+    .end .ct-menu { left: -18px; max-width: calc(100vw - 32px); }
+  }
+  @media (max-width: 359px) {
+    .ord .r { grid-template-columns: 104px minmax(0, 1fr); }
+    .ord .k { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sch.run .dot, .sch.run .sq { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Пропустить к содержимому</a>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" aria-label="На главную">
+      <svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>
+      <span class="brand-name">Rumberg</span><span class="brand-tag">Инвестиционные решения</span>
+    </a>
+    <nav class="topnav">
+      <!-- «Сотрудничество» и бургер в шапку вставляет nav-about.js: дублировать нельзя -->
+      <a href="offerings.html">Размещения</a>
+      <a href="placements.html">Выпуски</a>
+      <a href="about.html">Библиотека</a>
+      <a class="btn-solar" href="board.html">Доска
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<main id="main">
+
+  <h1>Как купить или продать</h1>
+  <p class="lead">Сделка проходит через вашего брокера: счёт у нас открывать не нужно. Один из способов — режим <b>ОТС с ЦК</b> Московской биржи. Заявку подают голосом, мы выставляем встречную.</p>
+
+  <div class="pick">
+    <span class="pick-l" id="pick-l">Что вы делаете</span>
+    <div class="seg" role="group" aria-labelledby="pick-l">
+      <button type="button" data-side="buy" aria-pressed="true">Покупаю</button>
+      <button type="button" data-side="sell" aria-pressed="false">Продаю</button>
+    </div>
+  </div>
+
+  <!-- Схема: чья заявка куда идёт. Декоративная — то же самое сказано шагами ниже -->
+  <div class="sch" id="sch" aria-hidden="true">
+    <div class="sch-n" data-n="you">
+      <span class="sq"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.6 14c.5-2.9 2.7-4.4 5.4-4.4s4.9 1.5 5.4 4.4"/></svg></span><span class="sch-l" data-l="1"><span class="dot"></span></span>
+      <b>Вы</b><i>даёте поручение голосом</i>
+    </div>
+    <div class="sch-n" data-n="br">
+      <span class="sq"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 2.2 6.6 5.4 5 6.6c.8 1.8 2.6 3.6 4.4 4.4l1.2-1.6 3.2 1.4v2.4c0 .5-.4.9-.9.9C7 14.1 1.9 9 1.9 3.1c0-.5.4-.9.9-.9z"/></svg></span><span class="sch-l" data-l="2"><span class="dot"></span></span>
+      <b><span class="lg">Ваш брокер</span><span class="sh">Брокер</span></b><i id="sch-br">выставляет заявку на покупку</i>
+    </div>
+    <div class="sch-n" data-n="ccp">
+      <span class="sq"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5h10.5M10 3l2.5 2.5L10 8M14 10.5H3.5M6 8l-2.5 2.5L6 13"/></svg></span><span class="sch-l rev" data-l="3"><span class="dot"></span></span>
+      <b>НКЦ</b><i>центральный контрагент Московской биржи</i>
+    </div>
+    <div class="sch-n" data-n="us">
+      <span class="sq"><svg width="15" height="17" viewBox="0 0 397 450" fill="currentColor"><path d="M235.92,23.82l-79,44.09V0L0,91.87V274.8L78.45,320,15.79,358.8l160,91.15,160.93-93.53V261.61l59.49,35.92V121.87ZM240,40.68v93.1L160.68,89ZM95.11,309.44,15.79,264.68l79.32-48.34Zm80.51-43.74-63,38.3V207.82l45.28-28.42V106.72l82.08,47v54.47l64.64,36.08-84.09,48.51ZM321,347.61l-79.32-44.76L321,254.51Z"/></svg></span>
+      <b>Rumberg</b><i id="sch-us">выставляет встречную заявку на продажу</i>
+    </div>
+  </div>
+
+  <section class="way" id="otc" aria-labelledby="otc-h">
+    <div class="way-h">
+      <h2 id="otc-h">ОТС с ЦК</h2>
+      <p>проведение сделки через любого брокера</p>
+    </div>
+
+    <div class="way-g">
+      <ol class="steps" id="steps">
+        <li data-s="1"><span class="n">01</span><div><h3 id="s1-t">Получите детали сделки</h3><p id="s1-d">Перед сделкой согласуем цену и количество, пришлём ISIN выпуска и кодовое слово.</p></div></li>
+        <li data-s="2"><span class="n">02</span><div><h3>Позвоните брокеру</h3><p>Заявка подаётся голосом: по номеру горячей линии вашего брокера.</p></div></li>
+        <li data-s="3"><span class="n">03</span><div><h3>Дайте поручение трейдеру</h3><p>Назовите детали сделки. Текст поручения собран в карточке: поля можно заполнить и скопировать.</p></div></li>
+        <li data-s="4"><span class="n">04</span><div><h3>Мы выставим встречную заявку</h3><p id="s4-d">Когда трейдер примет поручение, ваша заявка будет выставлена. Следом мы выставим встречную заявку на продажу.</p></div></li>
+      </ol>
+
+      <aside class="ord" id="ord" data-side="buy" aria-labelledby="ord-h">
+        <div class="ord-top"><h3 id="ord-h">Поручение трейдеру</h3><span class="ord-side" id="ord-side">покупка</span></div>
+        <p class="ord-say" id="ord-say">«Нужно выставить заявку на приобретение структурных облигаций»</p>
+        <div class="ord-rows">
+          <label class="r" for="f-isin"><span class="k">ISIN</span>
+            <span class="v"><input id="f-isin" type="text" list="isins" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="пришлём заранее">
+              <span class="hint" id="isin-hint" aria-live="polite"></span></span></label>
+          <div class="r"><span class="k">Контрагент</span><span class="v"><b>НКЦ</b><span class="hint">центральный контрагент Московской биржи</span></span></div>
+          <div class="r"><span class="k">Режим торговли</span><span class="v"><b>ОТС с ЦК, безадресные</b></span></div>
+          <div class="r"><span class="k">Код расчётов</span><span class="v"><b>Y0</b><span class="hint">расчёты в день сделки</span></span></div>
+          <label class="r" for="f-code"><span class="k">Кодовое слово</span>
+            <span class="v"><input id="f-code" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="пришлём заранее"></span></label>
+          <label class="r" for="f-price"><span class="k" id="k-price">Цена покупки</span>
+            <span class="v nw"><input class="num" id="f-price" type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="согласуем"><span class="u">₽</span></span></label>
+          <label class="r" for="f-qty"><span class="k">Количество</span>
+            <span class="v nw"><input class="num" id="f-qty" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="согласуем"><span class="u">бумаг</span></span></label>
+        </div>
+        <div class="ord-act">
+          <button type="button" class="btn-line" id="copy">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+            Скопировать текст</button>
+          <span class="ord-ok" id="copy-ok" role="status" aria-live="polite"></span>
+        </div>
+        <textarea class="ord-fb" id="copy-fb" readonly hidden aria-label="Текст поручения"></textarea>
+        <p class="ord-foot">Текст собирается в вашем браузере и никуда не отправляется.</p>
+        <datalist id="isins"></datalist>
+      </aside>
+
+      <div class="notes">
+        <div class="notes-h">Что учесть</div>
+        <div class="nt"><b>У брокеров детали различаются.</b> Некоторые технические детали могут отличаться от брокера к брокеру.</div>
+        <div class="nt"><b>Брокер может отказать.</b> Некоторые брокеры не исполняют такие поручения, лучше уточнить это заранее.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="end">
+    <div>
+      <div class="q">Нужны ISIN, кодовое слово или цена?</div>
+      <div class="s">Напишите: пришлём детали сделки и поможем с заявкой у вашего брокера. Письмом — <a class="ln" href="mailto:sales@rumberg.ru">sales@rumberg.ru</a></div>
+    </div>
+    <div class="r"><span id="ct-end"></span></div>
+  </div>
+
+</main>
+</div>
+
+<footer class="foot"><div class="foot-in">
+  <span>Для квалифицированных инвесторов. Не является индивидуальной инвестиционной рекомендацией.</span>
+  <span><a href="company.html">О компании</a></span>
+</div></footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function goal(name) { try { if (typeof window.ym === "function") window.ym(110759242, "reachGoal", name); } catch (e) {} }
+
+  // Тексты двух сторон сделки. Покупка — по one-pager «ОТС с ЦК»; продажа — зеркально:
+  // клиент продаёт, встречную заявку на покупку выставляем мы.
+  var T = {
+    buy: {
+      tag: "покупка",
+      say: "Нужно выставить заявку на приобретение структурных облигаций",
+      price: "Цена покупки",
+      s1t: "Получите детали сделки",
+      s1d: "Перед сделкой согласуем цену и количество, пришлём ISIN выпуска и кодовое слово.",
+      s4d: "Когда трейдер примет поручение, ваша заявка будет выставлена. Следом мы выставим встречную заявку на продажу.",
+      br: "выставляет заявку на покупку",
+      us: "выставляет встречную заявку на продажу",
+      isinPh: "пришлём заранее"
+    },
+    sell: {
+      tag: "продажа",
+      say: "Нужно выставить заявку на продажу структурных облигаций",
+      price: "Цена продажи",
+      s1t: "Согласуйте сделку с нами",
+      s1d: 'Напишите, какой выпуск и сколько бумаг продаёте. Согласуем цену и пришлём кодовое слово. Индикативный Bid — в <a href="placements.html">паспорте выпуска ↗</a>',
+      s4d: "Когда трейдер примет поручение, ваша заявка будет выставлена. Следом мы выставим встречную заявку на покупку.",
+      br: "выставляет заявку на продажу",
+      us: "выставляет встречную заявку на покупку",
+      isinPh: "код выпуска, который продаёте"
+    }
+  };
+
+  var side = "buy";
+  var fIsin = $("f-isin"), fCode = $("f-code"), fPrice = $("f-price"), fQty = $("f-qty");
+  var ISSUES = null;   // ISIN → { name, href, matured } — приезжает после первой отрисовки
+
+  // ── ISIN: заглавные латинские, без пробелов; кириллические двойники → латиница ──
+  var TWIN = { "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "У": "Y", "Х": "X" };
+  function normIsin(v) {
+    return String(v || "").toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, function (c) { return TWIN[c]; }).replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  }
+  function isinOk(v) { return /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(v); }
+
+  function isinHint() {
+    var v = normIsin(fIsin.value), h = $("isin-hint");
+    h.className = "hint"; h.textContent = "";
+    if (!v) return;
+    if (v.length < 12) { h.textContent = "12 знаков, начинается с RU"; return; }
+    if (!isinOk(v)) { h.className = "hint warn"; h.textContent = "Не похоже на ISIN: проверьте код"; return; }
+    if (!ISSUES) return;
+    var it = ISSUES[v];
+    if (it) {
+      h.className = "hint ok";
+      var a = document.createElement("a");
+      a.href = it.href; a.textContent = it.name + " ↗";
+      h.appendChild(a);
+      if (it.matured) h.appendChild(document.createTextNode(" · выпуск погашен"));
+    } else {
+      h.className = "hint warn";
+      h.textContent = "Такого выпуска нет на витрине: сверьте ISIN с нашим сообщением";
+    }
+  }
+  // «Индикативный Bid — в паспорте выпуска»: выпуск распознан — ссылка ведёт прямо в его паспорт
+  function sellLink() {
+    var a = document.querySelector("#s1-d a");
+    if (!a) return;
+    var it = ISSUES && ISSUES[normIsin(fIsin.value)];
+    a.setAttribute("href", it && it.href.indexOf("placements.html") === 0 ? it.href : "placements.html");
+  }
+
+  // ── Числа: цена с запятой, количество с разрядами ──
+  function normPrice(v) {
+    v = String(v || "").replace(/\./g, ",").replace(/[^0-9,]/g, "");
+    var i = v.indexOf(",");
+    if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/,/g, "").slice(0, 4);
+    var p = v.split(",");
+    p[0] = p[0].replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return p.join(",");
+  }
+  function normQty(v) {
+    return String(v || "").replace(/[^0-9]/g, "").replace(/^0+/, "").slice(0, 10).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+  // после переформатирования курсор ставим в конец: поля короткие, правят их с конца
+  function bindNum(el, norm) {
+    el.addEventListener("input", function () {
+      var n = norm(el.value);
+      if (n !== el.value) { el.value = n; try { el.setSelectionRange(n.length, n.length); } catch (e) {} }
+    });
+  }
+
+  // ── Сторона сделки ──
+  function setSide(s, quiet) {
+    side = s === "sell" ? "sell" : "buy";
+    var t = T[side];
+    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)); });
+    $("ord").setAttribute("data-side", side);
+    $("ord-side").textContent = t.tag;
+    $("ord-say").textContent = "«" + t.say + "»";
+    $("k-price").textContent = t.price;
+    $("s1-t").textContent = t.s1t;
+    $("s1-d").innerHTML = t.s1d;          // свои строки из T, данных посетителя тут нет
+    $("s4-d").textContent = t.s4d;
+    $("sch-br").textContent = t.br;
+    $("sch-us").textContent = t.us;
+    fIsin.placeholder = t.isinPh;
+    sellLink();
+    hideFallback();
+    if (!quiet) { syncUrl(); goal("trade_side_" + side); }
+  }
+
+  // В адрес попадают только сторона и ISIN (он публичный). Кодовое слово, цена
+  // и количество в адрес и в хранилище не пишутся никогда.
+  function syncUrl() {
+    var q = [], v = normIsin(fIsin.value);
+    if (side === "sell") q.push("side=sell");
+    if (isinOk(v)) q.push("isin=" + v);
+    try { history.replaceState(null, "", location.pathname + (q.length ? "?" + q.join("&") : "") + location.hash); } catch (e) {}
+  }
+
+  // ── Текст поручения ──
+  function orderText() {
+    var t = T[side], isin = normIsin(fIsin.value);
+    var code = fCode.value.trim(), price = fPrice.value.trim().replace(/,$/, ""), qty = fQty.value.trim();
+    return [
+      t.say + ".",
+      "ISIN: " + (isin || "(пришлёт Rumberg)"),
+      "Контрагент: НКЦ",
+      "Режим торговли: ОТС с ЦК, безадресные",
+      "Код расчётов: Y0",
+      "Кодовое слово: " + (code || "(пришлёт Rumberg)"),
+      t.price + ": " + (price ? price + " ₽" : "(согласовать с Rumberg)"),
+      "Количество: " + (qty ? qty + " шт." : "(согласовать с Rumberg)")
+    ].join("\n");
+  }
+
+  function hideFallback() { var fb = $("copy-fb"); fb.hidden = true; fb.value = ""; }
+  var okTimer;
+  function say(msg, warn) {
+    var ok = $("copy-ok");
+    ok.className = "ord-ok" + (warn ? " warn" : "");
+    ok.textContent = msg;
+    clearTimeout(okTimer);
+    if (!warn) okTimer = setTimeout(function () { ok.textContent = ""; }, 3200);
+  }
+  // Три уровня, как на остальной витрине: буфер обмена → execCommand → показать текст
+  function copy() {
+    var text = orderText();
+    function shown() {
+      var fb = $("copy-fb");
+      fb.value = text; fb.hidden = false;
+      try { fb.focus(); fb.select(); } catch (e) {}
+      say("Не получилось скопировать автоматически: текст ниже, выделите его", true);
+    }
+    function legacy() {
+      var ok = false;
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      if (ok) { hideFallback(); say("Скопировано"); } else shown();
+    }
+    goal("trade_copy");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { hideFallback(); say("Скопировано"); }, legacy);
+    } else legacy();
+  }
+
+  // ── Наши выпуски: подпись под ISIN и подсказки при вводе ──
+  // Файлы нужны только для этого, поэтому грузятся после первой отрисовки.
+  // Имена печатаются через textContent — разметка из данных исполниться не может.
+  function buildIssues() {
+    var map = {}, today = new Date().toISOString().slice(0, 10);
+    (((window.PLACEMENTS_DATA || {}).issues) || []).forEach(function (i) {
+      if (!i || !i.isin) return;
+      map[i.isin] = { name: i.serial || i.name || i.isin, href: "placements.html#" + i.isin, matured: !!(i.maturity && i.maturity < today) };
+    });
+    (((window.OFFERINGS || {}).items) || []).forEach(function (o) {
+      if (!o || !o.isin || o.hidden) return;
+      map[o.isin] = { name: o.name || o.serial || o.isin, href: "offerings.html#" + o.id, matured: false };
+    });
+    ISSUES = map;
+    var dl = $("isins"), frag = document.createDocumentFragment();
+    Object.keys(map).forEach(function (k) {
+      if (map[k].matured) return;
+      var op = document.createElement("option");
+      op.value = k; op.label = map[k].name;
+      frag.appendChild(op);
+    });
+    dl.textContent = ""; dl.appendChild(frag);
+    isinHint(); sellLink();
+  }
+  function loadIssues() {
+    var left = 2;
+    ["data/placements.js", "data/offerings.js"].forEach(function (src) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = s.onerror = function () { if (--left === 0) buildIssues(); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // ── Запуск ──
+  var qs = new URLSearchParams(location.search);
+  var isin0 = normIsin(qs.get("isin"));
+  if (isin0) fIsin.value = isin0;
+  setSide(qs.get("side") === "sell" ? "sell" : "buy", true);
+  isinHint();
+
+  document.querySelectorAll(".seg button").forEach(function (b) {
+    b.addEventListener("click", function () { setSide(b.getAttribute("data-side")); });
+  });
+  fIsin.addEventListener("input", function () {
+    var n = normIsin(fIsin.value);
+    if (n !== fIsin.value) fIsin.value = n;
+    isinHint(); sellLink(); hideFallback();
+  });
+  fIsin.addEventListener("change", syncUrl);
+  bindNum(fPrice, normPrice); bindNum(fQty, normQty);
+  [fCode, fPrice, fQty].forEach(function (el) { el.addEventListener("input", hideFallback); });
+  $("copy").addEventListener("click", copy);
+
+  // Шаг под мышью или в фокусе подсвечивает свой участок схемы
+  var sch = $("sch");
+  document.querySelectorAll("#steps li").forEach(function (li) {
+    var n = li.getAttribute("data-s");
+    li.addEventListener("mouseenter", function () { sch.setAttribute("data-on", n); });
+    li.addEventListener("mouseleave", function () { sch.removeAttribute("data-on"); });
+  });
+  // Точка идёт по схеме, когда схема в кадре: на телефоне она ниже первого экрана не уезжает,
+  // но наблюдатель дешевле, чем гадать
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { sch.classList.add("run"); io.disconnect(); }
+    }, { threshold: 0.6 });
+    io.observe(sch);
+  } else sch.classList.add("run");
+
+  if (isin0) loadIssues();
+  else if ("requestIdleCallback" in window) requestIdleCallback(loadIssues, { timeout: 2500 });
+  else setTimeout(loadIssues, 1200);
+})();
+</script>
+<script src="contact.js?v=11"></script>
+<script src="chat.js?v=34"></script>
+<script src="search.js?v=9"></script>
+<script src="nav-about.js?v=10"></script>
+<script>
+  (function () {
+    if (!window.Contact) return;
+    Contact.attach(document.getElementById("ct-end"),
+      { title: "Сделка ОТС с ЦК", url: location.origin + "/trade.html", id: "trade", label: "Обсудить сделку" });
+  })();
+</script>
+<script src="ptr.js?v=3" defer></script>
+<script src="ny.js?v=1" defer></script>
+</body>
+</html>
