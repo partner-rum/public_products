@@ -1060,8 +1060,10 @@
     const capNet = capRub - premiumRub;
     // До потолка актив растёт на K₂ − 100, а не на K₂ − K: у колл-спреда 110–130 из чата потолок — при +30%
     // (выплата при этом 20%). У колл-спредов доски страйк 100, для них это одно и то же.
-    const toCap = (K2 || 0) - (inst.spot || 100);
-    const capRow = [toCap > 0 ? uGrew + " на " + S.fmtSmart(toCap) + "% и выше"
+    // Строка потолка — ТОЛЬКО у колл-спреда: у обычного CALL потолка нет (K2 пустой), и fmtSmart(null)
+    // ронял весь лист — с 30.11 по 09.12.2026 не открывался one-pager ни у одного CALL доски и чата.
+    const toCap = isCS ? K2 - (inst.spot || 100) : 0;
+    const capRow = !isCS ? null : [toCap > 0 ? uGrew + " на " + S.fmtSmart(toCap) + "% и выше"
         : inst.underlying + " не ниже " + S.fmtSmart(K2) + "% начального уровня",
       "выплата " + S.fmtInt(capRub) + " ₽ — потолок",
       (capNet >= 0 ? "+" : "−") + S.fmtInt(Math.abs(capNet)) + " ₽",
