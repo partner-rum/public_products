@@ -90,7 +90,7 @@
   .ctrl .k { font-family: Onest, system-ui, sans-serif; font-size: 11px; letter-spacing: normal; text-transform: none; color: var(--faint); margin-bottom: 7px; }
   .seg { display: inline-flex; background: rgba(255,255,255,0.06); border-radius: 2px; padding: 3px; gap: 2px; }
   .seg button { border: none; background: none; cursor: pointer; font-family: var(--f-mono); font-size: 12.5px; color: var(--hushed); padding: 6px 12px; border-radius: 2px; transition: background .18s, color .18s; }
-  .seg button.on { background: #343852; color: #6796EC; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+  .seg button.on { background: #343852; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }  /* выбранное — светом, как вкладки доски: синий #6796EC на #343852 давал 3,9:1 (09.12.2026) */
   .gloss { margin-top: 26px; border-top: 1px solid var(--border-soft); padding-top: 16px; }
   .gloss summary { cursor: pointer; font-family: Onest, system-ui, sans-serif; font-size: 11px; letter-spacing: normal; text-transform: none; color: var(--faint); list-style: none; display: flex; align-items: center; gap: 8px; }
   .gloss summary::-webkit-details-marker { display: none; }
@@ -198,7 +198,7 @@
 <p class="vh" id="announce" aria-live="polite"></p>
 
 <script src="data/market.js"></script>
-<script src="market-lib.js?v=11"></script>
+<script src="market-lib.js?v=12"></script>
 <script>
 (function () {
   "use strict";

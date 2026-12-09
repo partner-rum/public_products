@@ -41,6 +41,9 @@
   // Заголовок вкладки и canonical — под то, что сейчас на экране: статья или оглавление
   function setHead(id) {
     document.title = id ? titleOf(id) : INDEX_TITLE;
+    // Статья выбрана — шапка раздела компактная (стили по html[data-article] в library.css)
+    if (id) document.documentElement.setAttribute("data-article", id);
+    else document.documentElement.removeAttribute("data-article");
     var c = document.querySelector('link[rel="canonical"]');
     if (c) c.href = "https://invest.rumberg.ru/" + (id ? urlOf(id) : INDEX_URL);
   }

@@ -55,6 +55,21 @@
   @keyframes phArt { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .ph-art.swap svg { animation: none; } }
 
+  /* Страница статьи (lib-<id>.html или статья, выбранная в оглавлении): шапка раздела —
+     компактная, полосы «Формула / Риск / Срок» нет. Раньше до заголовка статьи уходило
+     470 px на 1440 — статья начиналась у нижнего края экрана (разбор 09.12.2026, п. 1).
+     Иллюстрация серии остаётся, только меньше. Оглавление about.html — прежнее */
+  html[data-article] .principles { display: none; }
+  @media (min-width: 1000px) {
+    html[data-article] .page-head { padding-top: 22px; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); column-gap: 40px; }
+    html[data-article] .page-head h1, html[data-article] .page-head .ph-t { font-size: 28px; margin-bottom: 8px; }
+    html[data-article] .page-head p { font-size: 14.5px; line-height: 1.55; }
+    html[data-article] .page-head > :nth-child(3) { margin-top: 10px; }
+  }
+  @media (min-width: 1000px) and (max-width: 1199px) {
+    html[data-article] .page-head { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); column-gap: 32px; }
+  }
+
   .principles { display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 34px; padding-bottom: 0; }
   .principle { padding: 4px 26px 8px 0; }
   .principle + .principle { border-left: 1px solid var(--border-soft); padding-left: 26px; }
@@ -193,7 +208,7 @@
   .seg button { border: none; background: none; cursor: pointer; font-family: var(--f-mono); font-size: 12.5px; color: var(--hushed); padding: 6px 12px; border-radius: 2px; transition: background .18s, color .18s; }
   /* Выбранная кнопка: #4F86E6 на подложке #343852 давал 4,03:1 при кегле 12,5px —
      ниже порога 4,5. Осветлённый тон того же синего — 4,89:1 */
-  .seg button.on { background: #343852; color: #6796EC; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+  .seg button.on { background: #343852; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }  /* выбранное — светом, как вкладки доски: синий #6796EC на #343852 давал 3,9:1 (09.12.2026) */
   .prot-read { font-size: 13px; line-height: 1.55; color: var(--hushed); margin-top: 12px; text-wrap: pretty; }
   .prot-read b { color: var(--ink); }
 

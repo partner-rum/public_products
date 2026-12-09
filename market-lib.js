@@ -44,14 +44,14 @@
 .mk-nums .d{font-size:12.5px;line-height:1.5;color:var(--hushed);margin-top:6px;text-wrap:pretty}\
 .mk-wide{margin-bottom:22px}\
 .mk-wide .prot-ctrls{margin-bottom:10px;justify-content:space-between;align-items:flex-end}\
-.mk-h{font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:var(--faint);margin-bottom:10px}\
-.mk-h b{color:var(--ink);font-weight:500;letter-spacing:0;text-transform:none;font-family:var(--f-body);font-size:14px;margin-left:8px}\
+.mk-h{font-family:var(--f-body);font-size:14.5px;font-weight:600;line-height:1.35;color:var(--ink);margin-bottom:12px}\
+.mk-h b{display:block;font-weight:400;color:var(--faint);font-size:12.5px;line-height:1.45;margin-top:2px}\
 .mch{margin-top:6px}\
 .mch-cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end}\
 .mch-col{display:flex;flex-direction:column;min-width:0;border-radius:2px;padding:4px 3px 6px;transition:background .18s}\
 .mch-col.pick{cursor:pointer}\
 .mch-col.pick:hover{background:rgba(255,255,255,.04)}\
-.mch-col.on{background:rgba(255, 255, 255, 0.045);box-shadow:inset 0 0 0 1px rgba(240,110,8,.35)}\
+.mch-col.on{background:rgba(255, 255, 255, 0.045);box-shadow:inset 0 0 0 1px rgba(242,243,247,.45)}\
 .mch-val{font-family:var(--f-mono);font-size:11px;color:var(--ink);text-align:center;white-space:nowrap;margin-bottom:5px}\
 .mch-val small{color:var(--faint);font-size:11px}\
 .mch-stack{height:176px;display:flex;flex-direction:column;justify-content:flex-end;gap:1px}\
@@ -62,7 +62,7 @@
 .mch-stack .vp{border:1px dashed rgba(255,255,255,.5);box-sizing:border-box}\
 .mch-x{font-family:var(--f-mono);font-size:11px;color:var(--faint);text-align:center;margin-top:7px;white-space:nowrap}\
 .mch-x b{color:var(--hushed);font-weight:500}\
-.mch-col.on .mch-x{color:var(--solar)}\
+.mch-col.on .mch-x{color:var(--ink)}\
 .mch-share .mch-stack{height:196px;gap:2px}\
 .mch-share .bs{background:var(--gc)}\
 .mch-share[data-hl] .bs{opacity:.18}\
@@ -79,7 +79,7 @@
 .mk-chips button{font-family:var(--f-mono);font-size:12.5px;color:var(--hushed);background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:2px;padding:6px 11px;cursor:pointer;transition:background .15s,color .15s}\
 .mk-chips button:hover{background:rgba(255,255,255,.1);color:var(--ink)}\
 @media(max-width:900px){.mk-chips button{min-height:44px;min-width:56px}}\
-.mk-chips button.on{background:rgba(255, 255, 255, 0.072);color:var(--solar);border-color:rgba(240,110,8,.4);font-weight:600}\
+.mk-chips button.on{background:rgba(255,255,255,.08);color:var(--ink);border-color:rgba(242,243,247,.72);font-weight:600}\
 .mk-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 14px;margin:16px 0 4px}\
 .mk-kpi .k{font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:var(--faint)}\
 .mk-kpi .v{font-family:var(--f-mono);font-size:17px;color:var(--ink);margin-top:3px}\
@@ -131,6 +131,11 @@
 .mk-red .v{font-family:var(--f-mono);font-size:17px;color:var(--ink)}\
 .mk-red .k{font-size:12px;color:var(--hushed);line-height:1.45;margin-top:3px}\
 .mk-vp{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}\
+.mk-use{margin:0 0 30px}\
+.mk-use .usecase{margin:0}\
+.mk-notes{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:start;margin-top:26px}\
+.mk-notes .kv,.mk-notes .plaque{margin:0}\
+@media (max-width:1199px){.mk-nums{grid-template-columns:1fr 1fr}.mk-year{grid-template-columns:1fr}.mk-notes{grid-template-columns:1fr;gap:20px}}\
 @media (max-width:960px){.mk-nums{grid-template-columns:1fr 1fr}.mk-year{grid-template-columns:1fr}.lgnd.mk{grid-template-columns:1fr 1fr}.mk-kpi{grid-template-columns:1fr 1fr}.tl{grid-template-columns:repeat(4,minmax(0,1fr))}.tl-bars{height:90px}.hb-row{grid-template-columns:minmax(0,120px) 1fr 62px}}\
 @media (max-width:520px){.mch-cols{gap:5px}#mk-vol .mch-val small{display:none}.mch-val{font-size:11px}.mk-nums .v{font-size:23px}.lgnd.mk{grid-template-columns:1fr}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.mch-m .mch-val{display:none}.mk-red{grid-template-columns:1fr}}\
 .mk-shifts{margin:2px 0 24px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:18px 0 8px}\
@@ -432,11 +437,16 @@
   function html(fam, lib, usecaseHTML) {
     injectCSS();
     var fc = fam.color;
-    var left = usecaseHTML(lib, "Зачем это знать") +
-      '<div class="kv"><div class="k">Как считали</div><div class="v">' + lib.how + '</div></div>' +
-      '<div class="plaque"><div class="k">Оговорки</div>' + lib.risk + '</div>';
-    return numsHTML() + shiftsHTML() + volHTML(fc) + yearHTML(fc) + shareHTML(fc) + timelineHTML(fc) + termsHTML(fc) +
-      '<div class="art-grid"><div>' + left + '</div><div class="viz pf" style="--fc:' + fc + '">' + redeemHTML() + '</div></div>' +
+    // «Зачем это знать» — сразу под числами: это вопрос, на который отвечает страница.
+    // Погашения — панелью во всю ширину, как остальные графики; «Как считали» и
+    // «Оговорки» — двумя колонками. Раньше низ шёл узкой левой колонкой, а справа
+    // после карточки погашений оставалось 545 px пустоты (разбор 09.12.2026, п. 2)
+    var red = redeemHTML();
+    return numsHTML() + '<div class="mk-use">' + usecaseHTML(lib, "Зачем это знать") + '</div>' +
+      shiftsHTML() + volHTML(fc) + yearHTML(fc) + shareHTML(fc) + timelineHTML(fc) + termsHTML(fc) +
+      (red ? '<div class="viz pf mk-wide" style="--fc:' + fc + '">' + red + '</div>' : '') +
+      '<div class="mk-notes"><div class="kv"><div class="k">Как считали</div><div class="v">' + lib.how + '</div></div>' +
+      '<div class="plaque"><div class="k">Оговорки</div>' + lib.risk + '</div></div>' +
       '<div class="pf-cap" style="margin-top:14px">* ' + last().y + ' год — по ' + AS.human + ', выпуски, размещение которых ещё идёт, учтены нулём. Расчёты Rumberg по открытым и доступным источникам; общий объём рынка за 2022–2025 — сводная оценка.</div>';
   }
   function trio() {
