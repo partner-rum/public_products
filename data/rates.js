@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-09 16:32",
+  "updated": "2026-12-09 19:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,7 +50,7 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.824,
+      "price": 14.823,
       "ter": 0.2,
       "rate": 13.7
     },
@@ -71,21 +71,21 @@ window.RATES = {
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.034,
+      "price": 20.0345,
       "ter": 0.3,
       "rate": 13.6
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 161.817,
+      "price": 161.824,
       "ter": 0.3,
       "rate": 13.6
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.19,
+      "price": 183.17,
       "ter": 0.69,
       "rate": 13.21
     },
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.15,
-      "rate": 13.93
+      "rate": 13.73
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.82,
-      "rate": 13.95
+      "rate": 13.97
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.11,
-      "rate": 13.86
+      "rate": 13.76
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.44,
-      "rate": 14.93
+      "rate": 14.73
     }
   ],
   "deposits": [
@@ -577,6 +577,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "ЛОКО-Банк",
+      "name": "Формула Локо",
+      "rate": 14.1,
+      "kind": "deposit",
+      "termMonths": 6,
+      "daysFrom": 0,
+      "daysTo": 0,
+      "minAmount": 300000,
+      "url": "https://finuslugi.ru/vklady/loko_bank_formula_loko",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Солид Банк",
       "name": "Детский",
       "rate": 14.0,
@@ -602,22 +618,6 @@ window.RATES = {
       "daysTo": 1100,
       "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/loko_bank_novye_dengi_onlajn",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "ЛОКО-Банк",
-      "name": "Формула Локо",
-      "rate": 14.0,
-      "kind": "deposit",
-      "termMonths": 6,
-      "daysFrom": 0,
-      "daysTo": 0,
-      "minAmount": 300000,
-      "url": "https://finuslugi.ru/vklady/loko_bank_formula_loko",
       "promo": false,
       "floating": false,
       "refill": false,
