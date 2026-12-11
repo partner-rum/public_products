@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-11 16:32",
+  "updated": "2026-12-11 19:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -85,14 +85,14 @@ window.RATES = {
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.45,
+      "price": 183.47,
       "ter": 0.69,
       "rate": 13.46
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.53,
+      "price": 169.56,
       "ter": 1.15,
       "rate": 13.0
     }
@@ -103,14 +103,14 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.15,
-      "rate": 13.31
+      "rate": 13.44
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.82,
-      "rate": 13.63
+      "rate": 13.86
     },
     {
       "id": "SU26212RMFS9",
@@ -124,7 +124,7 @@ window.RATES = {
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.43,
-      "rate": 14.83
+      "rate": 14.84
     }
   ],
   "deposits": [
@@ -913,6 +913,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Банк РСИ",
+      "name": "Лучший новый",
+      "rate": 12.5,
+      "kind": "deposit",
+      "termMonths": 1,
+      "daysFrom": 7,
+      "daysTo": 30,
+      "minAmount": 25000000,
+      "url": "https://finuslugi.ru/vklady/bank_rsi_luchshij_novyj",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Газпромбанк",
       "name": "Новые деньги",
       "rate": 12.5,
@@ -990,22 +1006,6 @@ window.RATES = {
       "floating": false,
       "refill": true,
       "capitalization": true,
-      "feature": null
-    },
-    {
-      "bank": "ИТ Банк",
-      "name": "Элита",
-      "rate": 12.0,
-      "kind": "deposit",
-      "termMonths": 1,
-      "daysFrom": 10,
-      "daysTo": 1100,
-      "minAmount": 5000000,
-      "url": "https://finuslugi.ru/vklady/it_bank_ehlita",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": false,
       "feature": null
     }
   ]
