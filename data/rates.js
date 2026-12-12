@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-12 16:32",
+  "updated": "2026-12-12 19:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,14 +50,14 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.851,
+      "price": 14.852,
       "ter": 0.2,
       "rate": 13.95
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.37,
+      "price": 137.36,
       "ter": 0.2,
       "rate": 13.95
     },
@@ -78,7 +78,7 @@ window.RATES = {
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.127,
+      "price": 162.129,
       "ter": 0.3,
       "rate": 13.85
     },
@@ -103,14 +103,14 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.15,
-      "rate": 12.57
+      "rate": 12.28
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.82,
-      "rate": 13.75
+      "rate": 13.68
     },
     {
       "id": "SU26212RMFS9",
@@ -449,22 +449,6 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "МТС Банк",
-      "name": "МТС Счет (на ежедневный остаток)",
-      "rate": 15.5,
-      "kind": "saving",
-      "termMonths": 0,
-      "daysFrom": 1,
-      "daysTo": 61,
-      "minAmount": 1,
-      "url": "https://finuslugi.ru/vklady/mts_bank_mts_schet",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
-    },
-    {
       "bank": "Совкомбанк",
       "name": "Копилка",
       "rate": 15.5,
@@ -705,6 +689,38 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Кубаньторгбанк",
+      "name": "Бархатная осень",
+      "rate": 13.8,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 61,
+      "minAmount": 50000,
+      "url": "https://finuslugi.ru/vklady/kubantorgbank_barkhatnaya_osen",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "ВБРР",
+      "name": "Сила энергии",
+      "rate": 13.8,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 31,
+      "daysTo": 1096,
+      "minAmount": 10000000,
+      "url": "https://finuslugi.ru/vklady/vbrr_sila_ehnergii_ultra",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": true,
+      "feature": null
+    },
+    {
       "bank": "Газпромбанк",
       "name": "ГПБ-счет (на ежедневный остаток)",
       "rate": 13.75,
@@ -718,6 +734,38 @@ window.RATES = {
       "floating": false,
       "refill": true,
       "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "ДОМ.РФ Банк",
+      "name": "Мой дом (% в конце срока)",
+      "rate": 13.7,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 1100,
+      "minAmount": 1500000,
+      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_v_konce_sroka",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "ДОМ.РФ Банк",
+      "name": "Процент на старте ВИП",
+      "rate": 13.7,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 367,
+      "minAmount": 1000000,
+      "url": "https://finuslugi.ru/vklady/domrf_procent_na_starte_vip",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
       "feature": null
     },
     {
@@ -749,6 +797,54 @@ window.RATES = {
       "promo": false,
       "floating": false,
       "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "ВБРР",
+      "name": "Максимум выгоды",
+      "rate": 13.5,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 31,
+      "daysTo": 732,
+      "minAmount": 3000000,
+      "url": "https://finuslugi.ru/vklady/vbrr_maksimum_vygody",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "НОВИКОМ",
+      "name": "Комфорт Молодежный онлайн",
+      "rate": 13.5,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 730,
+      "minAmount": 1000000,
+      "url": "https://finuslugi.ru/vklady/novikombank_komfort_molodezhnyj_onlajn",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "ДОМ.РФ Банк",
+      "name": "Мой дом (% ежемесячно)",
+      "rate": 13.5,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 1100,
+      "minAmount": 1500000,
+      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_ezhemesyachno",
+      "promo": false,
+      "floating": false,
+      "refill": false,
       "capitalization": true,
       "feature": null
     },
