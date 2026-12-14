@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-14 16:32",
+  "updated": "2026-12-14 19:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,14 +50,14 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.855,
+      "price": 14.854,
       "ter": 0.2,
       "rate": 13.91
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.15,
+      "price": 137.11,
       "ter": 0.2,
       "rate": 13.91
     },
@@ -78,21 +78,21 @@ window.RATES = {
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.13,
+      "price": 162.127,
       "ter": 0.3,
       "rate": 13.81
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.48,
+      "price": 183.49,
       "ter": 0.69,
       "rate": 13.42
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.6,
+      "price": 169.62,
       "ter": 1.15,
       "rate": 12.96
     }
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.14,
-      "rate": 13.78
+      "rate": 13.85
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.81,
-      "rate": 13.65
+      "rate": 13.67
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.1,
-      "rate": 13.73
+      "rate": 13.78
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.42,
-      "rate": 14.95
+      "rate": 14.85
     }
   ],
   "deposits": [
@@ -897,22 +897,6 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "Фора-Банк",
-      "name": "Сберегательный",
-      "rate": 13.65,
-      "kind": "deposit",
-      "termMonths": 6,
-      "daysFrom": 31,
-      "daysTo": 730,
-      "minAmount": 10000000,
-      "url": "https://finuslugi.ru/vklady/fora_bank_sberegatelnyj",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": false,
-      "feature": null
-    },
-    {
       "bank": "Газпромбанк",
       "name": "Новые деньги",
       "rate": 13.6,
@@ -961,18 +945,18 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "Фора-Банк",
-      "name": "Сберегательный онлайн",
+      "bank": "Банк Глобус",
+      "name": "Новый Максимум (% в конце срока)",
       "rate": 13.6,
       "kind": "deposit",
       "termMonths": 6,
-      "daysFrom": 31,
+      "daysFrom": 61,
       "daysTo": 730,
-      "minAmount": 5000,
-      "url": "https://finuslugi.ru/vklady/fora_bank_sberegatelnyj_onlajn",
+      "minAmount": 30000,
+      "url": "https://finuslugi.ru/vklady/bank_globus_novyj_maksimum_procenty_v_konce_sroka",
       "promo": false,
       "floating": false,
-      "refill": true,
+      "refill": false,
       "capitalization": false,
       "feature": null
     },
@@ -1086,6 +1070,22 @@ window.RATES = {
       "floating": false,
       "refill": true,
       "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "Фора-Банк",
+      "name": "Сберегательный",
+      "rate": 13.5,
+      "kind": "deposit",
+      "termMonths": 6,
+      "daysFrom": 31,
+      "daysTo": 730,
+      "minAmount": 10000000,
+      "url": "https://finuslugi.ru/vklady/fora_bank_sberegatelnyj",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": false,
       "feature": null
     },
     {
@@ -1473,6 +1473,22 @@ window.RATES = {
       "feature": "Для новых накоплений"
     },
     {
+      "bank": "КОШЕЛЕВ-БАНК",
+      "name": "Казна",
+      "rate": 12.5,
+      "kind": "deposit",
+      "termMonths": 5,
+      "daysFrom": 91,
+      "daysTo": 730,
+      "minAmount": 15000,
+      "url": "https://finuslugi.ru/vklady/koshelev_bank_kazna",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
       "bank": "Абсолют Банк",
       "name": "Абсолютный максимум+",
       "rate": 12.4,
@@ -1486,22 +1502,6 @@ window.RATES = {
       "floating": false,
       "refill": false,
       "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "КОШЕЛЕВ-БАНК",
-      "name": "Казна",
-      "rate": 12.4,
-      "kind": "deposit",
-      "termMonths": 5,
-      "daysFrom": 91,
-      "daysTo": 730,
-      "minAmount": 15000,
-      "url": "https://finuslugi.ru/vklady/koshelev_bank_kazna",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
       "feature": null
     },
     {
