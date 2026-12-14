@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Rumberg">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лучшие продукты — ежедневные разборы рынка и продукты под них · Rumberg</title>
+<title>Утро на рынках — ежедневные разборы рынка и продукты под них · Rumberg</title>
 <meta name="description" content="Ежедневный разбор рынков — мир, США, Азия, Россия — и структурные продукты под эти идеи. Для квалифицированных инвесторов.">
 <!-- Страница открыта поиску с 23.11.2026: разборы выходят каждый рабочий день.
      Адрес выпуска из архива — research.html?i=<дата>; canonical и заголовок
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rumberg">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="Лучшие продукты — ежедневные разборы рынка">
+<meta property="og:title" content="Утро на рынках — ежедневные разборы рынка">
 <meta property="og:description" content="Что происходит на рынках сегодня и какими структурными продуктами эти идеи можно взять.">
 <meta property="og:url" content="https://invest.rumberg.ru/research.html">
 <link rel="canonical" id="canon" href="https://invest.rumberg.ru/research.html">
@@ -28,7 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <style>
   :root {
     --bg:#191A2F; --panel:rgba(255,255,255,0.04); --line:rgba(255,255,255,0.09);
@@ -173,6 +173,15 @@
   }
   /* Тач-цели ≥44px на телефоне: чипсы рубрик были 30, выбор выпуска 39 */
   @media (max-width: 900px) { .chip { min-height: 44px; display: inline-flex; align-items: center; } .pick-btn { min-height: 44px; } }
+
+  /* Один оранжевый (14.12.2026) */
+  .chip { font-family: Onest, system-ui, sans-serif; font-size: 13px; letter-spacing: normal; }
+  .chip.on { background: #343852; border-color: rgba(242,243,247,0.34); color: var(--ink); }
+  .rs .rub { color: var(--hushed); }
+  .pick-i.active .t { color: var(--ink); }
+  .pr .q { color: var(--ink); }
+  .pr:hover { border-left-color: rgba(242,243,247,0.4); }
+  .pr:hover .nm, .rs .anchor:hover { color: var(--ink); }
 </style>
 <script src="metrika.js?v=10" defer></script>
 </head>
@@ -203,9 +212,8 @@
 
 <div class="wrap">
   <section class="head rise">
-    <div class="kicker">Ресерч · для квалифицированных инвесторов</div>
-    <h1><span class="lm">Лучшие</span> продукты</h1>
-    <p class="sub">Разборы, на которых строятся наши предложения: что происходит на рынке, почему это важно сейчас и каким продуктом эту идею можно взять.</p>
+    <h1 class="pg-h">Утро на рынках</h1>
+    <p class="sub">Разборы, на которых строятся наши предложения: что происходит на рынке, почему это важно сейчас и каким продуктом эту идею можно взять. Для квалифицированных инвесторов.</p>
     <div class="pick" id="pick" hidden>
       <button class="pick-btn" id="pick-btn" aria-haspopup="true" aria-expanded="false">
         <span class="lbl">Выпуск</span><span class="cur" id="pick-cur"></span>
@@ -344,7 +352,7 @@
       var canon = document.getElementById("canon");
       if (canon) canon.href = "https://invest.rumberg.ru/research.html" + (old ? "?i=" + encodeURIComponent(issue.id) : "");
       document.title = old
-        ? "Разборы рынка от " + dmy(issue.date) + " — Лучшие продукты · Rumberg"
+        ? "Разборы рынка от " + dmy(issue.date) + " — Утро на рынках · Rumberg"
         : BASE_TITLE;
     }
 
@@ -448,7 +456,7 @@
     selectIssue(want || ISSUES[0].id, false);
   })();
 </script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

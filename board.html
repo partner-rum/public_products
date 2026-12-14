@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045);
@@ -162,7 +162,7 @@
   .cmp-tbl { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 420px; }
   .cmp-tbl th, .cmp-tbl td { padding: 9px 12px; border: 1px solid var(--border-soft); vertical-align: top; text-align: left; }
   .cmp-tbl thead th { background: var(--panel-2); font-weight: 600; font-size: 13px; line-height: 1.3; }
-  .cmp-tbl thead th .tp { display: block; font-family: Onest, system-ui, sans-serif; font-size: 10.5px; letter-spacing: normal; text-transform: none; color: var(--faint); margin-top: 4px; font-weight: 400; }
+  .cmp-tbl thead th .tp { display: block; font-family: Onest, system-ui, sans-serif; font-size: 11px; letter-spacing: normal; text-transform: none; color: var(--faint); margin-top: 4px; font-weight: 400; }
   .cmp-tbl tbody th { font-weight: 400; color: var(--hushed); background: var(--card); white-space: nowrap; }
   /* первая колонка залипает — на телефоне видно, какой это параметр */
   .cmp-tbl th:first-child, .cmp-tbl td:first-child { position: sticky; left: 0; z-index: 1; }
@@ -499,7 +499,7 @@
 
 <div class="wrap" role="main" id="content">
   <div class="head">
-    <h1>Текущие продукты</h1>
+    <h1 class="pg-h">Текущие продукты</h1>
     <input class="search" id="search" type="search" placeholder="Поиск: название, тикер, актив…" aria-label="Поиск по инструментам">
   </div>
   <span class="sr-only" id="sr-live" aria-live="polite"></span>
@@ -1998,7 +1998,7 @@
     wave();
   })();
 </script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

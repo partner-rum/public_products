@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045);
@@ -207,6 +207,11 @@
   .kf.active { border-color: rgba(242,243,247,.72); }
   .pl-now svg { margin-top: 8px; }
   .pl-cap { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--faint); text-wrap: pretty; }
+
+  /* Выбор светом и нижняя граница Bid (14.12.2026) */
+  .kf.active { border-color: rgba(242,243,247,0.4); }
+  .item.active { border-left-color: rgba(242,243,247,0.6); }
+  .bid.flo b { color: var(--hushed); }
 </style>
 <script src="metrika.js?v=10" defer></script>
 </head>
@@ -227,7 +232,7 @@
       <a href="offerings.html">Размещения</a>
       <a href="placements.html" aria-current="page">Выпуски</a>
       <a href="about.html">Библиотека</a>
-      <a class="btn-solar" href="board.html?type=warrant">Доска
+      <a class="btn-solar" href="board.html">Доска
         <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
     </nav>
@@ -237,7 +242,7 @@
 <a class="skip-link" href="#issues">К списку выпусков</a>
 <main class="wrap" id="issues">
   <div class="head">
-    <h1>Размещённые выпуски</h1>
+    <h1 class="pg-h">Размещённые выпуски</h1>
     <span class="count" id="count" role="status" aria-live="polite"></span>
     <p class="facts" id="facts"></p>
     <span class="sr-only" id="sr-live" aria-live="polite"></span>
@@ -449,7 +454,7 @@
         return ch ? '<div class="sec pl-now"><div class="h">Где актив сейчас</div>' + ch + '<p class="pl-cap">' + plChartCap(i, sh) + '</p></div>' : ""; })() +
       '<div class="sec"><div class="h">Базовый актив</div>' + assets + '</div>' +
       '<div class="sec"><div class="h">Параметры выплаты</div>' + kv(pay) +
-        (i.fx ? '<div style="margin-top:12px;padding:9px 13px;border-left:3px solid #F06E08;background:rgba(240,110,8,0.12);border-radius:0 7px 7px 0;font-size:12.5px;line-height:1.5;color:#EAB286">' + S.LEGAL.fx + '</div>' : '') + '</div>' +
+        (i.fx ? '<div style="margin-top:12px;padding:9px 13px;border:1px solid rgba(242,243,247,0.16);background:rgba(255,255,255,0.04);border-radius:2px;font-size:12.5px;line-height:1.5;color:rgba(242,243,247,0.78)">' + S.LEGAL.fx + '</div>' : '') + '</div>' +
       // (i.dates || {}) — у выпусков из админки дат фиксаций нет, паспорт не должен падать
       '<div class="sec"><div class="h">Даты</div>' + kv([
         ["Размещение", fmtD(i.issueStart), true],
@@ -648,13 +653,18 @@
       (window.PayoffUI ? PayoffUI.glyphFn(sh) : "") +
       '<span class="ib"><span class="serial">' + S.esc(i.serial) + '</span>' +
         '<span class="meta"><span class="isin">' + S.esc(i.isin) + '</span> · ' + param + '</span></span>' +
-      '<span class="bid' + (bidOk ? "" : " no") + '"><b>' + bidV + '</b><i>' + (i.matured ? "" : bidOk ? "Bid" : "нет Bid") + '</i></span>' +
+      // 0,5% — нижняя граница котировки (BID_FLOOR в fetch_placements.py): восемь строк
+      // подряд «0,5% Bid» читались как «всё стоит полпроцента» (14.12.2026)
+      '<span class="bid' + (bidOk ? (i.bid <= 0.5 ? " flo" : "") : " no") + '"><b>' + bidV + '</b><i>' + (i.matured ? "" : bidOk ? (i.bid <= 0.5 ? "мин. Bid" : "Bid") : "нет Bid") + '</i></span>' +
     '</button>';
   }
 
   function render() {
     const list = filtered();
-    document.getElementById("count").textContent = "выпусков: " + list.length;
+    // «выпусков: 54» стояло рядом с «63 выпуска» без объяснения (14.12.2026)
+    const nAll = issues.length;
+    document.getElementById("count").textContent = list.length === nAll ? "выпусков: " + nAll
+      : (kind === "all" && !showMatured && !q.trim() ? "в обращении: " : "показано: ") + list.length + " из " + nAll;
     renderChips();
 
     // Группы по базовому активу, крупные сверху
@@ -775,7 +785,7 @@
   // (search.js подпишет «← Выпуски» и сделает шаг назад)
   if (selected && hash) document.getElementById("panel-close").setAttribute("data-back", "← {}");
 </script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

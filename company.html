@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <script src="metrika.js?v=10" defer></script>
 <style>
   :root {
@@ -224,6 +224,23 @@
   }
   /* Тач-цели ≥44px на телефоне: вкладки примеров были 30 */
   @media (max-width: 900px) { .px-tab { min-height: 44px; } }
+
+  /* Один оранжевый (14.12.2026) */
+  /* Подписи разделов — заголовками, без оранжевой точки; цифры и линейки — светом */
+  .cap, .ci-cap { margin-top: 44px; font-family: var(--display); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+  .cap::before, .ci-cap::before { display: none; }
+  .ci-num .v, .ob-leg .st .v { color: var(--ink); }
+  .bz-r { border-top-color: rgba(242,243,247,0.16); }
+  .bz-go, .kv .v a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(242,243,247,0.3); }
+  .bz-go:hover, .kv .v a:hover { color: var(--ink); text-decoration-color: currentColor; }
+  .chip.hot { border-color: rgba(242,243,247,0.3); color: var(--ink); }
+  .px-tab.on { background: #343852; border-color: rgba(242,243,247,0.34); color: var(--ink); }
+  .ob-star svg { filter: none; }
+  .talk:hover .n { color: var(--ink); }
+  .talk:hover .ph.pr { border-color: rgba(242,243,247,0.3); }
+  .talk .bd .org { font-family: Onest, system-ui, sans-serif; letter-spacing: normal; font-size: 12px; }
+  /* Шапка теперь 1280, как у остальных: прежний сжатый промежуток не нужен */
+  @media (min-width: 901px) { .topnav { gap: 22px; } }
 </style>
 </head>
 <body>
@@ -251,7 +268,7 @@
 </header>
 
 <div class="wrap">
-  <h1>О компании</h1>
+  <h1 class="pg-h">О компании</h1>
   <p class="lead">Готовые инвестиционные решения и альтернативные инвестиции для <b>квалифицированных инвесторов и финансовых институтов</b>. Этот сайт — витрина продуктов; полная информация о группе — на официальном сайте.</p>
 
 
@@ -265,7 +282,7 @@
   <div class="bz-roles">
     <div class="bz-r">
       <div class="n">Структурируем</div>
-      <p class="d">Базовый актив, срок и профиль выплаты — ваши. Собираем выплату из пяти базовых механик и любой их комбинации. На доске 112 инструментов с текущими ценами; под конкретный запрос считаем отдельно.</p>
+      <p class="d">Базовый актив, срок и профиль выплаты — ваши. Собираем выплату из пяти базовых механик и любой их комбинации. На доске <span data-ins="n">132</span> <span data-ins="w">инструмента</span> с текущими ценами; под конкретный запрос считаем отдельно.</p>
     </div>
     <div class="bz-r">
       <div class="n">Выпускаем</div>
@@ -345,7 +362,7 @@
         <div class="st"><div class="v"><span data-cnt="25" data-suf="+">25+</span></div><div class="k">базовых активов в выпусках и на витрине</div></div>
         <div class="st"><div class="v"><span data-cnt="63" data-iss="n">63</span></div><div class="k"><span data-iss="w">выпуска</span> за два года</div></div>
         <div class="st"><div class="v"><span data-cnt="9">9</span></div><div class="k">собственных индексов Румберг</div></div>
-        <div class="lg"><i style="background:#F06E08"></i>иностранные · 8</div>
+        <div class="lg"><i style="background:#E9C49B"></i>иностранные · 8</div>
         <div class="lg"><i style="background:rgba(242,243,247,0.85)"></i>локальные · 9</div>
         <div class="lg"><i style="background:#4F86E6"></i>индексы Румберг · 9</div>
       </div>
@@ -391,6 +408,24 @@
         function load() {
           var s = document.createElement("script");
           s.src = "data/placements.js"; s.onload = put;
+          document.head.appendChild(s);
+        }
+        if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 2500 }); else setTimeout(load, 1200);
+      })();
+      // ── число продуктов на доске — из data/instruments.js, того же файла, что рисует
+      // доску (было вписано руками и отстало: 112 при 132). Без файла — число из разметки.
+      (function () {
+        function put() {
+          var n = ((window.SITE_DATA || {}).instruments || []).length;
+          if (!n) return;
+          var a = n % 100, b = n % 10;
+          var w = a > 10 && a < 20 ? "инструментов" : b === 1 ? "инструмент" : b > 1 && b < 5 ? "инструмента" : "инструментов";
+          document.querySelectorAll('[data-ins="n"]').forEach(function (e) { e.textContent = n; });
+          document.querySelectorAll('[data-ins="w"]').forEach(function (e) { e.textContent = w; });
+        }
+        function load() {
+          var s = document.createElement("script");
+          s.src = "data/instruments.js"; s.onload = put;
           document.head.appendChild(s);
         }
         if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 2500 }); else setTimeout(load, 1200);
@@ -503,7 +538,7 @@
       // наведение на точку показывает название и останавливает вращение
       var ob = document.getElementById("ob"), tip = document.getElementById("ob-tip");
       var G = [
-        { r: 1.0, sp: 0.05, col: "#F06E08", lab: "иностранные", items: ["S&P 500 ETF", "Биткоин-ETF", "Золото (GLD)", "CSI 300", "Уран (Global X)", "NVIDIA", "Hang Seng", "Nebius"] },
+        { r: 1.0, sp: 0.05, col: "#E9C49B", lab: "иностранные", items: ["S&P 500 ETF", "Биткоин-ETF", "Золото (GLD)", "CSI 300", "Уран (Global X)", "NVIDIA", "Hang Seng", "Nebius"] },
         { r: 0.68, sp: -0.038, col: "rgba(242,243,247,0.85)", lab: "локальные", items: ["ОФЗ 26238", "Сбербанк", "Лукойл", "Яндекс", "Хэдхантер", "МосБиржа", "Татнефть", "ИКС 5", "USD/RUB"] },
         { r: 0.38, sp: 0.028, col: "#4F86E6", lab: "индексы Rumberg", items: ["Широкий рынок", "Технологии", "Pre-IPO 1", "AI RSP 30", "Nat. Gas", "Нефтегаз", "Банки", "Сталь", "Лантаниум"] }
       ];
@@ -699,7 +734,7 @@
     }).join("");
   })();
 </script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>

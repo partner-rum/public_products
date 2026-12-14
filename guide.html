@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <script src="metrika.js?v=10" defer></script>
 <style>
   :root {
@@ -86,6 +86,16 @@
     .topnav { gap: 14px; font-size: 13px; }
     .topnav a:not(.btn-solar) { display: none; }
   }
+
+  /* Один оранжевый (14.12.2026) */
+  .cap { margin-top: 38px; font-family: var(--display); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+  .cap::before { display: none; }
+  .row .q::before { color: var(--faint); }
+  .row .go { color: var(--ink); }
+  .row:hover .q { color: var(--ink); }
+  .flow { border-color: rgba(242,243,247,0.14); }
+  .flow .fcap { color: var(--hushed); }
+  .flow .fline .sep { color: var(--faint); }
 </style>
 </head>
 <body>
@@ -100,11 +110,12 @@
     </a>
     <nav class="topnav">
       <a href="screener.html">Лучшие ставки</a>
+      <a href="ideas.html">Разборы</a>
       <a href="digest.html">Дайджест</a>
       <a href="offerings.html">Размещения</a>
       <a href="placements.html">Выпуски</a>
       <a href="about.html">Библиотека</a>
-      <a class="btn-solar" href="board.html?type=warrant">Доска
+      <a class="btn-solar" href="board.html">Доска
         <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
     </nav>
@@ -112,7 +123,7 @@
 </header>
 
 <div class="wrap">
-  <h1>Зачем вам этот сайт</h1>
+  <h1 class="pg-h">Зачем вам этот сайт</h1>
   <p class="lead">Это инструмент продаж: <b>продукт уходит клиенту одной ссылкой</b> — с параметрами, графиком выплат и примером расчёта, — а заявка возвращается вам в Telegram. Не нужно собирать PDF и пересылать таблицы.</p>
 
   <div class="cap">Ситуации, которые сайт закрывает</div>
@@ -161,7 +172,7 @@
   <p class="note">Информация предназначена для квалифицированных инвесторов и не является индивидуальной инвестиционной рекомендацией.</p>
 </div>
 
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

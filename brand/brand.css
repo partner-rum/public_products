@@ -22,3 +22,28 @@
 @media (max-width: 900px) {
   .brand-name, .nav .name { width: 98px; height: 25px; }
 }
+
+/* ── Общая шапка и «один оранжевый» (14.12.2026) ────────────────────────────
+   1) Фон шапки сплошной: при прозрачности 82% текст страницы при прокрутке
+      читался сквозь меню.
+   2) На компьютере одна ширина — как у главной и доски (1280, поля 44):
+      логотип больше не прыгает между страницами (было девять положений).
+   3) Пункты шапки тихие: оранжевым на экране остаётся главное действие самой
+      страницы. На главной меню разделов нет (.topnav), и её «Открыть доску»
+      остаётся оранжевой — это правило её не касается.
+   4) Выбранный пункт меню — белым и жирнее, без плашки, на всех страницах. */
+html body header.nav { background: #191A2F; }
+@media (min-width: 901px) {
+  html body header.nav > .nav-in { max-width: 1280px; padding-left: 44px; padding-right: 44px; }
+}
+html body .topnav .btn-solar { background: transparent; color: #F2F3F7 !important; box-shadow: inset 0 0 0 1px rgba(242,243,247,.26); }
+html body .topnav .btn-solar:hover { background: rgba(255,255,255,.06); }
+html body .topnav .btn-solar svg path { stroke: #F2F3F7; }
+html body .nav-about { color: rgba(242,243,247,.74) !important; border-color: rgba(242,243,247,.22) !important; background: transparent !important; }
+html body .nav-about:hover { color: #F2F3F7 !important; border-color: rgba(242,243,247,.42) !important; background: rgba(255,255,255,.06) !important; }
+html body .topnav a[aria-current="page"] { color: #F2F3F7; font-weight: 600; background: none; }
+
+/* Заголовок страницы-раздела — один размер и вес на всём сайте (было 11 размеров
+   от 28 до 60 px). Герои главной, лендинга, карты и разборов — свои. */
+html body h1.pg-h { font-family: "Montserrat", "Onest", system-ui, sans-serif; font-size: 40px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.12; text-wrap: balance; }
+@media (max-width: 860px) { html body h1.pg-h { font-size: 30px; } }

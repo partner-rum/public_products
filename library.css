@@ -311,3 +311,10 @@
     html.lib-a .metrics { flex-direction: column; gap: 12px; }
     html.lib-a .metric { min-width: 0; }
   }
+
+/* Один оранжевый (14.12.2026): оранжевыми остаются кнопки и «наш продукт» в тройке */
+.usecase { border-color: var(--border-soft); }
+.usecase .k { color: var(--hushed); }
+.toc-link .ar { color: var(--hushed); }
+.maplink a, .trio a { border-bottom-color: rgba(242,243,247,0.3); }
+.maplink a:hover, .trio a:hover { border-bottom-color: var(--ink); }

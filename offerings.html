@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045); --black: #282738;
@@ -681,6 +681,23 @@
   @media (max-width: 900px) {
     .panel.landing.open .panel-close { -webkit-backdrop-filter: none; backdrop-filter: none; background: #191A2F; }
   }
+
+  /* Лендинг и один оранжевый (14.12.2026) */
+  .lh-keys { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 22px 0 2px; }
+  .lh-keys .lk { min-width: 0; }
+  .lh-keys .lk b { display: block; font-family: var(--f-mono); font-size: 26px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; color: var(--ink); white-space: nowrap; }
+  .lh-keys .lk.loss b { color: var(--loss); }
+  .lh-keys .lk span { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--hushed); max-width: 190px; text-wrap: balance; }
+  /* Телефон: три цифры в одну строку, иначе риск уезжал на вторую и сдвигал кнопку под строку AI */
+  @media (max-width: 720px) { .lh-keys { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px 20px; margin-top: 18px; }
+    .lh-keys .lk b { font-size: 19px; } .lh-keys .lk span { font-size: 12px; max-width: 112px; } }
+  /* Цифры условий — белым, оранжевые на странице только кнопки; риск остаётся красным */
+  .fc.hi .v, .tdy-c .v { color: var(--ink); }
+  .fbtn.on { border-color: rgba(242,243,247,0.4); }
+  .plaque { border-color: var(--border-soft); }
+  /* Статус размещения — зелёный, как на главной и во вкладке «Выпуски» */
+  .lh-badge .badge.live, .lh-stat .badge.live { border-color: rgba(85,192,138,0.5); }
+  .lh-badge .badge.live .dot, .lh-stat .badge.live .dot { background: var(--up); animation: none; box-shadow: none; }
 </style>
 <script src="metrika.js?v=10" defer></script>
 </head>
@@ -1469,6 +1486,19 @@
       (hint ? '<span class="fd-h">' + esc(hint) + '</span>' : '') + '</summary><div class="fd-b">' + inner + '</div></details>';
   }
 
+  // Три цифры, без которых решение не принять, — в герое (14.12.2026): цена, срок
+  // и риск стояли через два экрана от первого. Цена — сегодняшняя, если сейлз её
+  // ставил; риск — уровень по КИД у трекера и «0 ₽» у колл-спреда.
+  function lhKeys(o) {
+    var td = todayOf(o), px = td ? td.price : Number(o.price), keys = [];
+    if (px > 0) keys.push([fmt2(px) + '%', td ? (td.fresh ? 'цена сегодня' : 'цена на ' + td.dm) : 'цена входа', '']);
+    if (o.tenor) keys.push([tenorTxt(o.tenor), 'срок', '']);
+    if (isTrack(o)) keys.push(o.kidRisk ? [esc(o.kidRisk) + ' из 7', 'риск по КИД, без защиты капитала', 'loss'] : ['нет', 'защиты капитала', 'loss']);
+    else keys.push(['0 ₽', 'если корзина не выросла', 'loss']);
+    return '<div class="lh-keys">' + keys.map(function (k) {
+      return '<div class="lk' + (k[2] ? ' ' + k[2] : '') + '"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>';
+    }).join('') + '</div>';
+  }
   function landingHTML(o) {
     var price = Number(o.price), cap = Number(o.capPay) || 100;
     var capMax = Math.round(csRes(o, cap)), inv = o.nominal * price / 100;
@@ -1509,6 +1539,7 @@
         '</div>' +
         '<h2 class="lh-name">' + esc(o.name) + '</h2>' +
         (o.lead ? '<p class="lh-lead">' + esc(o.lead) + '</p>' : '') +
+        lhKeys(o) +
         '<div class="lh-cta"><span id="o-ct-host"></span><a class="o-doc-btn" href="#terms">Условия ↓</a><span id="o-sh-host"></span></div>' +
       '</div>' + media + '</div></section>';
 
@@ -1734,7 +1765,7 @@
   if (startId) document.getElementById("close").setAttribute("data-back", "← {}");
 })();
 </script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

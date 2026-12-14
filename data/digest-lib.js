@@ -454,7 +454,16 @@ window.DF = (function () {
     const c = colorOf(idea.family);
     return '<div class="df-detail" style="--fc:' + c + '">' +
       '<div class="df-hypo"><span class="k">Гипотеза</span>' + idea.hypothesis + '</div>' +
-      '<div class="df-grid"><div class="df-main">' +
+      // График выплаты — главный объект идеи, как на карточке продукта (14.12.2026):
+      // раньше он стоял в углу шириной 290 px под колонкой текста
+      '<div class="df-top">' +
+        '<div class="df-chart">' + payoffSvg(idea.payoff, c) + '<div class="cap">' + idea.payout + '</div></div>' +
+        '<div class="df-side">' +
+          '<div class="df-params">' + paramRows(idea).map(r => '<div class="df-param"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join("") + '</div>' +
+          (idea.fx ? '<div class="df-fx">' + FXT + '</div>' : "") +
+        '</div>' +
+      '</div>' +
+      '<div class="df-main">' +
         '<div class="df-sell"><div class="k">Кому подходит</div><p>' + audienceOf(idea) + '</p></div>' +
         '<div class="df-block"><div class="k">Логика идеи</div>' +
           (idea.situation ? '<p>' + idea.situation + '</p>' : "") +
@@ -467,17 +476,14 @@ window.DF = (function () {
         '</div>' +
         '<div class="df-earn"><div class="k">Как заработать</div><p>' + idea.how + '</p></div>' +
         '<div class="df-risk"><div class="k">Риск</div><p>' + riskOf(idea) + '</p></div>' +
-      '</div><div class="df-side">' +
-        '<div class="df-chart">' + payoffSvg(idea.payoff, c) + '<div class="cap">' + idea.payout + '</div></div>' +
-        '<div class="df-params">' + paramRows(idea).map(r => '<div class="df-param"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join("") + '</div>' +
-        (idea.fx ? '<div class="df-fx">' + FXT + '</div>' : "") +
-      '</div></div></div>';
+      '</div></div>';
   }
 
   const CSS = '.df-detail{}' +
     '.df-hypo{margin:0 0 22px;padding:16px 20px;background:rgba(255,255,255,0.05);border-radius:2px;font-size:16.5px;line-height:1.55;color:var(--ink);text-wrap:pretty}' +
     '.df-hypo .k{display:block;font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:rgba(255,255,255,0.60);margin-bottom:7px}' +
-    '.df-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:30px;align-items:start}' +
+    '.df-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;margin:0 0 28px}' +
+    '.df-main{max-width:720px}' +
     '.df-block{margin-bottom:20px}' +
     '.df-block .k{font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:rgba(255,255,255,0.60);margin-bottom:9px}' +
     '.df-block p{margin:0;font-size:14.5px;line-height:1.65;color:var(--hushed);text-wrap:pretty}' +
@@ -485,24 +491,24 @@ window.DF = (function () {
     '.df-block li{font-size:14px;line-height:1.55;color:var(--hushed)}' +
     '.df-block li::marker{color:var(--fc)}' +
     '.df-side{display:flex;flex-direction:column;gap:10px}' +
-    '.df-chart{background:rgba(255,255,255,0.04);border-radius:2px;padding:14px 16px 10px}' +
-    '.df-chart .cap{font-size:11.5px;color:var(--faint);margin-top:8px;line-height:1.45}' +
+    '.df-chart{background:rgba(255,255,255,0.04);border-radius:2px;padding:16px 18px 12px}' +
+    '.df-chart .cap{font-size:12.5px;color:var(--hushed);margin-top:10px;line-height:1.5}' +
     '.df-param{background:rgba(255,255,255,0.04);border-radius:2px;padding:11px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px}' +
     '.df-param .k{font-size:13px;color:var(--hushed)}' +
     '.df-param .v{font-family:var(--f-mono);font-size:13.5px;text-align:right}' +
-    '.df-fx{padding:9px 12px;border-left:3px solid var(--down);background:rgba(255, 255, 255, 0.054);border-radius:0 2px 2px 0;font-size:11.5px;line-height:1.45;color:#EAB286}' +
-    '.df-sell{margin:0 0 20px;padding:14px 18px;background:rgba(255, 255, 255, 0.045);border-left:3px solid var(--solar);border-radius:0 2px 2px 0}' +
-    '.df-sell .k{display:block;font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:var(--solar);margin-bottom:6px}' +
-    '.df-sell p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink);text-wrap:pretty}' +
-    '.df-earn{margin:0 0 14px;padding:14px 18px;background:rgba(85,192,138,0.10);border-left:3px solid var(--up);border-radius:0 2px 2px 0}' +
+    '.df-fx{padding:9px 12px;border:1px solid rgba(242,243,247,0.14);background:rgba(255,255,255,0.03);border-radius:2px;font-size:11.5px;line-height:1.45;color:rgba(242,243,247,0.78)}' +
+    '.df-sell{margin:0 0 22px;padding:0}' +
+    '.df-sell .k{display:block;font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:rgba(255,255,255,0.60);margin-bottom:7px}' +
+    '.df-sell p{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink);text-wrap:pretty}' +
+    '.df-earn{margin:0 0 14px;padding:14px 18px;background:rgba(85,192,138,0.10);border-radius:2px}' +
     '.df-earn .k{display:block;font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:var(--up);margin-bottom:6px}' +
     '.df-earn p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink);text-wrap:pretty}' +
-    '.df-risk{margin-top:0;padding:14px 18px;background:rgba(224,112,90,0.12);border-left:3px solid #E0705A;border-radius:0 2px 2px 0}' +
+    '.df-risk{margin-top:0;padding:14px 18px;background:rgba(224,112,90,0.12);border-radius:2px}' +
     '.df-risk .k{display:block;font-family:Onest, system-ui, sans-serif;font-size:11px;letter-spacing:normal;text-transform:none;color:#E0705A;margin-bottom:6px}' +
     '.df-risk p{margin:0;font-size:13.5px;line-height:1.5;color:rgba(242,243,247,0.82);text-wrap:pretty}' +
     '.df-params{display:flex;flex-direction:column;gap:8px}' +
     '.df-block p.concl{margin-top:12px;color:var(--ink)}' +
-    '@media (max-width:820px){.df-grid{grid-template-columns:1fr}}';
+    '@media (max-width:820px){.df-top{grid-template-columns:1fr;gap:12px}}';
   const st = document.createElement("style");
   st.textContent = CSS;
   document.head.appendChild(st);

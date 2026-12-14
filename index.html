@@ -32,7 +32,7 @@
 <meta name="theme-color" content="#191A2F">
 <meta name="format-detection" content="telephone=no">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <style>
   /* ══════════ ПАЛИТРА И ОСНОВА — как на проде ══════════ */
   :root {
@@ -804,6 +804,9 @@
     html:not(.tg-on) .nav-about { color: var(--mut) !important; border-color: rgba(242,243,247,.22) !important; }
     html:not(.tg-on) .ca-dock-go { background: #22243B !important; color: #F2F3F7 !important; }
   }
+
+  /* Имя продукта двумя строками (14.12.2026) */
+  #mprod .prow b small { display:block; margin-top:2px; font-size:0.75rem; font-weight:400; color:var(--mut); }
 </style>
 <script src="metrika.js?v=10" defer></script>
 <script>
@@ -1860,7 +1863,11 @@
           var f = figure(r);
           return '<div class="prow">' +
             '<a class="pmain" href="instrument.html?id=' + encodeURIComponent(r.id) + '">' +
-            '<b>' + esc(r.name) + '</b><span class="q">' + f.v +
+            // Имя рвалось на 3–4 строки с висящей точкой («CALL 105 · USDRUB ·»):
+            // тип — первой строкой, актив и срок — второй, тише (14.12.2026)
+            '<b>' + (function (nm) { var ps = String(nm || "").split(" · "), h = ps.shift();
+              return esc(h) + (ps.length ? '<small>' + esc(ps.join(" · ")) + '</small>' : ''); })(r.name) +
+            '</b><span class="q">' + f.v +
             (f.n ? '<i>' + f.n + '</i>' : '') + '</span>' + AR + '</a>' +
             '<button class="pcopy" type="button" data-id="' + esc(r.id) + '" ' +
             'title="Скопировать ссылку для клиента" aria-label="Скопировать ссылку на продукт ' + esc(r.name) + '">' +
@@ -2218,7 +2225,7 @@
 <script src="intro.js?v=7"></script>
 <script src="game-mini.js?v=1"></script>
 <script src="stories.js?v=15"></script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>
@@ -2633,7 +2640,7 @@
   else setTimeout(start, 1200);
 })();
 </script>
-<script src="tabs.js?v=27"></script>
+<script src="tabs.js?v=28"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>
 </body>

@@ -995,7 +995,7 @@
       if (!need("ideas", ["data/digest.js?v=srv6", "data/ideas.js?v=1"], idReady, idDone)) {
         return out + (LAZY.ideas === 2 ? '<p class="tg-note">Не удалось загрузить идеи и разборы. Обновите страницу.</p>' : '<p class="tg-wait">Загружаю идеи недели…</p>') + "</div>";
       }
-      need("dfl", ["data/digest-lib.js?v=11"], dfReady, idDone);       // графики — после дайджеста: DF читает его при загрузке
+      need("dfl", ["data/digest-lib.js?v=12"], dfReady, idDone);       // графики — после дайджеста: DF читает его при загрузке
       var o = idCur(), cur = o.cur;
       if (cur) {
         var d = idIssueDate(cur), n = cur.ideas.length;

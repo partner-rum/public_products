@@ -30,7 +30,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <style>
   :root {
     --canvas:#191A2F; --card:#22243B; --ink:#F2F3F7; --hushed:rgba(242,243,247,.64);
@@ -685,6 +685,23 @@
   @media (max-width: 900px) {
     section.sec { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
   }
+
+  /* Один оранжевый (14.12.2026) */
+  h1 { font-weight: 500 }
+  .kick { color: var(--hushed) }
+  .arow.on .ad { color: var(--ink) }
+  .pk { color: var(--hushed) }
+  .tp, .co-target .v { color: var(--ink) }
+  .rk { color: #E0705A }
+  .risk .lst li::before { background: #E0705A }
+  .th-tiles.risk .t, .th-tiles.big .hi .t { color: var(--ink) }
+  .th-hero .th-cta { border-color: var(--border) }
+  .prod.empty a, .ob-open a { color: var(--ink); border-bottom-color: rgba(242,243,247,.3) }
+
+  /* Шапка над колонкой (14.12.2026) */
+  /* Общая шапка сайта — 1280 по центру, но здесь колонка разборов идёт от края окна,
+     и логотип стоит над ней: раскладка своя, шапка тоже */
+  @media (min-width:1200px) { html body header.nav > .nav-in { max-width:none; padding:0 28px 0 24px } }
 </style>
 </head>
 <body>
@@ -1164,7 +1181,7 @@
     return '<dl class="th-gl">' + (s.items || []).map(function (x) {
       return '<div><dt>' + esc(x.t) + '</dt><dd>' + esc(x.d) + '</dd></div>';
     }).join("") + '</dl>' +
-      (s.link ? '<a class="th-link" href="' + esc(s.link.href) + '">' + esc(s.link.label) + ' →</a>' : '');
+      (s.link ? '<a class="th-link" href="' + esc(s.link.href) + '">' + esc(s.link.label) + '&nbsp;↗</a>' : '');
   }
   function thFaq(s) {
     return '<div class="th-faq">' + (s.items || []).map(function (x, i) {
@@ -1203,7 +1220,7 @@
       '<div class="th-cta-act"><span class="th-ct" data-title="' + esc(s.ctTitle || s.h) + '" data-id="' +
         esc(s.ctId || "preipo") + '"></span>' +
       (s.links || []).map(function (a) {
-        return '<a class="th-link" href="' + esc(a.href) + '">' + esc(a.label) + ' →</a>';
+        return '<a class="th-link" href="' + esc(a.href) + '">' + esc(a.label) + '&nbsp;↗</a>';
       }).join("") + '</div></div>';
   }
   // Обзоры компаний карты «кто следующий»: карточка на компанию в той же
@@ -1331,19 +1348,35 @@
 
   function themeHTML(iss, idx) {
     var c = iss.color || "#8E7CC3";
-    var secs = (iss.sections || []).filter(function (s) { return TH[s.type]; });
+    // Раздел со сроком (until — день по Москве, ГГГГ-ММ-ДД) после этой даты меняется
+    // на after (тот же раздел без срока) или пропадает: «приём заявок до 20 ноября»
+    // висел первым блоком материала и в декабре (14.12.2026). В шапку (top) он после
+    // срока не поднимается.
+    var today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+    var secs = (iss.sections || []).map(function (s) {
+      if (!s.until || today <= s.until) return s;
+      if (!s.after) return null;
+      var o = {}, k;
+      for (k in s) o[k] = s[k];
+      o.top = false;
+      for (k in s.after) o[k] = s.after[k];
+      return o;
+    }).filter(function (s) { return s && TH[s.type]; });
     // Оглавление чипсами — на месте чипсов групп у разбора компаний: у
     // материала на двенадцать разделов это единственный способ не листать
     var toc = secs.filter(function (s) { return s.nav; }).map(function (s) {
       return '<a class="lchip" href="#sec-' + esc(s.id) + '"><i style="background:' + c + '"></i>' +
         esc(s.nav) + '</a>';
     }).join("");
+    // У факта тоже бывает срок: «до 20.11 · приём заявок» стоял крупно и в декабре
     var facts = (iss.facts || []).map(function (f) {
+      return f.until && today > f.until ? f.after : f;
+    }).filter(Boolean).map(function (f) {
       return '<div class="fact"><div class="v">' + esc(f.v) + '</div><div class="k">' + esc(f.k) + '</div></div>';
     }).join("");
     var ev = iss.eventId
       ? '<a class="ev" href="events.html#' + esc(iss.eventId) + '"><span class="dot"></span><span>' +
-        'Тема вебинара <b>' + humanShort(iss.eventDate) + '</b> — ' + esc(iss.eventTitle) + ' &nbsp;→</span></a>'
+        'Тема вебинара <b>' + humanShort(iss.eventDate) + '</b> — ' + esc(iss.eventTitle) + '&nbsp;↗</span></a>'
       : "";
     // Раздел cta с флагом top дублируется в шапку: срок и кнопка — на первом
     // экране, а в конце страницы блок остаётся для дочитавших
@@ -1479,7 +1512,7 @@
       var ev = iss.eventId
         ? '<a class="ev" href="events.html#' + esc(iss.eventId) + '"><span class="dot"></span><span>' +
           'Тема вебинара <b>' + humanShort(iss.eventDate) + '</b> — ' + esc(iss.eventTitle) +
-          ' &nbsp;→</span></a>'
+          '&nbsp;↗</span></a>'
         : "";
 
       box.innerHTML =
@@ -1676,7 +1709,7 @@
   }
 })();
 </script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="contact.js?v=11"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>

@@ -35,7 +35,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Рабочий стол — Rumberg</title>
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <style>
   :root {
     --canvas:#191A2F; --card:#22243B; --lift:#272A43; --ink:#F2F3F7;
@@ -515,7 +515,7 @@
     });
   })();
 </script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script>
 (function () {
   "use strict";
@@ -568,7 +568,7 @@
   }
   // Платим только в рублях (решение Руслана) — валюту нигде не разбираем.
   function money(n) {
-    return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+    return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "\u00a0₽";
   }
   function mln(n) { return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(".", ",") + " млн ₽"; }
   function num(v) { return String(v).replace(/\.0$/, "").replace(".", ","); }

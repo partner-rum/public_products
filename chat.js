@@ -103,9 +103,9 @@
     ".ca-dock>svg{flex:none;}" +
     ".ca-dock-tag{flex:none;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.08em;color:#2A56B0;border:1px solid rgba(42,86,176,.45);border-radius:2px;padding:2px 5px;}" +
     ".ca-dock-in{flex:1;min-width:0;background:none;border:0;outline:none;color:#22243B;font-family:inherit;font-size:15px;line-height:1.3;padding:0;}" +
-    ".ca-dock-in::placeholder{color:rgba(34,36,59,.66);}" +
-    ".ca-dock-go{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border:0;border-radius:2px;background:#F06E08;color:#191A2F;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s;}" +
-    ".ca-dock-go:hover{background:#F48834;}.ca-dock-go svg{width:14px;height:14px;}" +
+    ".ca-dock-in::placeholder{color:rgba(34,36,59,.8);}" +
+    ".ca-dock-go{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border:0;border-radius:2px;background:#22243B;color:#F2F3F7;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s;}" +
+    ".ca-dock-go:hover{background:#2E3150;}.ca-dock-go svg{width:14px;height:14px;}" +
     ".ca-dock-lbl{display:none;}" +
     // Строка закрывает низ страницы — отодвигаем подвал, чтобы последние строки читались.
     "@media(min-width:861px){html.ca-dock-pad body{padding-bottom:88px;}}" +
@@ -118,10 +118,14 @@
     "@media(min-width:861px){.ca-dock-x{display:inline-flex;}" +
     "html.ca-min .ca-dock{display:none;}html.ca-min .ca-mini{display:inline-flex;}html.ca-min .ca-mini.hide{display:none;}" +
     "html.ca-min body{padding-bottom:0;}}" +
-    "@media(max-width:860px){.ca-dock{width:auto;max-width:none;height:50px;padding:0 18px 0 14px;gap:9px;cursor:pointer;}" +
+    // Строка лежала на содержимом страницы (кнопки «Запросить прайсинг», расчёт под
+    // графиком, параметры карточки). После первой прокрутки она сама сворачивается в тот
+    // же кружок в углу, что и по крестику, и возвращается у верха страницы (14.12.2026).
+    "@media(min-width:861px){html.ca-auto .ca-dock{display:none;}html.ca-auto .ca-mini{display:inline-flex;}html.ca-auto .ca-mini.hide{display:none;}}" +
+    "@media(max-width:860px){.ca-dock{width:auto;max-width:none;height:44px;padding:0 16px 0 13px;gap:8px;cursor:pointer;}" +
     ".ca-dock-in,.ca-dock-go,.ca-dock-tag{display:none;}" +
     ".ca-dock-lbl{display:block;font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap;text-align:left;}" +
-    ".ca-dock-lbl small{display:block;margin-top:2px;font-size:11.5px;font-weight:400;line-height:1.2;color:rgba(34,36,59,.68);}" +
+    ".ca-dock-lbl small{display:none;}" +
     // Телефон: пилюля перекрывала последнюю видимую строку на каждой странице
     // (на доске — котировку, в выпусках — название). Теперь она уходит вниз при
     // прокрутке вниз и возвращается при прокрутке вверх; внизу страницы — запас,
@@ -811,7 +815,14 @@
       function upd() {
         ticking = false;
         var y = window.scrollY || 0, dy = y - lastY;
-        if (!mq.matches) { dock.classList.remove("away"); lastY = y; return; }
+        if (!mq.matches) {
+          dock.classList.remove("away"); lastY = y;
+          // сворачивается после первой прокрутки, раскрывается у самого верха страницы
+          var html = document.documentElement, on = html.classList.contains("ca-auto");
+          if (!on && y > 120 && document.activeElement !== dockIn) html.classList.add("ca-auto");
+          else if (on && y < 24) html.classList.remove("ca-auto");
+          return;
+        }
         var nearEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
         if (y < 120 || nearEnd || dy < -6) dock.classList.remove("away");
         else if (dy > 6) dock.classList.add("away");

@@ -28,7 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=1" rel="stylesheet">
+<link href="brand/brand.css?v=2" rel="stylesheet">
 <style>
   /* Раскладка: герой с «анатомией кода» → карта двумя классами → термины и
      механизмы → группы с карточками продуктов → паспорта базовых активов.
@@ -63,7 +63,7 @@
   .btn-solar:hover { background: var(--solar-l); }
 
   /* ── Герой ── */
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 64px; align-items: center; padding: 64px 0 40px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 64px; align-items: center; padding-top: 64px; padding-bottom: 40px; }
   .eyebrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .eyebrow .tag { border: 1px solid var(--border); border-radius: 2px; padding: 4px 10px; }
   .eyebrow a { color: var(--hushed); border-bottom: 1px solid var(--border); }
@@ -263,7 +263,7 @@
   }
   @media (max-width: 960px) {
     .wrap { padding: 0 20px; } .nav-in { padding: 0 20px; }
-    .hero { padding: 40px 0 28px; }
+    .hero { padding-top: 40px; padding-bottom: 28px; }
     .layout { grid-template-columns: 1fr; gap: 20px; }
     .toc { position: static; flex-direction: row; overflow-x: auto; max-height: none; gap: 6px; padding-bottom: 4px; }
     .toc-h { display: none; }
@@ -302,6 +302,11 @@
   @media (max-width: 900px) {
     section.grp, #terms, #mechs, #assets { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
   }
+
+  /* Выбор светом (14.12.2026) */
+  .toc a.on { border-left-color: rgba(242,243,247,0.6); }
+  .tchip.on { border-color: rgba(242,243,247,0.4); }
+  @media (max-width: 960px) { .toc a.on { border-color: rgba(242,243,247,0.6); } }
 </style>
 <script src="metrika.js?v=10" defer></script>
 </head>
@@ -447,7 +452,7 @@
   });
 })();
 </script>
-<script src="chat.js?v=34"></script>
+<script src="chat.js?v=35"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
