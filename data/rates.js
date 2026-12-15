@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-14 19:32",
+  "updated": "2026-12-15 10:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,49 +50,49 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.854,
+      "price": 14.859,
       "ter": 0.2,
       "rate": 13.91
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.11,
+      "price": 137.12,
       "ter": 0.2,
       "rate": 13.91
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
-      "price": 2.1572,
+      "price": 2.158,
       "ter": 0.29,
       "rate": 13.82
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.073,
+      "price": 20.08,
       "ter": 0.3,
       "rate": 13.81
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.127,
+      "price": 162.191,
       "ter": 0.3,
       "rate": 13.81
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.49,
+      "price": 183.57,
       "ter": 0.69,
       "rate": 13.42
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.62,
+      "price": 169.67,
       "ter": 1.15,
       "rate": 12.96
     }
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.14,
-      "rate": 13.85
+      "rate": 13.57
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.81,
-      "rate": 13.67
+      "rate": 13.56
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.1,
-      "rate": 13.78
+      "rate": 13.7
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.42,
-      "rate": 14.85
+      "rate": 14.84
     }
   ],
   "deposits": [
@@ -689,6 +689,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Московский Кредитный Банк",
+      "name": "МКБ. Новогодний хит",
+      "rate": 14.0,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 540,
+      "minAmount": 10000,
+      "url": "https://finuslugi.ru/vklady/mkb_mkb_novogodnij_hit",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "ЛОКО-Банк",
       "name": "Новые деньги (офис)",
       "rate": 14.0,
@@ -997,22 +1013,6 @@ window.RATES = {
       "name": "Мой дом (% ежемесячно)",
       "rate": 13.5,
       "kind": "deposit",
-      "termMonths": 2,
-      "daysFrom": 61,
-      "daysTo": 1100,
-      "minAmount": 1500000,
-      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_ezhemesyachno",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": true,
-      "feature": null
-    },
-    {
-      "bank": "ДОМ.РФ Банк",
-      "name": "Мой дом (% ежемесячно)",
-      "rate": 13.5,
-      "kind": "deposit",
       "termMonths": 4,
       "daysFrom": 61,
       "daysTo": 1100,
@@ -1233,22 +1233,6 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "Фора-Банк",
-      "name": "Сберегательный",
-      "rate": 13.05,
-      "kind": "deposit",
-      "termMonths": 9,
-      "daysFrom": 31,
-      "daysTo": 730,
-      "minAmount": 10000000,
-      "url": "https://finuslugi.ru/vklady/fora_bank_sberegatelnyj",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": false,
-      "feature": null
-    },
-    {
       "bank": "банк Раунд",
       "name": "Классический максимум",
       "rate": 13.0,
@@ -1313,18 +1297,18 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "Фора-Банк",
-      "name": "Сберегательный онлайн",
+      "bank": "Банк МФК",
+      "name": "Расходный вклад – VIP",
       "rate": 13.0,
       "kind": "deposit",
       "termMonths": 9,
-      "daysFrom": 31,
-      "daysTo": 730,
-      "minAmount": 5000,
-      "url": "https://finuslugi.ru/vklady/fora_bank_sberegatelnyj_onlajn",
+      "daysFrom": 181,
+      "daysTo": 365,
+      "minAmount": 1000000,
+      "url": "https://finuslugi.ru/vklady/mezhdunarodnyj_finansovyj_klub_rashodnyj_vklad_vip",
       "promo": false,
       "floating": false,
-      "refill": true,
+      "refill": false,
       "capitalization": false,
       "feature": null
     },
@@ -1341,6 +1325,22 @@ window.RATES = {
       "promo": false,
       "floating": false,
       "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "Фора-Банк",
+      "name": "Сберегательный",
+      "rate": 12.9,
+      "kind": "deposit",
+      "termMonths": 9,
+      "daysFrom": 31,
+      "daysTo": 730,
+      "minAmount": 10000000,
+      "url": "https://finuslugi.ru/vklady/fora_bank_sberegatelnyj",
+      "promo": false,
+      "floating": false,
+      "refill": true,
       "capitalization": false,
       "feature": null
     },
