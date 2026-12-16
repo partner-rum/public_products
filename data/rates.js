@@ -3,15 +3,15 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-16 13:32",
+  "updated": "2026-12-16 16:32",
   "cbr": {
     "key": {
       "rate": 14.0,
       "date": "2026-07-27"
     },
     "ruonia": {
-      "rate": 14.14,
-      "date": "2026-12-14"
+      "rate": 14.16,
+      "date": "2026-12-15"
     }
   },
   "rusfar": [
@@ -71,28 +71,28 @@ window.RATES = {
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.0865,
+      "price": 20.087,
       "ter": 0.3,
       "rate": 13.56
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.249,
+      "price": 162.248,
       "ter": 0.3,
       "rate": 13.56
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.66,
+      "price": 183.65,
       "ter": 0.69,
       "rate": 13.17
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.73,
+      "price": 169.74,
       "ter": 1.15,
       "rate": 12.71
     }
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.13,
-      "rate": 13.75
+      "rate": 13.59
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.81,
-      "rate": 13.46
+      "rate": 13.66
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.09,
-      "rate": 13.58
+      "rate": 13.52
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.42,
-      "rate": 14.87
+      "rate": 14.82
     }
   ],
   "deposits": [
@@ -353,6 +353,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Т-Банк",
+      "name": "Социальный",
+      "rate": 17.0,
+      "kind": "deposit",
+      "termMonths": 12,
+      "daysFrom": 365,
+      "daysTo": 365,
+      "minAmount": 1,
+      "url": "https://finuslugi.ru/vklady/tbank_socialnyj",
+      "promo": true,
+      "floating": false,
+      "refill": true,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Газпромбанк",
       "name": "Ключевой момент",
       "rate": 16.0,
@@ -525,22 +541,6 @@ window.RATES = {
       "promo": false,
       "floating": false,
       "refill": false,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "Т-Банк",
-      "name": "Социальный",
-      "rate": 15.0,
-      "kind": "deposit",
-      "termMonths": 12,
-      "daysFrom": 365,
-      "daysTo": 365,
-      "minAmount": 1,
-      "url": "https://finuslugi.ru/vklady/tbank_socialnyj",
-      "promo": false,
-      "floating": false,
-      "refill": true,
       "capitalization": false,
       "feature": null
     },
