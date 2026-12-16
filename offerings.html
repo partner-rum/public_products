@@ -441,6 +441,8 @@
   .fc .d { margin-top: 5px; font-size: 13px; line-height: 1.5; color: var(--hushed); text-wrap: pretty; }
   .terms-cta { margin-top: 22px; }
   .terms-cta .o-doc-btn { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .o-doc-btn.o-buy { font-weight: 600; border-color: rgba(255,255,255,0.32); }
+  .o-doc-btn.o-buy:hover { border-color: var(--ink); }
 
   /* Цена и объём к продаже на сегодня (поле today, его ставит сейлз из админки).
      Строка над фактами: заголовок с датой и две крупные цифры. Цифры не сегодняшние
@@ -457,7 +459,9 @@
   .tdy-c.none .v { color: var(--hushed); }
   .tdy-c .k { margin-top: 10px; font-size: 14.5px; font-weight: 600; }
   .tdy-c .d { margin-top: 5px; font-size: 13px; line-height: 1.5; color: var(--hushed); }
-  @media (max-width: 1023px) { .tdy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 28px; } .tdy-h { grid-column: 1 / -1; } }
+  .tdy-buy { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 20px; font-size: 13px; line-height: 1.5; color: var(--hushed); }
+  .tdy-buy .o-doc-btn { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+  @media (max-width: 1023px) { .tdy-buy { margin-top: 2px; } .tdy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 28px; } .tdy-h { grid-column: 1 / -1; } }
   @media (max-width: 720px) { .tdy { grid-template-columns: 1fr; gap: 14px; padding: 16px 0 14px; } .tdy-c .v { font-size: 28px; font-size: min(28px, 10.4cqi); } }
 
   /* ── ДЕТАЛИ: свёрнутые разделы ─────────────────────────────────────────── */
@@ -547,6 +551,8 @@
   .faq summary::after { content: "+"; margin-left: auto; font-family: var(--f-mono); font-size: 17px; color: var(--hushed); flex: none; }
   .faq details[open] summary::after { content: "–"; }
   .faq summary:hover { color: var(--solar); }
+  .faq-buy { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,0.35); }
+  .faq-buy:hover { color: var(--solar); }
   .faq .a { padding: 0 34px 16px 2px; font-size: 14px; line-height: 1.6; color: var(--hushed); text-wrap: pretty; }
 
   .lend { margin-top: 38px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 20px 22px; background: var(--card); border: 1px solid var(--border-soft); border-radius: 2px; }
@@ -940,7 +946,19 @@
   function tile(v, k, hi) { return '<div class="tile"><div class="v' + (hi ? " hi" : "") + '">' + v + '</div><div class="k">' + k + '</div></div>'; }
   // Выпуск размещается в режиме ОТС с ЦК: сейлз пишет это в «площадке» или в статусе.
   // Буквы «ОТС» набирают и кириллицей, и латиницей — принимаем обе.
-  function isOtc(o) { return /[оo][тt][сc]\s*[сc]\s*ц[кk]/i.test([o.venue, o.statusLabel, o.placementLabel].filter(Boolean).join(" ")); }
+  // Где торгуется выпуск — та же проверка стоит в trade.html: правишь одну — правь вторую
+  function wayOf(o) {
+    var t = [o.venue, o.statusLabel, o.placementLabel].filter(Boolean).join(" ");
+    if (/[оo][тt][сc]\s*[сc]\s*ц[кk]/i.test(t)) return "otc";
+    if (/стакан|мос\s*бирж/i.test(t)) return "ex";
+    return null;
+  }
+  // «Как купить ↗» ведёт на trade.html с ISIN: страница сама откроет нужный способ
+  function buyHref(o) { return "trade.html" + (o.isin ? "?isin=" + encodeURIComponent(o.isin) : ""); }
+  function buyBtn(o) { return '<a class="o-doc-btn o-buy" href="' + buyHref(o) + '"><span>Как купить ↗</span></a>'; }
+  function buyNote(o) { var w = wayOf(o); return w === "otc" ? "ОТС с ЦК · через любого брокера" : w === "ex" ? "на бирже · в приложении брокера" : "через своего брокера"; }
+  // Та же подсказка фразой — под ценой на сегодня
+  function buyWord(o) { var w = wayOf(o); return w === "otc" ? "Через любого брокера: поручение трейдеру голосом, текст готов" : w === "ex" ? "На бирже, в приложении вашего брокера: ISIN и текст заявки готовы" : "Через вашего брокера: ISIN и текст заявки готовы"; }
   // Срок в данных — строка вида «1.5» или «3 года». Голое число печаталось как
   // «1.5» — без единиц и с точкой вместо запятой.
   function tenorTxt(t) {
@@ -992,6 +1010,7 @@
             '<div class="d">≈ ' + rubShort(td.volume * one) + ' по этой цене</div></div>'
         : '<div class="tdy-c none"><div class="v">нет</div><div class="k">к продаже ' + (td.fresh ? 'сегодня' : 'на ' + td.dm) + '</div>' +
             '<div class="d">когда появится объём — уточните у менеджера</div></div>') +
+      '<div class="tdy-buy">' + buyBtn(o) + '<span>' + buyWord(o) + '</span></div>' +
     '</div>';
   }
 
@@ -1064,7 +1083,7 @@
     if (o.isin) tiles += tile(isinBtn(o.isin), "ISIN");
     if (o.venue) tiles += tile(o.venue, "площадка");
     // рядом с площадкой — порядок сделки с уже подставленным ISIN
-    if (isOtc(o)) tiles += '<a class="tile tile-go" href="trade.html' + (o.isin ? "?isin=" + encodeURIComponent(o.isin) : "") + '"><div class="v">Как купить ↗</div><div class="k">ОТС с ЦК · через любого брокера</div></a>';
+    tiles += '<a class="tile tile-go" href="' + buyHref(o) + '"><div class="v">Как купить ↗</div><div class="k">' + buyNote(o) + '</div></a>';
     // Базовый актив в форме админки не обязателен, и без охраны в паспорт уезжало
     // «Базовый актив: undefined» — ровно это и показал варрант на CNYRUB 24.08.2026.
     var refLine = [
@@ -1609,7 +1628,7 @@
         '<h2 class="lh-name">' + esc(o.name) + '</h2>' +
         (o.lead ? '<p class="lh-lead">' + esc(o.lead) + '</p>' : '') +
         lhKeys(o) +
-        '<div class="lh-cta"><span id="o-ct-host" class="ip-dup"></span><a class="o-doc-btn" href="#terms">Условия ↓</a><span id="o-sh-host" class="ip-dup"></span></div>' +
+        '<div class="lh-cta"><span id="o-ct-host" class="ip-dup"></span>' + buyBtn(o) + '<a class="o-doc-btn" href="#terms">Условия ↓</a><span id="o-sh-host" class="ip-dup"></span></div>' +
       '</div>' + media + '</div></section>';
 
     // ── ЗАЧЕМ: три тезиса рынка с цифрой каждый. Цифры — из презентации партнёра,
@@ -1651,7 +1670,8 @@
         '<div class="k">' + f[1] + '</div><div class="d">' + f[2] + '</div></div>').join("") + '</div>' +
       '<p class="src">' + (tr ? esc(t.note || "")
         : '* До валютной переоценки и спреда 3%: выплата пересчитывается по курсу ЦБ USD/RUB. Как считается — в деталях ниже.') + '</p>' +
-      '<div class="lh-cta terms-cta"><span id="o-ct-host2" class="ip-dup"></span>' + docBtns + '</div>', "", "terms");
+      // Цена на сегодня есть — «Как купить» стоит прямо под ней (todayHTML), здесь не повторяем
+      '<div class="lh-cta terms-cta"><span id="o-ct-host2" class="ip-dup"></span>' + (todayOf(o) ? '' : buyBtn(o)) + docBtns + '</div>', "", "terms");
 
     // ── ДЕТАЛИ: всё остальное, свёрнуто.
     var fml = o.formula ? (Array.isArray(o.formula) ? o.formula : [o.formula]) : [];
@@ -1748,7 +1768,7 @@
     var risks = (o.risks && o.risks.length) ? o.risks : (o.risk ? [{ d: o.risk }] : []);
     var riskFold = risks.length
       // Строчная — только первая буква: «IPO» в заголовке риска должно остаться заглавным
-      ? fold("Риски", risks.map(r => r.t).filter(Boolean).map(s => s.charAt(0).toLowerCase() + s.slice(1)).join(", "),
+      ? fold("Риски", risks.map(r => r.t).filter(Boolean).map(s => /^[A-ZА-ЯЁ]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)).join(", "),
           '<ol class="rl">' + risks.map(r => '<li>' + (r.t ? '<b>' + esc(r.t) + '.</b> ' : '') + esc(r.d || r) + '</li>').join("") + '</ol>')
       : "";
 
@@ -1761,7 +1781,8 @@
 
     var faqFold = (o.faq && o.faq.length)
       ? fold("Вопросы", o.faq.length + " ответов", '<div class="faq">' +
-          o.faq.map(f => '<details><summary>' + esc(f.q) + '</summary><div class="a">' + esc(f.a) + '</div></details>').join("") + '</div>')
+          o.faq.map(f => '<details><summary>' + esc(f.q) + '</summary><div class="a">' + esc(f.a) +
+            (/^как купить/i.test(f.q) ? ' <a class="faq-buy" href="' + buyHref(o) + '">Пошагово, с текстом заявки ↗</a>' : '') + '</div></details>').join("") + '</div>')
       : "";
 
     var detailsSec = sec("Детали", "Для тех, кто хочет разобраться до конца — каждый раздел раскрывается по нажатию.",
