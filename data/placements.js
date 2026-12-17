@@ -1,8 +1,8 @@
 // Файл собирается скриптом выгрузки из бэкофиса и админкой сейлзов — руками не править.
 // Выпуски с "src": "sales" добавлены через админку; при перегенерации сохраняются,
-// пока их ISIN не появится в выгрузке. Обновлено: 2026-12-16
+// пока их ISIN не появится в выгрузке. Обновлено: 2026-12-17
 window.PLACEMENTS_DATA = {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "issues": [
   {
    "isin": "RU000A10E6K5",
@@ -164,7 +164,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-09-09",
    "maturity": "2028-03-23",
    "fx": false,
-   "bid": 8.0,
+   "bid": 7.75,
    "kind": "coupon",
    "wrapper": "WARRANT",
    "basket": [
@@ -173,8 +173,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 81.441,
-     "px": 76.334,
-     "pxTime": "2026-12-16",
+     "px": 76.33,
+     "pxTime": "2026-12-17",
      "perfPct": -6.3
     }
    ],
@@ -333,7 +333,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-07-02",
    "maturity": "2027-07-14",
    "fx": false,
-   "bid": 96.0,
+   "bid": 96.25,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -342,9 +342,9 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 79.969,
-     "px": 76.334,
-     "pxTime": "2026-12-16",
-     "perfPct": -4.5
+     "px": 76.33,
+     "pxTime": "2026-12-17",
+     "perfPct": -4.6
     }
    ],
    "dates": {
@@ -365,7 +365,7 @@ window.PLACEMENTS_DATA = {
      "barrierPct": 100.0
     }
    },
-   "perfPct": -4.5
+   "perfPct": -4.6
   },
   {
    "isin": "RU000A10CRT8",
@@ -470,8 +470,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 56.51,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -11.8
     }
    ],
@@ -502,7 +502,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-04-23",
    "maturity": "2027-04-29",
    "fx": false,
-   "bid": 87.0,
+   "bid": 86.75,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -511,8 +511,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 89.873,
-     "px": 76.334,
-     "pxTime": "2026-12-16",
+     "px": 76.33,
+     "pxTime": "2026-12-17",
      "perfPct": -15.1
     }
    ],
@@ -557,8 +557,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 88.549,
-     "px": 76.334,
-     "pxTime": "2026-12-16",
+     "px": 76.33,
+     "pxTime": "2026-12-17",
      "perfPct": -13.8
     }
    ],
@@ -603,9 +603,9 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 88.4,
-     "px": 76.334,
-     "pxTime": "2026-12-16",
-     "perfPct": -13.6
+     "px": 76.33,
+     "pxTime": "2026-12-17",
+     "perfPct": -13.7
     }
    ],
    "dates": {
@@ -626,7 +626,7 @@ window.PLACEMENTS_DATA = {
      "barrierPct": 100.0
     }
    },
-   "perfPct": -13.6
+   "perfPct": -13.7
   },
   {
    "isin": "RU000A10CVC6",
@@ -640,7 +640,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-02-09",
    "maturity": "2027-02-17",
    "fx": false,
-   "bid": 90.75,
+   "bid": 90.5,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -649,8 +649,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 86.356,
-     "px": 76.334,
-     "pxTime": "2026-12-16",
+     "px": 76.33,
+     "pxTime": "2026-12-17",
      "perfPct": -11.6
     }
    ],
@@ -686,7 +686,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-01-22",
    "maturity": "2027-02-18",
    "fx": true,
-   "bid": 57.75,
+   "bid": 59.75,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -695,9 +695,9 @@ window.PLACEMENTS_DATA = {
      "n": "iShares Bitcoin Trust ETF",
      "w": 1.0,
      "f0": 40.11,
-     "px": 24.168,
-     "pxTime": "2026-12-16",
-     "perfPct": -39.7
+     "px": 24.755,
+     "pxTime": "2026-12-17",
+     "perfPct": -38.3
     }
    ],
    "dates": {
@@ -718,7 +718,7 @@ window.PLACEMENTS_DATA = {
      "barrierPct": 500.0
     }
    },
-   "perfPct": -39.7
+   "perfPct": -38.3
   },
   {
    "isin": "RU000A10ASL7",
@@ -779,8 +779,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 90.05,
-     "px": 76.334,
-     "pxTime": "2026-12-16",
+     "px": 76.33,
+     "pxTime": "2026-12-17",
      "perfPct": -15.2
     }
    ],
@@ -825,9 +825,9 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26230",
      "w": 1.0,
      "f0": 63.766,
-     "px": 54.699,
-     "pxTime": "2026-12-16",
-     "perfPct": -14.2
+     "px": 54.65,
+     "pxTime": "2026-12-17",
+     "perfPct": -14.3
     }
    ],
    "dates": {
@@ -843,7 +843,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 100.0,
     "protectionPct": 0.0
    },
-   "perfPct": -14.2
+   "perfPct": -14.3
   },
   {
    "isin": "RU000A10CV88",
@@ -857,7 +857,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2025-11-27",
    "maturity": "2026-12-23",
    "fx": false,
-   "bid": 99.0,
+   "bid": 99.25,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -898,7 +898,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2025-11-25",
    "maturity": "2026-12-17",
    "fx": true,
-   "bid": 99.25,
+   "bid": 0.5,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -907,9 +907,9 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR Gold Shares (GLD)",
      "w": 1.0,
      "f0": 393.24,
-     "px": 331.8095,
-     "pxTime": "2026-12-16",
-     "perfPct": -15.6
+     "px": 335.09,
+     "pxTime": "2026-12-17",
+     "perfPct": -14.8
     }
    ],
    "dates": {
@@ -925,7 +925,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 70.0,
     "protectionPct": 100.0
    },
-   "perfPct": -15.6
+   "perfPct": -14.8
   },
   {
    "isin": "RU000A10DES6",
@@ -939,7 +939,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2025-11-25",
    "maturity": "2026-12-17",
    "fx": true,
-   "bid": 99.25,
+   "bid": 0.5,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -948,9 +948,9 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR S&P 500 ETF Trust",
      "w": 1.0,
      "f0": 689.17,
-     "px": 689.0,
-     "pxTime": "2026-12-16",
-     "perfPct": -0.0
+     "px": 696.09,
+     "pxTime": "2026-12-17",
+     "perfPct": 1.0
     }
    ],
    "dates": {
@@ -966,7 +966,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 70.0,
     "protectionPct": 100.0
    },
-   "perfPct": -0.0
+   "perfPct": 1.0
   },
   {
    "isin": "RU000A10CV70",
@@ -980,7 +980,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2025-11-20",
    "maturity": "2026-12-17",
    "fx": false,
-   "bid": 99.25,
+   "bid": 0.5,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -1030,9 +1030,9 @@ window.PLACEMENTS_DATA = {
      "n": "Global X Uranium ETF",
      "w": 1.0,
      "f0": 49.2,
-     "px": 28.17,
-     "pxTime": "2026-12-16",
-     "perfPct": -42.7
+     "px": 28.64,
+     "pxTime": "2026-12-17",
+     "perfPct": -41.8
     }
    ],
    "dates": {
@@ -1048,7 +1048,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 30.0,
     "protectionPct": 100.0
    },
-   "perfPct": -42.7
+   "perfPct": -41.8
   },
   {
    "isin": "RU000A10CVB8",
@@ -1071,8 +1071,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 58.826,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -15.3
     }
    ],
@@ -1151,8 +1151,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 55.449,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -10.1
     }
    ],
@@ -1192,8 +1192,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 85.77,
-     "px": 76.334,
-     "pxTime": "2026-12-16",
+     "px": 76.33,
+     "pxTime": "2026-12-17",
      "perfPct": -11.0
     }
    ],
@@ -1238,8 +1238,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 56.31,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -11.5
     }
    ],
@@ -1279,8 +1279,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 60.2,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -17.2
     }
    ],
@@ -1320,8 +1320,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 60.9,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -18.2
     }
    ],
@@ -1361,8 +1361,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 61.19,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -18.5
     }
    ],
@@ -1440,8 +1440,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 61.3,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -18.7
     }
    ],
@@ -1519,8 +1519,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 60.89,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -18.1
     }
    ],
@@ -1598,8 +1598,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 62.65,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -20.4
     }
    ],
@@ -1639,8 +1639,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 61.175,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -18.5
     }
    ],
@@ -1680,9 +1680,9 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26246",
      "w": 1.0,
      "f0": 90.79,
-     "px": 77.942,
-     "pxTime": "2026-12-16",
-     "perfPct": -14.2
+     "px": 77.996,
+     "pxTime": "2026-12-17",
+     "perfPct": -14.1
     }
    ],
    "dates": {
@@ -1698,7 +1698,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 300.0,
     "protectionPct": 100.0
    },
-   "perfPct": -14.2
+   "perfPct": -14.1
   },
   {
    "isin": "RU000A10BUF3",
@@ -1721,8 +1721,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 59.4,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -16.1
     }
    ],
@@ -1762,8 +1762,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 58.857,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -15.3
     }
    ],
@@ -1803,8 +1803,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 58.857,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -15.3
     }
    ],
@@ -1844,9 +1844,9 @@ window.PLACEMENTS_DATA = {
      "n": "iShares Bitcoin Trust ETF",
      "w": 1.0,
      "f0": 58.67,
-     "px": 24.168,
-     "pxTime": "2026-12-16",
-     "perfPct": -58.8
+     "px": 24.755,
+     "pxTime": "2026-12-17",
+     "perfPct": -57.8
     }
    ],
    "dates": {
@@ -1862,7 +1862,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 100.0,
     "protectionPct": 100.0
    },
-   "perfPct": -58.8
+   "perfPct": -57.8
   },
   {
    "isin": "RU000A10BA19",
@@ -1885,8 +1885,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 54.73,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -8.9
     }
    ],
@@ -1917,7 +1917,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2025-05-06",
    "maturity": "2028-05-19",
    "fx": true,
-   "bid": 90.75,
+   "bid": 90.5,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -1926,8 +1926,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 52.942,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -5.9
     }
    ],
@@ -1967,8 +1967,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 53.078,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -6.1
     }
    ],
@@ -2008,8 +2008,8 @@ window.PLACEMENTS_DATA = {
      "n": "Currency Pair USD/RUB",
      "w": 1.0,
      "f0": 81.5616,
-     "px": 84.29,
-     "pxTime": "2026-12-16",
+     "px": 84.2925,
+     "pxTime": "2026-12-17",
      "perfPct": 3.3
     }
    ],
@@ -2049,36 +2049,36 @@ window.PLACEMENTS_DATA = {
      "n": "МКПАО \"Хэдхантер\"",
      "w": 1.0,
      "f0": 3183.0,
-     "px": 2446.0,
-     "pxTime": "2026-12-16",
-     "perfPct": -23.2
+     "px": 2448.0,
+     "pxTime": "2026-12-17",
+     "perfPct": -23.1
     },
     {
      "t": "MOEX",
      "n": "МосБиржа",
      "w": 1.0,
      "f0": 201.8,
-     "px": 159.67,
-     "pxTime": "2026-12-16",
-     "perfPct": -20.9
+     "px": 159.43,
+     "pxTime": "2026-12-17",
+     "perfPct": -21.0
     },
     {
      "t": "TATN",
      "n": "Татнефть (ао)",
      "w": 1.0,
      "f0": 682.3,
-     "px": 542.7,
-     "pxTime": "2026-12-16",
-     "perfPct": -20.5
+     "px": 547.7,
+     "pxTime": "2026-12-17",
+     "perfPct": -19.7
     },
     {
      "t": "X5",
      "n": "Корпоративный центр ИКС 5",
      "w": 1.0,
      "f0": 3528.0,
-     "px": 2001.0,
-     "pxTime": "2026-12-16",
-     "perfPct": -43.3
+     "px": 1998.5,
+     "pxTime": "2026-12-17",
+     "perfPct": -43.4
     }
    ],
    "dates": {
@@ -2099,7 +2099,7 @@ window.PLACEMENTS_DATA = {
      "barrierPct": null
     }
    },
-   "perfPct": -43.3
+   "perfPct": -43.4
   },
   {
    "isin": "RU000A10A9G1",
@@ -2113,7 +2113,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2025-03-26",
    "maturity": "2027-01-29",
    "fx": false,
-   "bid": 130.25,
+   "bid": 132.0,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -2122,9 +2122,9 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR S&P 500 ETF Trust",
      "w": 1.0,
      "f0": 536.7,
-     "px": 689.0,
-     "pxTime": "2026-12-16",
-     "perfPct": 28.4
+     "px": 696.09,
+     "pxTime": "2026-12-17",
+     "perfPct": 29.7
     }
    ],
    "dates": {
@@ -2140,7 +2140,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 120.0,
     "protectionPct": 100.0
    },
-   "perfPct": 28.4
+   "perfPct": 29.7
   },
   {
    "isin": "RU000A10A9C0",
@@ -2201,8 +2201,8 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 53.34,
-     "px": 49.842,
-     "pxTime": "2026-12-16",
+     "px": 49.844,
+     "pxTime": "2026-12-17",
      "perfPct": -6.6
     }
    ],
