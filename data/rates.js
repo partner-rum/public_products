@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-18 16:32",
+  "updated": "2026-12-18 19:33",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,7 +50,7 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.884,
+      "price": 14.885,
       "ter": 0.2,
       "rate": 13.6
     },
@@ -71,28 +71,28 @@ window.RATES = {
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.115,
+      "price": 20.114,
       "ter": 0.3,
       "rate": 13.5
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.494,
+      "price": 162.493,
       "ter": 0.3,
       "rate": 13.5
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.93,
+      "price": 183.94,
       "ter": 0.69,
       "rate": 13.11
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.94,
+      "price": 169.95,
       "ter": 1.15,
       "rate": 12.65
     }
@@ -110,21 +110,21 @@ window.RATES = {
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.8,
-      "rate": 13.57
+      "rate": 13.75
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.09,
-      "rate": 13.62
+      "rate": 13.67
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.41,
-      "rate": 15.19
+      "rate": 15.0
     }
   ],
   "deposits": [
@@ -753,6 +753,38 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Кубаньторгбанк",
+      "name": "Новогодний 2027",
+      "rate": 14.0,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 61,
+      "minAmount": 50000,
+      "url": "https://finuslugi.ru/vklady/kubantorgbank_novogodnij_2027",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "Кубаньторгбанк",
+      "name": "Новогодний онлайн 2027",
+      "rate": 14.0,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 61,
+      "minAmount": 50000,
+      "url": "https://finuslugi.ru/vklady/kubantorgbank_novogodnij_onlajn_2027",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "ЛОКО-Банк",
       "name": "Новые деньги (офис)",
       "rate": 14.0,
@@ -1002,38 +1034,6 @@ window.RATES = {
       "daysTo": 732,
       "minAmount": 3000000,
       "url": "https://finuslugi.ru/vklady/vbrr_maksimum_vygody",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": true,
-      "feature": null
-    },
-    {
-      "bank": "НОВИКОМ",
-      "name": "Комфорт Молодежный онлайн",
-      "rate": 13.5,
-      "kind": "deposit",
-      "termMonths": 2,
-      "daysFrom": 61,
-      "daysTo": 730,
-      "minAmount": 1000000,
-      "url": "https://finuslugi.ru/vklady/novikombank_komfort_molodezhnyj_onlajn",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
-    },
-    {
-      "bank": "ДОМ.РФ Банк",
-      "name": "Мой дом (% ежемесячно)",
-      "rate": 13.5,
-      "kind": "deposit",
-      "termMonths": 2,
-      "daysFrom": 61,
-      "daysTo": 1100,
-      "minAmount": 1500000,
-      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_ezhemesyachno",
       "promo": false,
       "floating": false,
       "refill": false,
