@@ -32,6 +32,12 @@ window.OFFERINGS = {
      "file": "docs/kuv-sp-1-96-cb-rub.pdf",
      "ext": "PDF",
      "size": "442 КБ"
+    },
+    {
+     "name": "Ключевой информационный документ (КИД)",
+     "file": "docs/kid-sp-1-96-cb-rub.pdf",
+     "ext": "PDF",
+     "size": "364 КБ"
     }
    ]
   },
