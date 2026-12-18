@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-17 19:32",
+  "updated": "2026-12-18 10:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,49 +50,49 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.871,
+      "price": 14.884,
       "ter": 0.2,
       "rate": 13.58
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.22,
+      "price": 137.35,
       "ter": 0.2,
       "rate": 13.58
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
-      "price": 2.1596,
+      "price": 2.162,
       "ter": 0.29,
       "rate": 13.49
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.094,
+      "price": 20.1145,
       "ter": 0.3,
       "rate": 13.48
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.306,
+      "price": 162.487,
       "ter": 0.3,
       "rate": 13.48
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.71,
+      "price": 183.91,
       "ter": 0.69,
       "rate": 13.09
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 169.73,
+      "price": 169.96,
       "ter": 1.15,
       "rate": 12.63
     }
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.13,
-      "rate": 13.48
+      "rate": 12.87
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.8,
-      "rate": 13.68
+      "rate": 13.58
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.09,
-      "rate": 13.53
+      "rate": 13.4
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
-      "years": 1.42,
-      "rate": 14.89
+      "years": 1.41,
+      "rate": 14.78
     }
   ],
   "deposits": [
@@ -458,6 +458,22 @@ window.RATES = {
       "daysTo": 1097,
       "minAmount": 10000,
       "url": "https://finuslugi.ru/vklady/bank_sankt_peterburg_pensionnyj_procenty_v_konce_sroka",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "Вайлдберриз Банк",
+      "name": "Оптимальный",
+      "rate": 15.2,
+      "kind": "deposit",
+      "termMonths": 12,
+      "daysFrom": 90,
+      "daysTo": 365,
+      "minAmount": 50000,
+      "url": "https://finuslugi.ru/vklady/wbbank_optimalnyy",
       "promo": false,
       "floating": false,
       "refill": false,
@@ -831,22 +847,6 @@ window.RATES = {
       "refill": false,
       "capitalization": false,
       "feature": "Для новых накоплений"
-    },
-    {
-      "bank": "Россельхозбанк",
-      "name": "Социальный",
-      "rate": 13.8,
-      "kind": "deposit",
-      "termMonths": 12,
-      "daysFrom": 365,
-      "daysTo": 365,
-      "minAmount": 1,
-      "url": "https://finuslugi.ru/vklady/rosselhozbank_socialnyj",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
     },
     {
       "bank": "Газпромбанк",
