@@ -38,6 +38,12 @@ window.OFFERINGS = {
      "file": "docs/kid-sp-1-96-cb-rub.pdf",
      "ext": "PDF",
      "size": "364 КБ"
+    },
+    {
+     "name": "Презентация: Медицинские технологии (Альянс Капитал)",
+     "file": "docs/preso-sp-1-96-cb-rub.pdf",
+     "ext": "PDF",
+     "size": "1,6 МБ"
     }
    ]
   },
