@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-21 13:32",
+  "updated": "2026-12-21 16:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -11,7 +11,7 @@ window.RATES = {
     },
     "ruonia": {
       "rate": 13.87,
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     }
   },
   "rusfar": [
@@ -50,14 +50,14 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.89,
+      "price": 14.891,
       "ter": 0.2,
       "rate": 13.61
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.48,
+      "price": 137.49,
       "ter": 0.2,
       "rate": 13.61
     },
@@ -78,14 +78,14 @@ window.RATES = {
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.552,
+      "price": 162.545,
       "ter": 0.3,
       "rate": 13.51
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 183.98,
+      "price": 183.99,
       "ter": 0.69,
       "rate": 13.12
     },
@@ -103,21 +103,21 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.12,
-      "rate": 13.37
+      "rate": 13.19
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.79,
-      "rate": 13.7
+      "rate": 13.65
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.08,
-      "rate": 13.81
+      "rate": 13.84
     },
     {
       "id": "SU26236RMFS8",
@@ -577,6 +577,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "ВБРР",
+      "name": "Сила энергии",
+      "rate": 14.6,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 31,
+      "daysTo": 1096,
+      "minAmount": 10000000,
+      "url": "https://finuslugi.ru/vklady/vbrr_sila_ehnergii_ultra",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": true,
+      "feature": null
+    },
+    {
       "bank": "ДОМ.РФ Банк",
       "name": "Мой дом (% в конце срока)",
       "rate": 14.5,
@@ -849,22 +865,6 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "ВБРР",
-      "name": "Сила энергии",
-      "rate": 13.8,
-      "kind": "deposit",
-      "termMonths": 2,
-      "daysFrom": 31,
-      "daysTo": 1096,
-      "minAmount": 10000000,
-      "url": "https://finuslugi.ru/vklady/vbrr_sila_ehnergii_ultra",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": true,
-      "feature": null
-    },
-    {
       "bank": "Газпромбанк",
       "name": "Новые деньги",
       "rate": 13.8,
@@ -879,6 +879,22 @@ window.RATES = {
       "refill": false,
       "capitalization": false,
       "feature": "Для новых накоплений"
+    },
+    {
+      "bank": "Моснарбанк",
+      "name": "Индивидуальный",
+      "rate": 13.8,
+      "kind": "deposit",
+      "termMonths": 4,
+      "daysFrom": 31,
+      "daysTo": 366,
+      "minAmount": 1000000,
+      "url": "https://finuslugi.ru/vklady/evrofinans_mosnarbank_individualnyj",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
     },
     {
       "bank": "Газпромбанк",
@@ -970,22 +986,6 @@ window.RATES = {
       "daysTo": 1100,
       "minAmount": 1500000,
       "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_v_konce_sroka",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "ЛОКО-Банк",
-      "name": "Новые деньги (офис)",
-      "rate": 13.6,
-      "kind": "deposit",
-      "termMonths": 4,
-      "daysFrom": 100,
-      "daysTo": 1100,
-      "minAmount": 300000,
-      "url": "https://finuslugi.ru/vklady/loko_bank_novye_dengi",
       "promo": false,
       "floating": false,
       "refill": false,
