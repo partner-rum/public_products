@@ -39,7 +39,13 @@ window.OFFERINGS = {
      "ext": "PDF",
      "size": "252 КБ"
     }
-   ]
+   ],
+   "today": {
+    "price": 100,
+    "volume": 50000,
+    "date": "2026-12-21",
+    "time": "14:13"
+   }
   },
   {
    "id": "sp-1-96-cb-rub",
