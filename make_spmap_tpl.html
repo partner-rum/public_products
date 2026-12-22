@@ -154,12 +154,35 @@
   .grp-h h2 .jar { font-family: var(--f-body); font-size: 15px; font-weight: 400; color: var(--faint); letter-spacing: 0; margin-left: 8px; }
   .grp-h p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--hushed); max-width: 64ch; text-wrap: pretty; }
 
-  .pd { scroll-margin-top: 80px; padding: 30px 0 32px; border-bottom: 1px solid var(--border-soft); }
-  .pd-h { display: flex; gap: 18px; align-items: flex-start; }
-  .pd-code { flex: none; font-family: var(--f-mono); font-size: 15px; font-weight: 500; color: var(--fc); border: 1px solid var(--fc); border-radius: 2px; padding: 6px 9px; line-height: 1; margin-top: 3px; letter-spacing: 0.02em; }
-  .pd-t { min-width: 0; }
-  .pd h3 { margin: 0; font-family: var(--display); font-size: 20.7px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
-  .pd-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 12.5px; color: var(--faint); }
+  /* Карточка продукта свёрнута (<details class="pd-x">): в строке — код, название,
+     одна строка сути и отметка «есть на витрине»; описание, схема и формулы — внутри.
+     Без скриптов раскрывается сама, текст остаётся в разметке (поиск по странице, роботы).
+     Карточка из одного заголовка (pd-0) не раскрывается */
+  .pd { scroll-margin-top: 80px; border-bottom: 1px solid var(--border-soft); }
+  .pd-h { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 14px; column-gap: 18px; align-items: start; margin: 0 -12px; padding: 17px 12px 16px; border-radius: 2px; }
+  summary.pd-h { cursor: pointer; list-style: none; transition: background .15s; }
+  summary.pd-h::-webkit-details-marker { display: none; }
+  summary.pd-h:hover { background: rgba(255,255,255,0.035); }
+  summary.pd-h:focus-visible { outline-offset: -2px; }
+  .pd-code { grid-column: 1; font-family: var(--f-mono); font-size: 15px; font-weight: 500; color: var(--fc); border: 1px solid var(--fc); border-radius: 2px; padding: 6px 9px; line-height: 1; margin-top: 1px; letter-spacing: 0.02em; }
+  .pd-t { grid-column: 2; display: block; min-width: 0; }
+  .pd h3 { margin: 0; font-family: var(--display); font-size: 19px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
+  .pd-gist { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--hushed); max-width: 78ch; }
+  .pd-our { grid-column: 3; display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--solar); white-space: nowrap; }
+  .pd-our::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--solar); }
+  .pd-tg { grid-column: 4; width: 9px; height: 9px; margin: 6px 2px 0; border: solid var(--faint); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
+  .pd-x[open] .pd-tg { transform: rotate(-135deg); margin-top: 11px; }
+  .pd-x:not([open]) .pd-meta, .pd-x[open] .pd-gist, .pd-x[open] .pd-our { display: none; }
+  .pd-x[open] { padding-bottom: 32px; }
+  .pd-x > .ours { margin-top: 2px; }
+  .pd-x > .pd-g { margin-top: 16px; }
+  /* Полоса над группами: что это за список и кнопка «Развернуть все» (без JS скрыта) */
+  .pd-ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--border-soft); }
+  .pd-ctl p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--hushed); max-width: 62ch; text-wrap: pretty; }
+  .pd-all { flex: none; font: 500 13.5px/1 var(--f-body); color: var(--ink); background: none; border: 1px solid var(--border); border-radius: 2px; padding: 0 14px; min-height: 40px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .pd-all:hover { border-color: rgba(255,255,255,0.32); background: rgba(255,255,255,0.04); }
+  .pd-ctl + .grp { margin-top: 30px; }
+  .pd-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12.5px; color: var(--faint); }
   .pd-meta .en { font-family: var(--f-mono); font-size: 11.5px; }
   .ours { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; margin: 16px 0 0; padding: 10px 14px; border-radius: 2px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(240,110,8,0.22); }
   .ours .k { color: var(--solar); }
@@ -246,7 +269,7 @@
   .footer-right { display: flex; flex-direction: column; gap: 10px; max-width: 460px; }
   .disclaimer { font-size: 12.5px; line-height: 1.55; }
 
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .topnav a, .btn-solar, .toc a, .ovg li a { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .topnav a, .btn-solar, .toc a, .ovg li a, summary.pd-h, .pd-tg, .pd-all { transition: none; } }
   @media (max-width: 1100px) {
     .hero { grid-template-columns: 1fr; gap: 28px; }
     .anat { max-width: 380px; }
@@ -273,7 +296,7 @@
   @media (max-width: 860px) {
     .nav-in { height: auto; flex-wrap: wrap; padding: 12px 20px; row-gap: 10px; }
     .topnav { margin-left: 0; width: 100%; gap: 16px; font-size: 13.5px; }
-    .btn-solar, .toc a, .ovg li a, .ovh, .ours a, .endcta a, .eyebrow a { min-height: 44px; }
+    .btn-solar, .toc a, .ovg li a, .ovh, .ours a, .endcta a, .eyebrow a, .pd-all { min-height: 44px; }
     .toc a, .ovg li a, .ovh, .eyebrow a { align-items: center; }
     .eyebrow a { display: inline-flex; }
     .vars summary { min-height: 44px; }
@@ -281,8 +304,16 @@
     .ac { font-size: 22px; }
     .ar { grid-template-columns: 100px 1fr; }
   }
+  @media (max-width: 560px) {
+    .pd-h { grid-template-columns: auto minmax(0, 1fr) 14px; column-gap: 12px; padding: 14px 12px 13px; }
+    .pd-code { font-size: 13px; padding: 5px 7px; margin-top: 2px; }
+    .pd h3 { font-size: 16.5px; }
+    .pd-gist { -webkit-line-clamp: 2; font-size: 13.5px; }
+    .pd-our { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 6px; }
+    .pd-tg { grid-column: 3; grid-row: 1; }
+    .pd-ctl { margin-top: 40px; }
+  }
   @media (max-width: 480px) {
-    .pd-h { flex-direction: column; gap: 8px; }
     .cases { grid-template-columns: auto; gap: 0; }
     .cc { margin-bottom: 4px; }
     .stats > div { padding-right: 18px; } .stats > div + div { padding-left: 18px; }
@@ -294,6 +325,8 @@
      раньше ждала раскладку всей страницы — 2,3 с на среднем телефоне */
   @media (max-width: 900px) {
     section.grp, #terms, #mechs, #assets { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
+    /* Карточки свёрнуты — группа стала втрое короче прежней оценки */
+    section.grp { contain-intrinsic-size: auto 700px; }
   }
 
   /* Выбор светом (14.12.2026) */
@@ -371,6 +404,7 @@
       <div class="tdict">@@mechs@@</div>
     </section>
 
+    <div class="pd-ctl"><p>Ниже — все типы по группам. Нажмите на название: раскроются описание, схема выплаты и формулы.</p><button type="button" class="pd-all" id="pd-all" aria-expanded="false" hidden>Развернуть все</button></div>
     @@groups@@
 
     <section class="sec" id="assets" style="margin-top:56px">
@@ -417,6 +451,83 @@
   }
   window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
   upd();
+})();
+(function () {
+  // Карточки продуктов свёрнуты (<details class="pd-x">). Ссылка на карточку — из
+  // сетки кодов или из Библиотеки (map.html#p1220) — раскрывает её. Без JS карточка
+  // раскрывается кликом по названию, а кнопка «Развернуть все» остаётся скрытой
+  var cards = [].slice.call(document.querySelectorAll("details.pd-x"));
+  if (!cards.length) return;
+  var all = document.getElementById("pd-all");
+  function sync() {
+    if (!all) return;
+    var on = cards.every(function (d) { return d.open; });
+    all.textContent = on ? "Свернуть все" : "Развернуть все";
+    all.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+  function card(id) {
+    var el = /^p\d+$/.test(id) ? document.getElementById(id) : null;
+    return el ? el.querySelector("details.pd-x") : null;
+  }
+  function target() {
+    var id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) {}
+    return id ? document.getElementById(id) : null;
+  }
+  // Точная посадка на якорь. На телефоне разделы ниже экрана занимают оценочную высоту
+  // (content-visibility), и прокрутка к якорю промахивается на сотни пикселей: ждём, пока
+  // она остановится, и ставим цель под шапку ещё раз. Человек тронул страницу — не мешаем
+  var touched = 0, job = 0;
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) {
+    window.addEventListener(t, function () { touched++; }, { passive: true });
+  });
+  function settle(el) {
+    var my = ++job, t0 = touched, last = -1, still = 0, n = 0, pass = 0;
+    (function tick() {
+      if (my !== job || t0 !== touched) return;
+      var y = window.pageYOffset;
+      still = y === last ? still + 1 : 0; last = y;
+      if (still < 10 && ++n < 300) { requestAnimationFrame(tick); return; }
+      var want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(el.getBoundingClientRect().top - want) > 8 && pass++ < 3) {
+        el.scrollIntoView({ block: "start", behavior: "instant" });
+        still = 0; n = 0; requestAnimationFrame(tick);
+      }
+    })();
+  }
+  function reveal() {
+    var el = target();
+    if (!el) return;
+    var d = card(el.id);
+    if (d) d.open = true;
+    settle(el);
+  }
+  if (all) {
+    all.hidden = false;
+    all.addEventListener("click", function () {
+      var open = all.getAttribute("aria-expanded") !== "true";
+      cards.forEach(function (d) { d.open = open; });
+      sync();
+    });
+  }
+  cards.forEach(function (d) { d.addEventListener("toggle", sync); });
+  // Повторный клик по той же ссылке события hashchange не даёт — раскрываем по самому клику
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    var el = a ? document.getElementById(a.getAttribute("href").slice(1)) : null;
+    if (!el) return;
+    var d = card(el.id);
+    if (d) d.open = true;
+    setTimeout(function () { settle(el); }, 0);
+  });
+  window.addEventListener("hashchange", reveal);
+  reveal();
+  // Шрифты и картинки догрузились — страница могла сдвинуться; пока человек её не трогал, поправляем
+  window.addEventListener("load", function () { var el = target(); if (el && !touched) settle(el); });
+  // Печать: на бумаге нужны все карточки — раскрываем на время печати и возвращаем как было
+  var was = null;
+  window.addEventListener("beforeprint", function () { was = cards.map(function (d) { return d.open; }); cards.forEach(function (d) { d.open = true; }); });
+  window.addEventListener("afterprint", function () { if (was) cards.forEach(function (d, i) { d.open = was[i]; }); was = null; });
 })();
 (function () {
   // Словарь: наведение показывает определение, клик закрепляет; уход мыши со

@@ -687,26 +687,49 @@ def bars_html(bars):
         '<span class="chip"><span class="ck">%s</span>%s</span>' % (esc(k.lower()), esc(v)) for k, v in br["pairs"])) for br in bars)
 
 
+def gist(items):
+    """Одна строка сути для свёрнутой карточки: первое предложение описания."""
+    s = next((d for d in items if not isinstance(d, tuple)), "")
+    s = re.sub(r"\s+", " ", s).strip()
+    m = re.match(r"(.+?[.!?])(?=\s|$)", s)
+    if m:
+        s = m.group(1)
+    if len(s) > 170:
+        s = s[:170].rsplit(" ", 1)[0].rstrip(" ,;:–—-(") + "…"
+    return s
+
+
 def prod_html(p, gcode):
+    """Карточка продукта. Свёрнута (<details>): в <summary> — код, название, одна
+    строка сути и отметка «есть на витрине»; описание, схема и формулы — внутри.
+    Карточка из одного заголовка не раскрывается, это обычная строка (pd-0).
+    Разметку держим в лад с make_spmap_tpl.html: стили .pd-x и скрипт раскрытия
+    по якорю там. id карточки (p<код>) менять нельзя — на него ссылается Библиотека."""
     color = GROUP_COLOR.get(gcode, "#8A93A6")
-    o = ['<article class="pd" id="p%s" style="--fc:%s">' % (p["code"], color)]
-    o.append('<header class="pd-h"><span class="pd-code">%s</span><div class="pd-t"><h3>%s</h3>' % (p["code"], esc(p["name"])))
+    ours = OURS.get(p["code"])
+    spec = chart_for(p)
+    has_body = spec or p["blocks"] or p["barriers"]
+    fold = bool(has_body or p["desc"] or p["notes"] or ours)
     meta = []
     if p["jargon"]:
         meta.append('<span class="jar">%s</span>' % " · ".join("«%s»" % esc(j) for j in p["jargon"]))
     if p["en"]:
         meta.append('<span class="en" lang="en">%s</span>' % esc(p["en"]))
-    if meta:
-        o.append('<div class="pd-meta">%s</div>' % "".join(meta))
-    o.append("</div></header>")
-    ours = OURS.get(p["code"])
+    g = gist(p["desc"]) if fold else ""
+    head = '<span class="pd-code">%s</span><span class="pd-t"><h3>%s</h3>%s%s</span>%s%s' % (
+        p["code"], esc(p["name"]),
+        ('<span class="pd-meta">%s</span>' % "".join(meta)) if meta else "",
+        ('<span class="pd-gist">%s</span>' % esc(g)) if g else "",
+        '<span class="pd-our lbl">есть на витрине</span>' if ours else "",
+        '<span class="pd-tg" aria-hidden="true"></span>' if fold else "")
+    if not fold:
+        return '<article class="pd pd-0" id="p%s" style="--fc:%s"><div class="pd-h">%s</div></article>' % (p["code"], color, head)
+    o = ['<article class="pd" id="p%s" style="--fc:%s"><details class="pd-x"><summary class="pd-h">%s</summary>' % (p["code"], color, head)]
     if ours:
-        lk = '<a href="lib-%s.html">Статья «%s» в Библиотеке<span class="ar" aria-hidden="true">→</span></a>' % (ours[0], esc(ours[1]))
+        lk = '<a href="lib-%s.html">Статья «%s» в Библиотеке<span class="ar" aria-hidden="true">↗</span></a>' % (ours[0], esc(ours[1]))
         if ours[2]:
-            lk += '<a href="%s">Продукты на доске<span class="ar" aria-hidden="true">→</span></a>' % ours[2]
+            lk += '<a href="%s">Продукты на доске<span class="ar" aria-hidden="true">↗</span></a>' % ours[2]
         o.append('<div class="ours"><span class="k lbl">есть на витрине</span>%s</div>' % lk)
-    spec = chart_for(p)
-    has_body = spec or p["blocks"] or p["barriers"]
     # Порядок в разметке — описание, график, формулы: на телефоне это одна
     # колонка, и график должен идти сразу за описанием, а не после всех формул.
     # На широком экране сетка ставит график справа на обе строки
@@ -734,7 +757,7 @@ def prod_html(p, gcode):
         o.append(bars_html(b["barriers"]) + "</div>")
     o.append(bars_html(p["barriers"]))
     o.append("</div>")
-    o.append("</div></article>")
+    o.append("</div></details></article>")
     return "".join(o)
 
 
