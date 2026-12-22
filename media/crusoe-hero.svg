@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 600" width="1500" height="600">
 <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14152B"/><stop offset="1" stop-color="#1D2252"/></linearGradient><pattern id="gr" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 H0 V30" fill="none" stroke="rgba(255,255,255,0.055)" stroke-width="1"/></pattern><linearGradient id="fx" x1="0" y1="0" x2="1" y2="0"><stop offset="0.36" stop-color="#fff" stop-opacity="0"/><stop offset="0.62" stop-color="#fff" stop-opacity="1"/></linearGradient><linearGradient id="fy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.3" stop-color="#fff" stop-opacity="1"/><stop offset="0.86" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="mx"><rect width="1500" height="600" fill="url(#fx)"/></mask><mask id="my"><rect width="1500" height="600" fill="url(#fy)"/></mask></defs>
 <rect width="1500" height="600" fill="url(#bg)"/>
-<g mask="url(#mx)"><rect width="1500" height="600" fill="url(#gr)" mask="url(#my)"/></g>
+<g mask="url(#mx)"><rect width="1500" height="600" fill="url(#gr)" mask="url(#my)"/></g><g data-fit="1" transform="translate(1492 470) scale(.72) translate(-1492 -470)">
 <line x1="880" y1="470" x2="1500" y2="470" stroke="rgba(242,243,247,0.24)" stroke-width="1.4"/>
 <line x1="900" y1="471" x2="890" y2="481" stroke="rgba(242,243,247,0.10)" stroke-width="1"/>
 <line x1="922" y1="471" x2="912" y2="481" stroke="rgba(242,243,247,0.10)" stroke-width="1"/>
@@ -175,4 +175,4 @@
 <rect x="1214" y="398" width="7" height="7" fill="#F06E08"/>
 <rect x="1274" y="327" width="7" height="7" fill="#F06E08"/>
 </g>
-</svg>
+</g></svg>

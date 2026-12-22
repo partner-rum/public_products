@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045); --black: #282738;
@@ -66,6 +66,7 @@
   /* Список слева */
   .aside { position: sticky; top: 78px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - 100px); }
   .filters { display: flex; gap: 6px; }
+  .filters[hidden] { display: none; }
   .fbtn { border: 1px solid var(--border); background: var(--card); border-radius: 2px; padding: 6px 13px; font-family: var(--f-body); font-size: 12.5px; color: var(--hushed); cursor: pointer; }
   .fbtn.on { background: rgba(255, 255, 255, 0.072); color: var(--ink); border-color: var(--solar); }
   .fbtn .n { font-family: var(--f-mono); font-size: 11px; opacity: 0.6; margin-left: 5px; }
@@ -83,7 +84,7 @@
   .item.active { background: rgba(255,255,255,0.05); border-left-color: var(--fc); }
   .item .r1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .item .nm { font-size: 14px; font-weight: 600; line-height: 1.25; }
-  .item .pr { font-family: var(--f-mono); font-size: 13px; color: var(--fc); white-space: nowrap; }
+  .item .pr { font-family: var(--f-mono); font-size: 13px; color: var(--ink); white-space: nowrap; }
   /* Подпись актива длинная («Корзина из 4 акций …»), и рядом со статусом она
      ломалась в четыре строки — статус встаёт отдельной строкой под ней. */
   .item .r2 { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 5px; }
@@ -115,7 +116,7 @@
   .o-teaser { margin: 16px 0 20px; padding: 14px 18px; background: var(--panel-2); border-radius: 2px; font-size: 15.5px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
   .tile { background: var(--tile); border-radius: 2px; padding: 11px 14px; }
-  .tile .v { font-family: var(--f-mono); font-size: 15px; font-weight: 500; color: var(--ink); } .tile .v.hi { color: var(--fc); }
+  .tile .v { font-family: var(--f-mono); font-size: 15px; font-weight: 500; color: var(--ink); } .tile .v.hi { color: color-mix(in srgb, var(--fc) 72%, #F2F3F7); }
   .tile .k { font-size: 11px; color: var(--hushed); margin-top: 3px; }
 
   .o-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: start; }
@@ -259,7 +260,7 @@
     .panel.landing.open { background: var(--canvas); padding: 10px 16px 112px; }
     .panel.landing.open .panel-close { position: sticky; top: 10px; z-index: 6; background: rgba(25,26,47,0.82); backdrop-filter: none; -webkit-backdrop-filter: none; }
   }
-  .lnd-head h1 { font-size: 17.9px; color: var(--hushed); font-weight: 400; }
+  html body .lnd-head h1.pg-h { font-size: 18px; color: var(--hushed); font-weight: 400; }
   .lnd-head .intro { display: none; }
 
   /* ── ИДЕЯ: герой с плеером ─────────────────────────────────────────────── */
@@ -318,7 +319,11 @@
   .lh.wide .lh-grid { width: 100%; grid-template-columns: minmax(0, 620px); padding: 48px 42px; }
   .lh.wide .lh-name { font-size: 62px; }
   /* Схема (hero.cls "art") занимает правую треть кадра — текст до неё не доходит */
-  .lh.wide.art .lh-in { max-width: 500px; }
+  .lh.wide.art .lh-in { max-width: 452px; }
+  .lh.wide.art .lh-name { font-size: 56px; }
+  .lh.wide.art .lh-lead { font-size: 17px; max-width: 400px; text-wrap: pretty; }
+  /* Узкий компьютер и планшет: схема не помещается рядом с текстом — уходит в фон */
+  @media (min-width: 721px) and (max-width: 1180px) { .lh.wide.art .lh-bg img { opacity: .24; } }
   .lh-stat { margin-bottom: 20px; }
   .lh-stat .badge.live { background: rgba(25,26,47,0.62); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid rgba(240,110,8,0.5); }
   .lh-stat .badge.live .dot { background: var(--solar); box-shadow: 0 0 0 0 rgba(240,110,8,0.6); animation: lh-ping 2.4s ease-out 3; }
@@ -471,8 +476,8 @@
   .fx { margin: 10px 0 0; max-width: 720px; }
   .fx p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }
   .fx p.d { margin-top: 8px; font-size: 13.5px; line-height: 1.6; color: var(--hushed); }
-  .pay { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 18px; align-items: stretch; margin-top: 18px; }
-  .pay-chart { background: var(--card); border: 1px solid var(--border-soft); border-radius: 2px; padding: 16px 18px 12px; min-width: 0; }
+  .pay { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: stretch; margin-top: 18px; }
+  .pay-chart { display: flex; align-items: center; background: var(--card); border: 1px solid var(--border-soft); border-radius: 2px; padding: 16px 18px 12px; min-width: 0; }
   .pay-chart svg { display: block; width: 100%; height: auto; }
   .calc { background: var(--card); border: 1px solid var(--border-soft); border-radius: 2px; padding: 18px 20px; min-width: 0; display: flex; flex-direction: column; }
   .calc .k { font-family: Onest, system-ui, sans-serif; font-size: 11px; letter-spacing: normal; text-transform: none; color: var(--hushed); }
@@ -661,7 +666,8 @@
     .lend .act { margin-left: 0; width: 100%; }
     /* Иллюстрация-схема (hero.cls "art") на телефоне: полоса без приближения,
        кадр прижат вправо — там вся цепочка целиком */
-    .lh.wide.art .lh-bg img { object-position: 100% 55%; transform: scale(1.25); transform-origin: 100% 100%; }
+    .lh.wide.art .lh-bg img { object-position: 100% 55%; transform: scale(1.72); transform-origin: 100% 78%; }
+    .lh.wide.art .lh-name { font-size: 36px; }
     .lh.wide.art .lh-grid { margin-top: -34px; }
     .paths, .chain { grid-template-columns: 1fr; }
     .an-grid { grid-template-columns: 1fr; gap: 18px; }
@@ -723,17 +729,17 @@
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap pg-w">
   <div class="crumbs"><a href="index.html">Главная</a><span class="sep">/</span><span class="here">На размещении</span></div>
   <div class="head">
-    <div class="head-row"><h1>На размещении</h1><span class="count" id="count"></span></div>
+    <div class="head-row"><h1 class="pg-h">На размещении</h1><span class="count" id="count"></span></div>
     <div class="intro">Выпуски, которые мы размещаем сейчас или готовим к размещению. Выберите выпуск в списке — параметры, профиль выплаты и материалы.</div>
   </div>
 
   <div class="layout">
     <aside class="aside">
       <div class="filters" id="filters"></div>
-      <div class="list" id="list"><!-- seo:start --><div class="seo-pre"><p>Выпуски Rumberg на размещении: параметры, документы и порядок подачи заявок.</p><h2>На размещении</h2><ul><li>Гуманоидная робототехника, Биржевая структурная облигация · колл-спред 100–200%, базовый актив — Индекс RUMEQB · корзина из 7 акций робототехники, срок 3 года, ISIN RU000A10CRW2, Приём заявок до 20.11.2026.</li><li>Pre-IPO Crusoe, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.2 · привилегированные акции Crusoe (серия A), срок 5 лет, ISIN RU000A10CRU6, Размещение с 30.10.2026.</li></ul></div><!-- seo:end --></div>
+      <div class="list" id="list"><!-- seo:start --><div class="seo-pre"><p>Выпуски Rumberg на размещении: параметры, документы и порядок подачи заявок.</p><h2>На размещении</h2><ul><li>Pre-IPO Moonshot, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.3 · акции Moonshot, срок 5 лет, ISIN RU000A10CRY8, Размещение с 21.12.2026.</li><li>Медицинские технологии, Биржевая структурная облигация · колл-спред 100–200%, базовый актив — Корзина: Eli Lilly, J&amp;J, IDEXX, Vertex и фонд XLV, срок 3 года, ISIN RU000A10F3V8, Приём заявок до 22.12.2026.</li><li>Pre-IPO Crusoe, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.2 · привилегированные акции Crusoe (серия A), срок 5 лет, ISIN RU000A10CRU6, Размещение с 30.10.2026.</li></ul></div><!-- seo:end --></div>
     </aside>
     <div class="panel" id="panel"><button class="panel-close" id="close">← К списку</button><div id="panel-body"></div></div>
   </div>
@@ -741,20 +747,20 @@
   <div class="foot">Параметры приведены по ключевым условиям выпуска (КУВ). Только для квалифицированных инвесторов. Материалы носят информационный характер и не являются офертой или индивидуальной инвестиционной рекомендацией.</div>
 </div>
 
-<footer>
-  <div class="wrap footer-in">
-    <div class="footer-brand">
-      <div class="row"><svg width="18" height="18" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>Rumberg</div>
-      <div class="sub">Витрина структурных продуктов</div>
-    </div>
-    <div class="disclaimer">Не является индивидуальной инвестиционной рекомендацией. Продукты доступны только квалифицированным инвесторам.</div>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+    <div class="rb-foot-d"><div>Не является индивидуальной инвестиционной рекомендацией. Продукты доступны только квалифицированным инвесторам.</div></div>
   </div>
 </footer>
 
-<script src="data/offerings.js?v=srv23"></script>
+<script src="data/offerings.js?v=srv24"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="share.js?v=9"></script>
-<script src="contact.js?v=11"></script>
+<script src="contact.js?v=12"></script>
 <script>
 (function () {
   "use strict";
@@ -958,7 +964,10 @@
     var pub = D.items.filter(o => !o.hidden);
     var list = pub.filter(o => filter === "all" || o.status === filter);
     var counts = { all: pub.length, live: pub.filter(o => o.status === "live").length, upcoming: pub.filter(o => o.status === "upcoming").length };
-    document.getElementById("filters").innerHTML = ["all", "live", "upcoming"].filter(k => k === "all" || counts[k]).map(k =>
+    var kinds = ["live", "upcoming"].filter(k => counts[k]);
+    if (kinds.length < 2) filter = "all";
+    document.getElementById("filters").hidden = kinds.length < 2;
+    document.getElementById("filters").innerHTML = ["all"].concat(kinds).map(k =>
       '<button class="fbtn' + (k === filter ? " on" : "") + '" data-f="' + k + '">' + STF[k] + '<span class="n">' + counts[k] + '</span></button>').join("");
     document.getElementById("list").innerHTML = list.length ? list.map(itemHTML).join("") : '<div style="padding:20px;font-size:13px;color:var(--faint)">Нет выпусков в этой категории.</div>';
     document.getElementById("count").textContent = pub.length + " в размещении";
@@ -989,7 +998,7 @@
     }
     if (o.protection) tiles += tile(o.protection, "защита капитала", true);
     if (o.participation) tiles += tile(o.participation, "участие в росте", true);
-    if (o.price != null) tiles += tile(fmt2(o.price) + "%", "цена размещения", true);
+    if (o.price != null && !(td && td.price === Number(o.price))) tiles += tile(fmt2(o.price) + "%", "цена размещения", true);
     if (o.redeem != null) tiles += tile(o.redeem + "%", "погашение");
     tiles += tile(o.nominal.toLocaleString("ru-RU") + " " + o.currency, "номинал") + tile(tenorTxt(o.tenor), "срок");
     if (o.fx) tiles += tile(o.fx, "валюта");
@@ -1259,7 +1268,7 @@
       '<input type="range" id="tr-fx" min="-30" max="30" step="5" value="0" aria-label="Изменение курса доллара к рублю, процентов">' +
       '<div class="calc-scale"><span>−30%</span><span>0</span><span>+30%</span></div>' +
       '<div class="calc-out">' +
-        '<div class="calc-row"><span class="l">Стоимость акции</span><span class="r" id="tr-px"></span></div>' +
+        (t.entry ? '<div class="calc-row"><span class="l">Стоимость акции</span><span class="r" id="tr-px"></span></div>' : '') +
         '<div class="calc-row"><span class="l">Стоимость одной облигации</span><span class="r" id="tr-rub"></span></div>' +
         '<div class="calc-row big"><span class="l">Результат на вложенные ' + RUB(inv) + ' ₽</span><span class="r" id="tr-res"></span></div>' +
       '</div>' +
@@ -1274,7 +1283,8 @@
       var v = Number(r.value), f = Number(fx.value), res = trRes(v, f);
       document.getElementById("tr-g").textContent = pctTxt(v);
       document.getElementById("tr-f").textContent = f ? pctTxt(f) : "без изменений";
-      document.getElementById("tr-px").textContent = "$" + money2(t.entry * (1 + v / 100));
+      var px = document.getElementById("tr-px");
+      if (px) px.textContent = "$" + money2(t.entry * (1 + v / 100));
       document.getElementById("tr-rub").textContent = "≈ " + RUB(inv * (1 + res / 100)) + " ₽";
       var el = document.getElementById("tr-res");
       el.textContent = pctTxt(Math.round(res));
@@ -1560,9 +1570,11 @@
     // если корзина не выросла» — уровень риска из КИД: защиты нет вовсе.
     var facts = tr ? [
       [ fmt2(price) + '%', 'цена размещения', 'от номинала: ≈ ' + RUB(inv) + ' ₽ за бумагу*', hiPx ],
-      [ fmt2(t.units) + ' акции', esc(t.asset) + ' в одной облигации', 'по цене входа $' + money2(t.entry) + ' за акцию', 'hi' ],
+      t.units ? [ fmt2(t.units) + ' акции', esc(t.asset) + ' в одной облигации', 'по цене входа $' + money2(t.entry) + ' за акцию', 'hi' ]
+        : [ esc(t.entryVal || '1 : 1'), t.entryVal ? 'оценка ' + esc(t.asset) + ' на входе' : 'участие в индексе', 'выплата идёт за индексом один к одному', 'hi' ],
       [ tenorTxt(o.tenor), 'срок', 'погашение ' + esc(o.maturity) + (t.ipo ? '; ориентир IPO — ' + esc(t.ipo) : '') ],
-      [ esc(o.minBuy || ""), 'порог входа', esc(o.venue || "") ],
+      o.minBuy ? [ esc(o.minBuy), 'порог входа', esc(o.venue || "") ]
+        : [ esc(o.placement || ""), (o.placementLabel || 'размещение'), esc(o.venue || "") ],
       [ esc(o.isin || ""), 'ISIN', 'у любого брокера — по этому коду' ],
       [ (o.kidRisk ? esc(o.kidRisk) + ' из 7' : 'нет'), o.kidRisk ? 'уровень риска по КИД' : 'защиты капитала',
         'защиты капитала нет: выплата падает вместе с оценкой ' + esc(t.asset) + ', вплоть до нуля', 'loss' ],
@@ -1651,7 +1663,8 @@
       [ "Базовый актив", esc(o.reference) ],
       [ "Цена размещения", fmt2(price) + '% номинала — ' + RUB(inv) + ' ₽ за бумагу' ],
       [ "Номинал", RUB(o.nominal) + " " + esc(o.currency) ],
-      tr ? [ "Одна облигация", fmt2(t.units) + ' акции ' + esc(t.asset) + (t.cls ? ' (' + esc(t.cls) + ')' : '') +
+      tr && !t.units ? [ "Выплата", "номинал × изменение индекса" + (t.entryVal ? '; оценка ' + esc(t.asset) + ' на входе — ' + esc(t.entryVal) : '') ]
+         : tr ? [ "Одна облигация", fmt2(t.units) + ' акции ' + esc(t.asset) + (t.cls ? ' (' + esc(t.cls) + ')' : '') +
              ' — $' + money2(t.units * t.entry) + ' по цене входа' ]
          : [ "Максимальная выплата", fmt2(cap) + '% номинала' ],
       tr ? [ "Потолок и защита", "нет: выплата идёт за стоимостью акции вверх и вниз" ] : null,
@@ -1765,7 +1778,7 @@
   if (startId) document.getElementById("close").setAttribute("data-back", "← {}");
 })();
 </script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>
