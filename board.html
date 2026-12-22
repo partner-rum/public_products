@@ -271,6 +271,11 @@
   .calc-o .v { font-family: var(--f-mono); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
   .calc-o .k { font-size: 11px; color: var(--faint); margin-top: 3px; }
   .calc-note { margin-top: 11px; font-size: 11.5px; line-height: 1.45; color: var(--faint); }
+  /* Обратный сценарий рядом с выбранным (та же строка есть в карточке продукта) */
+  .calc-alt { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--hushed); }
+  .calc-alt:empty { display: none; }
+  .calc-alt b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .calc-alt b.alt-up { color: var(--up); } .calc-alt b.alt-dn { color: var(--loss); }
 
   @media (max-width: 900px) {
     /* нижний воздух, чтобы последние строки списка прокручивались выше AI-орба (56px @ bottom:20) */
@@ -436,6 +441,7 @@
     .chart-box .calc-o .v { font-size: 26px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
     .chart-box .calc-o .k { margin: 0; font-size: 13px; color: var(--faint); }
     .chart-box .calc-o .k::first-letter { text-transform: uppercase; }
+    .chart-box .calc-alt { flex-basis: 100%; margin: 0; font-size: 13.5px; }
     .chart-box .calc-note { flex-basis: 100%; margin: 0; font-size: 12.5px; }
     .chart-caption { margin-top: 10px; font-size: 12px; }
 
@@ -551,6 +557,7 @@
 <script src="data/lib.js?v=ax11"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="data/morning.js?v=1"></script>
+<script src="terms.js?v=1"></script>
 <script src="payoff-ui.js?v=1"></script>
 <script src="share.js?v=9"></script>
 <script src="contact.js?v=12"></script>
@@ -1086,6 +1093,7 @@
         slider +
         '<div class="calc-out"><div class="calc-o"><div class="v" id="calc-payout"></div><div class="k">выплата при погашении</div></div>' +
           '<div class="calc-o"><div class="v" id="calc-net"></div><div class="k">результат</div></div></div>' +
+        '<div class="calc-alt" id="calc-alt"></div>' +
         '<div class="calc-note" id="calc-note"></div>' +
       '</div>';
   }
@@ -1094,6 +1102,9 @@
     const move = document.getElementById("calc-move"), mvOut = document.getElementById("calc-mv");
     const payoutEl = document.getElementById("calc-payout"), netEl = document.getElementById("calc-net"), noteEl = document.getElementById("calc-note");
     const prot = inst.protectionPct || 100;
+    // Узел берём здесь, а не в run(): расчёт прошлого продукта ещё доигрывает свою сцену
+    // и иначе писал бы свои цифры в строку нового
+    const altEl = document.getElementById("calc-alt");
     const MAX_AMT = 1e9;
     function run() {
       // Клемп суммы: отрицательное → 0, свыше 1 млрд → 1 млрд, мусор/экспонента → 0.
@@ -1111,6 +1122,19 @@
       const n0 = Math.round(net);
       netEl.textContent = (n0 > 0 ? "+" : n0 < 0 ? "−" : "") + S.fmtInt(Math.abs(n0)) + " ₽";
       netEl.style.color = n0 > 0 ? "var(--up)" : n0 < 0 ? "var(--loss)" : "var(--hushed)";
+      // Обратный сценарий (22.12.2026): расчёт открывается на росте, а падение приходилось
+      // искать ползунком. Та же сумма, тот же продукт, движение с обратным знаком.
+      if (altEl) {
+        const lo = move ? +move.min : 0, hi = move ? +move.max : 0;
+        // Уровень постоянный (±20%, в пределах шкалы): зеркало ползунка мелькало бы цифрами
+        const am = !move ? 0 : m >= 0 ? Math.max(lo, -20) : Math.min(hi, 20);
+        if (!move || am === m || am === 0) altEl.textContent = "";
+        else {
+          const ap = nominal * S.calc.pct(inst, am) / 100, an = Math.round(ap - amount), bkA = S.basketOf(inst);
+          altEl.innerHTML = "А если " + S.esc(bkA.on ? bkA.nom : inst.underlying) + " " + (am > 0 ? "+" : "−") + Math.abs(am) + "%: выплата <b>" + S.fmtInt(Math.round(ap)) +
+            " ₽</b>, результат <b class=\"" + (an > 0 ? "alt-up" : an < 0 ? "alt-dn" : "") + "\">" + (an > 0 ? "+" : an < 0 ? "−" : "") + S.fmtInt(Math.abs(an)) + " ₽</b>";
+        }
+      }
       const be = S.calc.breakeven(inst);
       const bk = S.basketOf(inst), uCalc = bk.on ? bk.gen : inst.underlying;
       if (inst.type === "warrant" && inst.structure === "put") noteEl.textContent = clampNote + "Экспозиция на номинал " + S.fmtInt(Math.round(nominal)) + " ₽ за премию = сумму вложения. Безубыток — при падении " + uCalc + " примерно на " + S.fmtSmart(Math.abs(be)) + "%; выше — выплата не покрывает премию.";
@@ -1453,7 +1477,7 @@
     const hint = DESK && inst.type !== "discount" && S.calc.move(inst)
       ? '<span class="pp-hint" id="pp-hint">Ведите мышью по графику или стрелками — расчёт на вашу сумму под ним</span>' : "";
     return '<div class="pp-top"><div class="pp-l">' +
-        '<h2 class="pp-title">' + S.displayName(inst) + '</h2>' +
+        '<h2 class="pp-title">' + (window.Terms ? Terms.name(S.displayName(inst), inst, true) : S.displayName(inst)) + '</h2>' +
         '<span class="badge">' + c.badge + '</span>' +
         '<div class="pp-sub">' + c.subtitle + '</div>' +
         '<div class="pp-actions">' + actionsHTML(inst) + '</div>' +
@@ -1701,7 +1725,7 @@
     return '<button class="item' + (on ? " active" : "") + (picked ? " picked" : "") +
       '" data-id="' + r.id + '"' + (cmpMode ? ' aria-pressed="' + picked + '"' : "") + (on ? ' aria-current="true"' : "") + '>' +
       (window.PayoffUI ? PayoffUI.glyph(r) : "") +
-      '<span class="ib"><span class="nm"><span class="ck"></span>' + (full ? fullName(r) : shortName(r)) + '</span>' +
+      '<span class="ib"><span class="nm"><span class="ck"></span>' + (window.Terms ? Terms.name(full ? fullName(r) : shortName(r), r) : (full ? fullName(r) : shortName(r))) + '</span>' +
       (meta ? '<span class="mt">' + meta + '</span>' : "") + '</span>' +
       '<span class="q">' + qv + '<i>' + ql + '</i></span>' +
     '</button>';

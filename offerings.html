@@ -220,6 +220,9 @@
   .disclaimer { font-size: 12.5px; line-height: 1.55; color: var(--hushed); max-width: 460px; }
 
   .panel-close { display: none; }
+  /* Логотип в открытом на телефоне выпуске: по прямой ссылке клиент видел только
+     «← К списку» и не видел, чей это сайт (22.12.2026) */
+  .panel-logo { display: none; }
   @media (max-width: 920px) {
     .wrap { padding: 0 20px; } .nav-in { padding: 0 20px; }
     .layout { grid-template-columns: 1fr; }
@@ -236,6 +239,8 @@
     .panel { display: none; }
     .panel.open { display: block; position: fixed; inset: 0; z-index: 40; border-radius: 0; overflow-y: auto; }
     /* color обязателен: <button> не наследует цвет, и надпись была системной тёмной по тёмному */
+    .panel.open .panel-logo { display: block; position: absolute; top: 0; right: 0; width: 132px; height: 44px; margin: 14px 18px 0 0;
+      background: url("brand/logo.svg") right center / 104px auto no-repeat; }
     .panel-close { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 14px; background: none; border: 1px solid var(--border); border-radius: 2px; padding: 8px 12px; font-family: var(--f-body); font-size: 13px; cursor: pointer; color: var(--ink); }
   }
   @media (max-width: 860px) {
@@ -741,7 +746,7 @@
       <div class="filters" id="filters"></div>
       <div class="list" id="list"><!-- seo:start --><div class="seo-pre"><p>Выпуски Rumberg на размещении: параметры, документы и порядок подачи заявок.</p><h2>На размещении</h2><ul><li>Pre-IPO Moonshot, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.3 · акции Moonshot, срок 5 лет, ISIN RU000A10CRY8, Размещение с 21.12.2026.</li><li>Медицинские технологии, Биржевая структурная облигация · колл-спред 100–200%, базовый актив — Корзина: Eli Lilly, J&amp;J, IDEXX, Vertex и фонд XLV, срок 3 года, ISIN RU000A10F3V8, Приём заявок до 22.12.2026.</li><li>Pre-IPO Crusoe, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.2 · привилегированные акции Crusoe (серия A), срок 5 лет, ISIN RU000A10CRU6, Размещение с 30.10.2026.</li></ul></div><!-- seo:end --></div>
     </aside>
-    <div class="panel" id="panel"><button class="panel-close" id="close">← К списку</button><div id="panel-body"></div></div>
+    <div class="panel" id="panel"><button class="panel-close" id="close">← К списку</button><a class="panel-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a><div id="panel-body"></div></div>
   </div>
 
   <div class="foot">Параметры приведены по ключевым условиям выпуска (КУВ). Только для квалифицированных инвесторов. Материалы носят информационный характер и не являются офертой или индивидуальной инвестиционной рекомендацией.</div>
@@ -759,6 +764,7 @@
 
 <script src="data/offerings.js?v=srv24"></script>
 <script src="data/harden.js?v=1"></script>
+<script src="terms.js?v=1"></script>
 <script src="share.js?v=9"></script>
 <script src="contact.js?v=12"></script>
 <script>
@@ -779,6 +785,14 @@
   var D = window.OFFERINGS || { items: [] };
   var FAMCOL = { discount: "#5E9B82", protection: "#4F86E6", warrant: "#E0A24A" };
   var fmt2 = v => (Math.round(v * 100) / 100).toString().replace(".", ",");
+  // Расчётный индекс в строке базового актива («Индекс RUMPREIPO.3 · акции Moonshot») —
+  // с подсказкой: код индекса без объяснения ничего не говорит клиенту
+  var IDX_TIP = " — расчётный индекс Rumberg. По его значению считается выплата по облигации; из чего он складывается, написано в ключевых условиях выпуска (КУВ).";
+  function refH(ref, focus) {
+    var h = S.esc(ref);
+    if (!h || !window.Terms) return h;
+    return h.replace(/RUM[A-Z]{3,}(?:\.\d+)?/, function (m) { return Terms.tip(m, m + IDX_TIP, focus); });
+  }
   // family=participation нет в карте — купонный варрант падал в зелёный дисконта.
   // Купонный варрант — тоже варрант, и цвет у него варранта.
   var famCol = o => o.accent || (isDigital(o) ? FAMCOL.warrant : null) || FAMCOL[o.family] || FAMCOL.discount;
@@ -954,7 +968,7 @@
     var td = todayOf(o), pr = td ? td.price : o.price;
     return '<button class="item' + (o.id === selected ? " active" : "") + '"' + (o.id === selected ? ' aria-current="true"' : '') + ' data-id="' + o.id + '" style="--fc:' + c + '">' +
       '<div class="r1"><span class="nm">' + S.esc(o.name) + '</span><span class="pr">' + (pr != null ? fmt2(pr) + '%' : '') + '</span></div>' +
-      '<div class="r2"><span class="sub">' + [S.esc(o.reference), S.esc(o.tenor)].filter(Boolean).join(" · ") + '</span>' +
+      '<div class="r2"><span class="sub">' + [refH(o.reference), S.esc(o.tenor)].filter(Boolean).join(" · ") + '</span>' +
         '<span class="st ' + st + '"><span class="dot"></span>' + (S.esc(o.statusLabel) || (o.status === "live" ? "идёт" : "")) + '</span></div>' +
     '</button>';
   }
@@ -1009,7 +1023,7 @@
     // Базовый актив в форме админки не обязателен, и без охраны в паспорт уезжало
     // «Базовый актив: undefined» — ровно это и показал варрант на CNYRUB 24.08.2026.
     var refLine = [
-      S.esc(o.reference) ? (o.family === "discount" ? "Контрольное лицо: " : "Базовый актив: ") + "<b>" + S.esc(o.reference) + "</b>" : "",
+      S.esc(o.reference) ? (o.family === "discount" ? "Контрольное лицо: " : "Базовый актив: ") + "<b>" + refH(o.reference, true) + "</b>" : "",
       o.serial || "",
     ].filter(Boolean).join(" · ");
     var issuerLine = S.esc(o.issuer) ? '<div class="o-ref">Эмитент: <b>' + S.esc(o.issuer) + '</b></div>' : "";
@@ -1660,7 +1674,7 @@
 
     var allTerms = spec([
       [ "Инструмент", esc(o.kind) ],
-      [ "Базовый актив", esc(o.reference) ],
+      [ "Базовый актив", refH(o.reference, true) ],
       [ "Цена размещения", fmt2(price) + '% номинала — ' + RUB(inv) + ' ₽ за бумагу' ],
       [ "Номинал", RUB(o.nominal) + " " + esc(o.currency) ],
       tr && !t.units ? [ "Выплата", "номинал × изменение индекса" + (t.entryVal ? '; оценка ' + esc(t.asset) + ' на входе — ' + esc(t.entryVal) : '') ]

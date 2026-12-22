@@ -212,6 +212,9 @@
   .kf.active { border-color: rgba(242,243,247,0.4); }
   .item.active { border-left-color: rgba(242,243,247,0.6); }
   .bid.flo b { color: var(--hushed); }
+  /* Подпись перед выпусками с нижней границей котировки: «0,5% мин. Bid» без объяснения
+     читалось как «всё стоит полпроцента» */
+  .flo-h { margin: 0; padding: 12px 12px 8px 15px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 11.5px; line-height: 1.45; color: var(--faint); text-wrap: pretty; }
 </style>
 <script src="metrika.js?v=10" defer></script>
 </head>
@@ -284,6 +287,7 @@
 <script src="data/placements.js?v=1"></script>
 <script src="data/placement_docs.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
+<script src="terms.js?v=1"></script>
 <script src="payoff-ui.js?v=1"></script>
 <script src="contact.js?v=12"></script>
 <script>
@@ -446,7 +450,7 @@
         '<div class="pp-title-row"><div class="pp-title">' + S.esc(i.serial) + '</div>' +
           '<span class="ct-host" id="ct-host"></span></div>' +
         '<div class="pp-sub"><span>' + S.esc(i.isin) + '</span><span class="status ' + (i.matured ? "matured" : "live") + '">' + (i.matured ? "погашен" : "в обращении") + '</span></div>' +
-        (!i.matured && i.bid != null ? '<div class="pp-bid"><span class="lbl">Bid</span><span class="val">' + fmtN(i.bid) + '%</span><span class="u">индикативно · от номинала</span></div>' : '') +
+        (!i.matured && i.bid != null ? '<div class="pp-bid"><span class="lbl">Bid</span><span class="val">' + fmtN(i.bid) + '%</span><span class="u">' + (i.bid <= 0.5 ? "нижняя граница: расчётная цена меньше 0,5% номинала · индикативно" : "индикативно · от номинала") + '</span></div>' : '') +
       '</div>' +
       '<span class="kind-chip" style="color:' + k.fg + ';background:' + k.bg + '">' + k.label + '</span></div>' +
       '<div class="tiles">' +
@@ -650,6 +654,10 @@
   // половины выпусков защита номинала, а динамика актива — не результат по выпуску.
   // Теперь: значок формы выплаты с точкой «где актив сейчас» и Bid; цифра динамики —
   // в паспорте, где рядом защита, страйк и даты.
+  // Нижняя граница котировки (BID_FLOOR в fetch_placements.py) и её объяснение
+  const BID_FLOOR = 0.5;
+  const FLO_TIP = "Минимальный Bid: расчётная цена выкупа меньше 0,5% номинала, поэтому показана нижняя граница — 0,5%. Котировки индикативны.";
+  const FLO_CAP = '<p class="flo-h">Ниже — выпуски, у которых расчётная цена выкупа меньше 0,5% номинала. Показываем нижнюю границу: 0,5%.</p>';
   function itemHTML(i) {
     const sh = plShape(i);
     const prot = (i.payoff || {}).protectionPct;
@@ -658,13 +666,13 @@
     const bidV = i.matured ? "погашен" : bidOk ? fmtN(i.bid) + "%" : "—";
     return '<button class="item' + (i.matured ? " matured" : "") + (i.isin === selected ? " active" : "") +
       '" data-isin="' + i.isin + '" aria-label="' + i.serial + ", " + param + ", ISIN " + i.isin +
-      (bidOk ? ", Bid " + fmtN(i.bid) + "% индикативно" : i.matured ? ", погашен" : ", без котировки") + '">' +
+      (bidOk ? (i.bid <= BID_FLOOR ? ", минимальный Bid " : ", Bid ") + fmtN(i.bid) + "% индикативно" : i.matured ? ", погашен" : ", без котировки") + '">' +
       (window.PayoffUI ? PayoffUI.glyphFn(sh) : "") +
       '<span class="ib"><span class="serial">' + S.esc(i.serial) + '</span>' +
         '<span class="meta"><span class="isin">' + S.esc(i.isin) + '</span> · ' + param + '</span></span>' +
       // 0,5% — нижняя граница котировки (BID_FLOOR в fetch_placements.py): восемь строк
       // подряд «0,5% Bid» читались как «всё стоит полпроцента» (14.12.2026)
-      '<span class="bid' + (bidOk ? (i.bid <= 0.5 ? " flo" : "") : " no") + '"><b>' + bidV + '</b><i>' + (i.matured ? "" : bidOk ? (i.bid <= 0.5 ? "мин. Bid" : "Bid") : "нет Bid") + '</i></span>' +
+      '<span class="bid' + (bidOk ? (i.bid <= 0.5 ? " flo" : "") : " no") + '"><b>' + bidV + '</b><i>' + (i.matured ? "" : bidOk ? (i.bid <= BID_FLOOR ? (window.Terms ? Terms.tip("мин. Bid", FLO_TIP) : "мин. Bid") : "Bid") : "нет Bid") + '</i></span>' +
     '</button>';
   }
 
@@ -683,7 +691,13 @@
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(i);
     });
-    const sorted = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "ru"));
+    // Порядок (22.12.2026): раздел открывался группой, где у всех выпусков нижняя граница
+    // 0,5%. Теперь выше стоит то, у чего есть котировка: группы — по числу выпусков с Bid
+    // выше границы, внутри группы — по Bid. Ничего не скрыто, меняется только порядок.
+    const rank = i => i.matured ? 3 : i.bid == null ? 2 : i.bid > BID_FLOOR ? 0 : 1;
+    const nLive = items => items.filter(i => rank(i) === 0).length;
+    groups.forEach(items => items.sort((a, b) => rank(a) - rank(b) || (b.bid || 0) - (a.bid || 0)));
+    const sorted = [...groups.entries()].sort((a, b) => nLive(b[1]) - nLive(a[1]) || b[1].length - a[1].length || a[0].localeCompare(b[0], "ru"));
     const searching = q.trim().length > 0;
     // Состояние групп задаём ОДИН раз. Раньше открытость первой группы была
     // неявным правилом, и клик по ней сначала добавлял ключ, а следующей строкой
@@ -694,7 +708,8 @@
       const open = searching || openGroups.has(name);
       return '<button class="group-h' + (open ? " open" : "") + '" data-g="' + name.replace(/"/g, "&quot;") + '" aria-expanded="' + open + '">' +
           '<span class="chev">▶</span><span class="name">' + name + '</span><span class="gc">' + items.length + '</span></button>' +
-        '<div class="group-items' + (open ? " open" : "") + '">' + items.map(itemHTML).join("") + '</div>';
+        '<div class="group-items' + (open ? " open" : "") + '">' + items.map((i, k) =>
+          (rank(i) === 1 && (k === 0 || rank(items[k - 1]) !== 1) ? FLO_CAP : "") + itemHTML(i)).join("") + '</div>';
     }).join("") : '<div class="empty-list">Ничего не найдено по запросу.' +
         '<button class="reset-f" id="reset-f" type="button">Сбросить фильтры</button></div>';
 

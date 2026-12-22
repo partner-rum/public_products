@@ -128,6 +128,11 @@
   .calc-o .v { font-family: var(--f-mono); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
   .calc-o .k { font-size: 11px; color: var(--faint); margin-top: 3px; }
   .calc-note { margin-top: 11px; font-size: 11.5px; line-height: 1.45; color: var(--faint); }
+  /* Обратный сценарий рядом с выбранным (та же строка есть в паспорте на доске) */
+  .calc-alt { margin-top: 12px; font-size: 13.5px; line-height: 1.45; color: var(--hushed); }
+  .calc-alt:empty { display: none; }
+  .calc-alt b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .calc-alt b.alt-up { color: var(--up); } .calc-alt b.alt-dn { color: var(--loss); }
   .disclaimer { margin-top: 20px; font-size: 12px; line-height: 1.5; color: var(--faint); }
   /* «Как купить»: три шага от интереса до покупки — те же, что в «Как проходит сделка»
      на company.html, словами клиента. Внизу — сумма входа и кнопка заявки */
@@ -384,6 +389,7 @@
     .calc .calc-o .v { font-size: 32px; font-weight: 500; line-height: 44px; letter-spacing: -0.02em; white-space: nowrap; }
     .calc .calc-o .k { margin: 0; font-size: 13px; color: var(--faint); }
     .calc .calc-o .k::first-letter { text-transform: uppercase; }
+    .calc .calc-alt { flex-basis: 100%; margin: 0; font-size: 15px; }
     .calc .calc-note { flex-basis: 100%; margin: 2px 0 0; max-width: 820px; font-size: 12.5px; }
     .chart-caption { margin-top: 8px; max-width: 820px; }
 
@@ -534,6 +540,7 @@
 
 <script src="data/instruments.js?v=fx8"></script>
 <script src="data/lib.js?v=ax11"></script>
+<script src="terms.js?v=1"></script>
 <script src="payoff-ui.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="contact.js?v=12"></script>
@@ -1193,7 +1200,10 @@
     if (window.Chat && Chat.ask) Chat.ask("Объясните простыми словами, как работает этот продукт и в чём его риск");
   });
   // «·» не начинает строку: перед ним неразрывный пробел (как в заголовке one-pager)
-  document.getElementById("title").textContent = S.displayName(inst).split(" · ").join(String.fromCharCode(160) + "· ");
+  (function () {
+    var nm = S.esc(S.displayName(inst).split(" · ").join(String.fromCharCode(160) + "· "));
+    document.getElementById("title").innerHTML = window.Terms ? Terms.name(nm, inst, true) : nm;
+  })();
   // В превью one-pager открываем тоже превью: продукта ещё нет в каталоге, и
   // обычная ссылка по id привела бы на экран «продукт снят с витрины».
   document.getElementById("onepager-link").href = PREVIEW
@@ -1334,6 +1344,7 @@
       slider +
       '<div class="calc-out"><div class="calc-o"><div class="v" id="calc-payout"></div><div class="k">выплата при погашении</div></div>' +
         '<div class="calc-o"><div class="v" id="calc-net"></div><div class="k">результат</div></div></div>' +
+      '<div class="calc-alt" id="calc-alt"></div>' +
       '<div class="calc-note" id="calc-note"></div>';
   }
   function wireCalc(inst) {
@@ -1341,6 +1352,9 @@
     const move = document.getElementById("calc-move"), mvOut = document.getElementById("calc-mv");
     const payoutEl = document.getElementById("calc-payout"), netEl = document.getElementById("calc-net"), noteEl = document.getElementById("calc-note");
     const prot = inst.protectionPct || 100;
+    // Узел берём здесь, а не в run(): расчёт прошлого продукта ещё доигрывает свою сцену
+    // и иначе писал бы свои цифры в строку нового
+    const altEl = document.getElementById("calc-alt");
     const MAX_AMT = 1e9;
     function run() {
       // Клемп суммы: отрицательное → 0, свыше 1 млрд → 1 млрд, мусор/экспонента → 0.
@@ -1357,6 +1371,19 @@
       const n0 = Math.round(net);
       netEl.textContent = (n0 > 0 ? "+" : n0 < 0 ? "−" : "") + S.fmtInt(Math.abs(n0)) + " ₽";
       netEl.style.color = n0 > 0 ? "var(--up)" : n0 < 0 ? "var(--loss)" : "var(--hushed)";
+      // Обратный сценарий (22.12.2026): расчёт открывается на росте, а падение приходилось
+      // искать ползунком. Та же сумма, тот же продукт, движение с обратным знаком.
+      if (altEl) {
+        const lo = move ? +move.min : 0, hi = move ? +move.max : 0;
+        // Уровень постоянный (±20%, в пределах шкалы): зеркало ползунка мелькало бы цифрами
+        const am = !move ? 0 : m >= 0 ? Math.max(lo, -20) : Math.min(hi, 20);
+        if (!move || am === m || am === 0) altEl.textContent = "";
+        else {
+          const ap = nominal * S.calc.pct(inst, am) / 100, an = Math.round(ap - amount), bkA = S.basketOf(inst);
+          altEl.innerHTML = "А если " + S.esc(bkA.on ? bkA.nom : inst.underlying) + " " + (am > 0 ? "+" : "−") + Math.abs(am) + "%: выплата <b>" + S.fmtInt(Math.round(ap)) +
+            " ₽</b>, результат <b class=\"" + (an > 0 ? "alt-up" : an < 0 ? "alt-dn" : "") + "\">" + (an > 0 ? "+" : an < 0 ? "−" : "") + S.fmtInt(Math.abs(an)) + " ₽</b>";
+        }
+      }
       const be = S.calc.breakeven(inst);
       const bk = S.basketOf(inst), uCalc = bk.on ? bk.gen : inst.underlying;
       if (inst.type === "warrant" && inst.structure === "put") noteEl.textContent = clampNote + "Экспозиция на номинал " + S.fmtInt(Math.round(nominal)) + " ₽ за премию = сумму вложения. Безубыток — при падении " + uCalc + " примерно на " + S.fmtSmart(Math.abs(be)) + "%; выше — выплата не покрывает премию.";
