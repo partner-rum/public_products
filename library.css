@@ -255,7 +255,7 @@
     .wrap { padding: 0 20px; } .nav-in { padding: 0 20px; }
     .principles { grid-template-columns: 1fr; padding-top: 26px; }
     .principle + .principle { border-left: none; border-top: 1px solid var(--border-soft); padding-left: 0; padding-top: 18px; }
-    .layout { grid-template-columns: 1fr; gap: 22px; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
     .toc { position: static; }
     .art-grid { grid-template-columns: 1fr; }
     .trio { grid-template-columns: 1fr; }
