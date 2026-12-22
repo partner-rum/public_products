@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-22 16:32",
+  "updated": "2026-12-22 19:34",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,7 +50,7 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.897,
+      "price": 14.895,
       "ter": 0.2,
       "rate": 13.62
     },
@@ -71,28 +71,28 @@ window.RATES = {
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.129,
+      "price": 20.1285,
       "ter": 0.3,
       "rate": 13.52
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.609,
+      "price": 162.61,
       "ter": 0.3,
       "rate": 13.52
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 184.08,
+      "price": 184.09,
       "ter": 0.69,
       "rate": 13.13
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 170.03,
+      "price": 170.01,
       "ter": 1.15,
       "rate": 12.67
     }
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.12,
-      "rate": 12.78
+      "rate": 13.16
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.79,
-      "rate": 13.6
+      "rate": 13.52
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.08,
-      "rate": 13.79
+      "rate": 13.72
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.4,
-      "rate": 15.11
+      "rate": 15.03
     }
   ],
   "deposits": [
@@ -1171,7 +1171,7 @@ window.RATES = {
     {
       "bank": "ББР Банк",
       "name": "Новая высота",
-      "rate": 13.25,
+      "rate": 13.4,
       "kind": "deposit",
       "termMonths": 5,
       "daysFrom": 91,
@@ -1393,22 +1393,6 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "Банк «Кубань Кредит»",
-      "name": "Пополняемый",
-      "rate": 12.75,
-      "kind": "deposit",
-      "termMonths": 5,
-      "daysFrom": 91,
-      "daysTo": 545,
-      "minAmount": 3000000,
-      "url": "https://finuslugi.ru/vklady/bank_kuban_kredit_popolnyaemyj",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": false,
-      "feature": null
-    },
-    {
       "bank": "Газпромбанк",
       "name": "Новые деньги",
       "rate": 12.7,
@@ -1437,6 +1421,22 @@ window.RATES = {
       "promo": false,
       "floating": false,
       "refill": false,
+      "capitalization": true,
+      "feature": null
+    },
+    {
+      "bank": "ББР Банк",
+      "name": "Активный взлет",
+      "rate": 12.55,
+      "kind": "deposit",
+      "termMonths": 5,
+      "daysFrom": 91,
+      "daysTo": 730,
+      "minAmount": 1500000,
+      "url": "https://finuslugi.ru/vklady/bbr_bank_aktivnyj_vzlet",
+      "promo": false,
+      "floating": false,
+      "refill": true,
       "capitalization": true,
       "feature": null
     },
