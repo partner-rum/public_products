@@ -11,6 +11,28 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Текущие продукты — структурные продукты</title>
+<script>
+/* Телефон: доска и вкладка «Продукты» на главной — один и тот же каталог, но на доске до первого
+   продукта было две трети экрана фильтров, а паспорт повторял карточку другим видом. С телефона
+   ведём туда, где удобно: список — index.html#prod с теми же условиями, «#<id>» — карточка.
+   Доска остаётся по ?full=1 (сравнение двух продуктов), в превью и поисковым роботам. */
+(function () {
+  try {
+    if (!window.matchMedia || !matchMedia("(max-width: 860px)").matches) return;
+    if (/googlebot|google-inspectiontool|bingbot|yandex(?:bot|mobilebot|renderresourcesbot)|duckduckbot|applebot/i.test(navigator.userAgent || "")) return;
+    var q = new URLSearchParams(location.search), id = decodeURIComponent((location.hash || "").slice(1));
+    if (q.has("full") || q.has("cmp") || q.has("preview")) return;
+    var to = new URLSearchParams();
+    if (id) {
+      to.set("id", id); if (q.get("ref")) to.set("ref", q.get("ref"));
+      location.replace("instrument.html?" + to);
+    } else {
+      q.forEach(function (v, k) { to.set(k, v); });
+      location.replace("index.html" + (String(to) ? "?" + to : "") + "#prod");
+    }
+  } catch (e) {}
+})();
+</script>
 <meta name="description" content="Текущие продукты: котировки в процентах от номинала, диаграммы выплат и параметры по каждому инструменту.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rumberg">
@@ -281,7 +303,7 @@
     /* нижний воздух, чтобы последние строки списка прокручивались выше AI-орба (56px @ bottom:20) */
     .wrap { padding: 0 16px 96px; }
     /* пока открыт полноэкранный паспорт — орб (z-300) прячем, иначе он поверх CTA */
-    body:has(.panel-wrap.open) .ca-btn, body:has(.panel-wrap.open) .ca-panel { display: none; }
+    body:has(.panel-wrap.open) .ca-btn { display: none; }
     .layout { grid-template-columns: 1fr; }
     .aside { position: static; max-height: none; }
     .list { max-height: none; }
@@ -558,9 +580,10 @@
 <script src="data/harden.js?v=1"></script>
 <script src="data/morning.js?v=1"></script>
 <script src="terms.js?v=1"></script>
-<script src="payoff-ui.js?v=2"></script>
-<script src="share.js?v=9"></script>
-<script src="contact.js?v=12"></script>
+<script src="payoff-ui.js?v=3"></script>
+<script src="sheet.js?v=1"></script>
+<script src="share.js?v=10"></script>
+<script src="contact.js?v=13"></script>
 <script>
   const S = window.SITE;
   // Охрана данных: не доехал data/lib.js или data/instruments.js — страница
@@ -2035,9 +2058,9 @@
     wave();
   })();
 </script>
-<script src="chat.js?v=37"></script>
-<script src="search.js?v=9"></script>
-<script src="nav-about.js?v=10"></script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=10"></script>
+<script src="nav-about.js?v=11"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>

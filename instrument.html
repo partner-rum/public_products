@@ -323,6 +323,46 @@
        за правый край на 320 и делало страницу шире экрана */
     #ct-host-b .ct-menu { max-width: calc(100vw - 52px); }
   }
+  /* ── Верх карточки на телефоне (23.12.2026): название повторялось трижды — в h1, плашке и
+     подзаголовке, — и график начинался под сгибом. Теперь тип крупно, под ним актив и срок,
+     цифра со своей подписью в строку; график целиком на первом экране */
+  .calc-chips, .more { display: none; }
+  @media (max-width: 760px) {
+    .wrap { padding-top: 2px; }
+    .head { gap: 0; margin-top: 8px !important; margin-bottom: 14px; }
+    .head > div:first-child { width: 100%; }
+    .title-row { margin-bottom: 0; }
+    h1 { font-size: 26px; line-height: 1.15; width: 100%; }
+    h1 .t-sep { display: none; }
+    h1 .t2 { display: block; margin-top: 5px; font-family: var(--f-body); font-size: 16.5px; font-weight: 400; letter-spacing: 0; line-height: 1.35; color: rgba(242,243,247,.78); }
+    .badge { display: none; }
+    .subtitle { margin-top: 5px; font-size: 14px; color: var(--hushed); }
+    .subtitle[hidden] { display: none; }
+    .quote-block { margin-top: 10px; flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+    .quote-big { font-size: 40px; line-height: 1.1; }
+    .quote-sub { font-size: 13.5px; color: var(--hushed); }
+    .actions { margin-top: 12px; }
+    .actions .ct-btn, .actions .sh-btn, .actions .btn-pdf { height: 68px; min-height: 68px !important; padding: 8px 4px 7px; gap: 6px; }
+    .grid .panel { padding-top: 14px; }
+    /* Сумма: подпись над полем, поле во всю ширину, под ним — касанием */
+    .calc .calc-row:first-child { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+    .calc .calc-row:first-child .calc-input { width: 100%; height: 48px; text-align: left; font-size: 18px; }
+    .calc-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
+    .calc-chips button { min-height: 44px; padding: 0 2px; border: 1px solid var(--border-soft); border-radius: 2px; background: none; color: var(--hushed); font-family: var(--f-body); font-size: 13.5px; white-space: nowrap; cursor: pointer; }
+    .calc-chips button[aria-pressed="true"] { background: #F2F3F7; border-color: #F2F3F7; color: #191A2F; font-weight: 600; }
+    /* Ползунок хода актива — во всю ширину и с дорожкой под палец */
+    .calc .calc-row:not(:first-child) { flex-wrap: wrap; gap: 4px 14px; }
+    .calc .calc-row:not(:first-child) .calc-l { width: 100%; font-size: 14px; }
+    .calc .calc-range { max-width: none; width: 100%; height: 36px; margin: 0; }
+    .more { display: block; }
+    .more[hidden] { display: none; }
+    .mr { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 9px 0; border-top: 1px solid var(--border-soft); color: var(--ink); }
+    .more h2 + .mr { border-top: 0; }
+    .mr .pu-gl { flex: none; width: 40px; height: 40px; }
+    .mr-t { flex: 1; min-width: 0; } .mr-t b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; } .mr small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--hushed); }
+    .mr-v { flex: none; text-align: right; } .mr-v b { font-family: var(--f-mono); font-size: 15px; font-weight: 500; }
+    .mr-all { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 6px; border: 1px solid var(--border); border-radius: 2px; font-size: 14.5px; font-weight: 500; }
+  }
   @media (max-width: 360px) {
     .calc-out { grid-template-columns: 1fr; }
     .metric .v { font-size: 13.5px; }
@@ -525,6 +565,8 @@
     <div class="buy-foot"><span class="buy-sum" id="buy-sum"></span><span class="ct-host" id="ct-host-b"></span></div>
   </div>
 
+  <div class="section more" id="more" hidden></div>
+
   <div class="disclaimer" id="disclaimer"></div>
 
 </div>
@@ -541,10 +583,11 @@
 <script src="data/instruments.js?v=fx8"></script>
 <script src="data/lib.js?v=ax12"></script>
 <script src="terms.js?v=1"></script>
-<script src="payoff-ui.js?v=2"></script>
+<script src="payoff-ui.js?v=3"></script>
 <script src="data/harden.js?v=1"></script>
-<script src="contact.js?v=12"></script>
-<script src="share.js?v=9"></script>
+<script src="sheet.js?v=1"></script>
+<script src="contact.js?v=13"></script>
+<script src="share.js?v=10"></script>
 <script src="intro.js?v=8"></script>
 <script>
   const S = window.SITE;
@@ -1201,8 +1244,11 @@
   });
   // «·» не начинает строку: перед ним неразрывный пробел (как в заголовке one-pager)
   (function () {
-    var nm = S.esc(S.displayName(inst).split(" · ").join(String.fromCharCode(160) + "· "));
-    document.getElementById("title").innerHTML = window.Terms ? Terms.name(nm, inst, true) : nm;
+    var pts = S.displayName(inst).split(" · "), nb = String.fromCharCode(160) + "· ";
+    var one = S.esc(pts[0]), two = S.esc(pts.slice(1).join(nb));
+    if (window.Terms) { one = Terms.name(one, inst, true); if (two) two = Terms.name(two, inst, true); }
+    // На телефоне .t-sep скрыт, а .t2 — своя строка: «Защита капитала» / «Сбербанк · 1 год»
+    document.getElementById("title").innerHTML = one + (two ? '<span class="t-sep">' + nb + '</span><span class="t2">' + two + "</span>" : "");
   })();
   // В превью one-pager открываем тоже превью: продукта ещё нет в каталоге, и
   // обычная ссылка по id привела бы на экран «продукт снят с витрины».
@@ -1264,6 +1310,31 @@
       if (!show) mbar.querySelectorAll(".ct.open,.sh.open").forEach(function (x) { x.classList.remove("open"); });
     }).observe(document.querySelector(".actions"));
   }
+  // Пришли по ссылке на один продукт — дальше идти было некуда. Внизу — соседи: тот же актив,
+  // нет таких — тот же тип. Адрес тот же, что у строк списка; «назад» вернёт сюда
+  if (PHONE && !PREVIEW) (function () {
+    const all = S.INSTRUMENTS.filter((r) => r.id !== inst.id && r.quote != null);
+    let same = all.filter((r) => r.underlying === inst.underlying), by = "u";
+    if (!same.length) {
+      // Активов таких больше нет (корзины) — тот же тип: сначала тоже корзины, тот же класс и близкий срок
+      const bk0 = S.basketOf(inst).on, y0 = S.tenorYears(inst);
+      const far = (r) => (S.basketOf(r).on === bk0 ? 0 : 4) + (r.cls === inst.cls ? 0 : 2) + Math.min(1.9, Math.abs(S.tenorYears(r) - y0));
+      same = all.filter((r) => r.type === inst.type).sort((a, b) => far(a) - far(b)); by = "t";
+    }
+    if (!same.length) return;
+    // Сначала другие типы: рядом с защитой капитала полезнее варрант, чем ещё одна защита
+    if (by === "u") same.sort((a, b) => (a.type === inst.type) - (b.type === inst.type));
+    const host = document.getElementById("more"), top = same.slice(0, 4), bkU = S.basketOf(inst);
+    const NB = String.fromCharCode(160), glue = (t) => t.replace(/(\d) (год|лет|мес)/g, "$1" + NB + "$2").replace(/(CALL|PUT|ОФЗ|CS) (\d)/g, "$1" + NB + "$2");
+    const kindOf = (r) => S.basketOf(r).on && by === "t" ? r.underlying.split(/\s*\/\s*/).join(", ") : "";
+    const nameOf = (r) => { const p = S.displayName(r).split(" · "); return by === "u" ? p.filter((x) => inst.underlying.indexOf(x) < 0 || !x).join(" · ") : S.displayName(r); };
+    host.innerHTML = "<h2>" + (by === "u" ? "Ещё на " + (bkU.on ? "эту корзину" : S.esc(inst.underlying.replace(/\s*\([^)]*\)$/, ""))) : "Похожие продукты") + "</h2>" + top.map((r) => {
+      const h = PU.hero(r);
+      return '<a class="mr" href="instrument.html?id=' + encodeURIComponent(r.id) + '">' + PU.glyph(r) + '<span class="mr-t"><b>' + S.esc(glue(nameOf(r))) + "</b><small>" + (kindOf(r) ? S.esc(kindOf(r)) + "<br>" : "") + PU.fromRub(PU.entry(r)) +
+        '</small></span><span class="mr-v"><b>' + S.fmtSmart(h.v) + "%</b><small>" + h.label.split(" · ")[0].replace(/ (участия|в росте|капитала)$/, "") + "</small></span></a>";
+    }).join("") + (same.length > top.length && by === "u" && !bkU.on ? '<a class="mr-all" href="board.html?q=' + encodeURIComponent(inst.underlying.replace(/\s*\([^)]*\)$/, "")) + '">Все ' + (same.length + 1) + ' на этот актив</a>' : "");
+    host.hidden = false;
+  })();
   if (PREVIEW) {
     document.title = "ПРЕВЬЮ · " + document.title;
     var pvb = document.createElement("div");
@@ -1275,6 +1346,11 @@
   }
   document.getElementById("badge").textContent = content.badge;
   document.getElementById("subtitle").textContent = content.subtitle;
+  if (PHONE) {
+    const bkP = S.basketOf(inst), sb = document.getElementById("subtitle");
+    if (bkP.on && S.displayName(inst).indexOf(inst.underlying) < 0) sb.textContent = "В корзине: " + inst.underlying;
+    else sb.hidden = true;
+  }
   // Главная цифра — та, за которой продукт покупают (Карточка 2.0, 01.12.2026).
   // Раньше крупно стояла котировка, и у защиты капитала это было «100%», хотя
   // продаёт её участие в росте. Та же логика, что у figure() на главной и у нижней
@@ -1332,6 +1408,14 @@
     S.LEGAL.iir + " Котировки индикативны. Пример расчёта иллюстративный, без учёта комиссий и налогов. Продукт доступен только квалифицированным инвесторам.";
 
   // --- Калькулятор выплаты (математика — в data/lib.js S.calc, общая с доской) ---
+  // Суммы одним касанием (телефон): минимальный вход и три круглые суммы больше него
+  function sumChips(p0) {
+    if (!PHONE) return "";
+    const more = [1e5, 2.5e5, 5e5, 1e6, 3e6, 5e6, 1e7, 3e7, 5e7, 1e8, 3e8, 5e8].filter((x) => x > p0 * 1.2).slice(0, 3);
+    const lab = (v) => v >= 1e6 ? String(Math.round(v / 1e5) / 10).replace(".", ",") + " млн" : Math.round(v / 1000) + " тыс";
+    return '<div class="calc-chips" role="group" aria-label="Сумма">' + [p0].concat(more).map((v, i) =>
+      '<button type="button" data-sum="' + v + '" aria-pressed="' + (i === 0) + '">' + lab(v) + "</button>").join("") + "</div>";
+  }
   function calcInner(inst) {
     const nom0 = inst.minNom || 1000000;
     const atPar = S.isAtPar(inst);   // вход по номиналу, не по премии (общий предикат в lib.js)
@@ -1341,6 +1425,7 @@
       '<input class="calc-range" id="calc-move" type="range" min="' + cfg.min + '" max="' + cfg.max + '" value="' + cfg.val + '" step="1" aria-label="Сценарий по базовому активу"></div>' : '';
     return '<div class="calc-row"><label class="calc-l" for="calc-amt">Сумма вложения, ₽</label>' +
         '<input class="calc-input" id="calc-amt" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="' + S.fmtInt(price0) + '"></div>' +
+      sumChips(price0) +
       slider +
       '<div class="calc-out"><div class="calc-o"><div class="v" id="calc-payout"></div><div class="k">выплата при погашении</div></div>' +
         '<div class="calc-o"><div class="v" id="calc-net"></div><div class="k">результат</div></div></div>' +
@@ -1397,6 +1482,12 @@
       else noteEl.textContent = clampNote + "Номинал " + S.fmtInt(Math.round(nominal)) + " ₽. При погашении — 100% номинала (если нет кредитного события). Доход зафиксирован дисконтом.";
     }
     amt.addEventListener("input", run);
+    const chips = document.querySelector(".calc-chips");
+    if (chips) {
+      const mark = () => { const n = String(amt.value).replace(/[^0-9]/g, ""); chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sum === n))); };
+      chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; amt.value = S.fmtInt(+b.dataset.sum); run(); mark(); });
+      amt.addEventListener("input", mark);
+    }
     // Сумма с разрядами («1 000 000»): поле текстовое, при уходе из него — переформатируем
     amt.addEventListener("blur", function () { const n = parseFloat(String(amt.value).split(" ").join("").split(String.fromCharCode(160)).join("").replace(",", ".")); if (isFinite(n) && n >= 0) amt.value = S.fmtInt(Math.min(n, MAX_AMT)); });
     if (move) move.addEventListener("input", run);
@@ -1447,9 +1538,9 @@
   setMode("payoff");
   }
 </script>
-<script src="chat.js?v=37"></script>
-<script src="search.js?v=9"></script>
-<script src="nav-about.js?v=10"></script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=10"></script>
+<script src="nav-about.js?v=11"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>

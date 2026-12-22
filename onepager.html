@@ -265,10 +265,17 @@
      снимает со слайда жёсткие 960×540, из-за которых лист на телефоне был
      нечитаемым эскизом. Печать этот блок не трогает: он screen-only. */
   @media screen and (max-width: 760px) {
-    .toolbar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 14px; }
-    .toolbar .sp { display: none; }
-    .toolbar .tb-hint { display: none; }   /* диалога печати на телефоне нет */
-    .toolbar a, .toolbar button { min-height: 44px; }
+    /* Одна строка вместо двух: четыре кнопки занимали пятую часть экрана над листом. «Обсудить»
+       есть на карточке, откуда лист открывают; «Поделиться» — значком */
+    .toolbar { gap: 8px; height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0 14px; }
+    .toolbar .tb-hint, .toolbar .ct-host { display: none; }   /* диалога печати на телефоне нет */
+    .toolbar button { min-height: 44px; }
+    .toolbar #back-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 6px; color: #F06E08; font-size: 16px; font-weight: 500; white-space: nowrap; }
+    .toolbar #back-link::before { content: ""; width: 9px; height: 9px; margin-left: 4px; border-left: 2.2px solid currentColor; border-bottom: 2.2px solid currentColor; transform: rotate(45deg); }
+    .toolbar .sh-host { margin: 0 !important; }
+    .toolbar .sh-btn { width: 46px; padding: 0; justify-content: center; gap: 0; font-size: 0; }
+    .toolbar .sh-btn svg { width: 20px; height: 20px; }
+    .toolbar .btn-print { padding: 0 14px; font-size: 14px; line-height: 1.2; }
     body { overflow-x: hidden; }
     #deck { padding: 0 14px 28px; }
     .slide {
@@ -319,7 +326,7 @@
   <span class="tb-hint" style="font-size:12px;color:#8B90A8">Если PDF без цвета — включите «Фоновая графика» в диалоге печати</span>
   <span class="ct-host" id="ct-host" style="margin-right:8px"></span>
   <span class="sh-host" id="sh-host" style="margin-right:4px"></span>
-  <button class="btn-print" id="btn-pdf" type="button">Сохранить как PDF</button>
+  <button class="btn-print" id="btn-pdf" type="button">Сохранить PDF</button>
 </div>
 
 <div id="deck"></div>
@@ -327,8 +334,9 @@
 <script src="data/instruments.js?v=fx8"></script>
 <script src="data/lib.js?v=ax12"></script>
 <script src="data/offerings.js?v=srv24"></script>
-<script src="share.js?v=9"></script>
-<script src="contact.js?v=12"></script>
+<script src="sheet.js?v=1"></script>
+<script src="share.js?v=10"></script>
+<script src="contact.js?v=13"></script>
 <script>
   const S = window.SITE;
   // Логотип Rumberg Capital — КОПИЯ путей из brand/logo.svg (при смене логотипа
@@ -621,7 +629,15 @@
     : "Расчёт в валюте базового актива — изменение курса рубля к ней не учтено.";
 
   document.title = "One-pager — " + name;
-  { const bl = document.getElementById("back-link"); bl.href = backHref; bl.textContent = backText; }
+  { const bl = document.getElementById("back-link"); bl.href = backHref; bl.textContent = backText;
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      bl.textContent = backText.replace(/^← К (\S)/, function (m, c) { return c.toUpperCase(); }).replace("Инструменту", "Продукт").replace("Размещению", "Выпуск").replace("Доске", "Продукты");
+      if (inst.id && !inst.chat && !offering) bl.href = "instrument.html?id=" + encodeURIComponent(inst.id);
+      // Пришли с карточки — это шаг назад, а не ещё одна её копия в истории
+      bl.addEventListener("click", function (e) {
+        try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (x) {}
+      });
+    } }
 
   // У расчёта из чата дата листа — день РАСЧЁТА: котировка действует на момент
   // расчёта, и лист, открытый через неделю, не должен выдавать её за сегодняшнюю.

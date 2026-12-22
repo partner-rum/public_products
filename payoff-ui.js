@@ -220,17 +220,30 @@
       setMove(g.move((e.clientX - rc.left) / k));
     }
     function took() { if (run) run.stop(); if (opt.onUser) opt.onUser(); }
+    // Палец: прокрутка страницы, начатая на графике, сценарий не трогает. Точка идёт за пальцем
+    // после явного движения вбок, короткий тап — ставит её под палец
+    var tp = null;
     el.onpointerdown = function (e) {
       if (!active()) return;
+      if (e.pointerType === "touch") { tp = { x: e.clientX, y: e.clientY }; return; }
       took(); drag = true;
       try { el.setPointerCapture(e.pointerId); } catch (x) {}
       at(e);
     };
     el.onpointermove = function (e) {
       if (!active()) return;
+      if (tp && !drag) {
+        var dx = Math.abs(e.clientX - tp.x), dy = Math.abs(e.clientY - tp.y);
+        if (dx < 6 || dx <= dy) return;
+        drag = true; try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      }
       if (drag || (desk && e.pointerType === "mouse")) { took(); at(e); }
     };
-    el.onpointerup = el.onpointercancel = function () { drag = false; };
+    el.onpointerup = function (e) {
+      if (tp && !drag && active() && Math.abs(e.clientX - tp.x) < 6 && Math.abs(e.clientY - tp.y) < 6) { took(); at(e); }
+      drag = false; tp = null;
+    };
+    el.onpointercancel = function () { drag = false; tp = null; };
     if (desk) {
       el.tabIndex = 0;
       el.setAttribute("role", "slider");

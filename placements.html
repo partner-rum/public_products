@@ -168,7 +168,7 @@
     /* нижний воздух, чтобы последние строки списка прокручивались выше AI-орба */
     .wrap { padding: 0 16px 96px; }
     /* пока открыт полноэкранный паспорт — орб (z-300) прячем, иначе он поверх CTA */
-    body:has(.panel-wrap.open) .ca-btn, body:has(.panel-wrap.open) .ca-panel { display: none; }
+    body:has(.panel-wrap.open) .ca-btn { display: none; }
     .layout { grid-template-columns: 1fr; }
     .aside { position: static; max-height: none; }
     /* Два скролл-контекста внутри скроллящейся страницы: список жил в 60dvh
@@ -188,8 +188,26 @@
   }
   /* Узкий экран: три плитки паспорта не помещаются (дата погашения в моно —
      ~124px), уходят в 2 колонки; третья переносится на второй ряд */
+  .pp-docs { display: none; }
+  /* ── Паспорт на телефоне (23.12.2026): без рамки в рамке, три плитки в ряд, документы сверху;
+     шапка и нижняя панель — issue-phone.js */
+  @media (max-width: 900px) {
+    .panel-wrap { padding: 0 16px 104px; overscroll-behavior: contain; }
+    .panel-wrap .ip-top { margin: 0 -16px 14px; }
+    .panel-wrap .panel { padding: 0; border: 0; background: none; }
+    .pp-title { font-size: 23px; }
+    .pp-sub { font-size: 14px; }
+    .pp-docs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pp-docs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 2px; font-size: 14.5px; font-weight: 500; }
+    .pp-docs a::before { content: ""; width: 14px; height: 16px; background: var(--solar); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M1 1h7.5L13 5.5V15H1zM8.5 1v4.5H13' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M1 1h7.5L13 5.5V15H1zM8.5 1v4.5H13' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+    .sec .h { font-size: 13px; }
+    .kv, .asset-line { font-size: 14.5px; padding: 10px 0; }
+  }
   @media (max-width: 430px) {
-    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .tile { padding: 11px 10px; background: var(--card); }
+    .tile .v { font-size: clamp(12px, 3.7vw, 15px); letter-spacing: -.02em; white-space: nowrap; }
+    .tile .k { font-size: 11.5px; line-height: 1.3; }
   }
   /* ══ ВЫПУСКИ — стенд 01.12.2026 (пункт 8 разбора дизайна) ══
      Строка: значок формы выплаты с точкой «где актив сейчас» (payoff-ui.js), серия,
@@ -269,7 +287,7 @@
          где это полноэкранный оверлей. На широком панель постоянно видна рядом
          со списком, и «модальность» была бы ложью: остальная страница доступна. -->
     <div class="panel-wrap" id="panel-wrap" aria-label="Паспорт выпуска">
-      <button class="panel-close" id="panel-close">← К списку</button>
+      <button class="panel-close" id="panel-close">К списку</button>
       <div class="panel" id="panel"><div class="placeholder">Выберите выпуск в списке слева</div></div>
       <div class="disclaimer">Информация предназначена только для квалифицированных инвесторов и носит справочный характер. Не является офертой и не является индивидуальной инвестиционной рекомендацией. Полные условия — в эмиссионной документации.</div>
     </div>
@@ -290,8 +308,11 @@
 <script src="data/placement_docs.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="terms.js?v=1"></script>
-<script src="payoff-ui.js?v=2"></script>
-<script src="contact.js?v=12"></script>
+<script src="payoff-ui.js?v=3"></script>
+<script src="sheet.js?v=1"></script>
+<script src="issue-phone.js?v=1"></script>
+<script src="share.js?v=10"></script>
+<script src="contact.js?v=13"></script>
 <script>
   const S = window.SITE;
   // Без охраны страница умирала целиком: не доехал data/placements.js — скрипт
@@ -448,11 +469,16 @@
           '<span>' + S.esc(d.name) + '</span></a>').join("") + '</div>'
       : '';
 
+    // Документы — самое частое, за чем открывают размещённый выпуск, а стояли последними. На
+    // телефоне они ещё и строкой под названием: «КУВ», «КИД»
+    const docQ = docs.length ? '<div class="pp-docs">' + docs.map(d => { const m = String(d.name).match(/\(([А-ЯA-Z]{2,5})\)/);
+      return '<a href="' + S.esc(d.file) + '" target="_blank" rel="noopener">' + S.esc(m ? m[1] : d.name) + '</a>'; }).join("") + '</div>' : '';
     return '<div class="pp-top"><div>' +
         '<div class="pp-title-row"><div class="pp-title">' + S.esc(i.serial) + '</div>' +
-          '<span class="ct-host" id="ct-host"></span></div>' +
-        '<div class="pp-sub"><span>' + S.esc(i.isin) + '</span><span class="status ' + (i.matured ? "matured" : "live") + '">' + (i.matured ? "погашен" : "в обращении") + '</span></div>' +
+          '<span class="ct-host ip-dup" id="ct-host"></span></div>' +
+        '<div class="pp-sub"><span>' + (window.IssuePhone ? IssuePhone.isin(i.isin) : S.esc(i.isin)) + '</span><span class="status ' + (i.matured ? "matured" : "live") + '">' + (i.matured ? "погашен" : "в обращении") + '</span></div>' +
         (!i.matured && i.bid != null ? '<div class="pp-bid"><span class="lbl">Bid</span><span class="val">' + fmtN(i.bid) + '%</span><span class="u">' + (i.bid <= 0.5 ? "нижняя граница: расчётная цена меньше 0,5% номинала · индикативно" : "индикативно · от номинала") + '</span></div>' : '') +
+        docQ +
       '</div>' +
       '<span class="kind-chip" style="color:' + k.fg + ';background:' + k.bg + '">' + k.label + '</span></div>' +
       '<div class="tiles">' +
@@ -511,6 +537,8 @@
   window.addEventListener("hashchange", () => {
     const h = decodeURIComponent(location.hash.slice(1));
     if (!h || h === selected) return;
+    // «Назад» из выпуска возвращает адрес прошлой строки — это закрытие, а не просьба открыть её
+    if (window.IssuePhone && IssuePhone.justClosed()) return;
     const i = issues.find(x => x.isin === h);
     if (!i) return;
     if (i.matured && !showMatured) {
@@ -523,17 +551,20 @@
     select(h, true);
   });
 
-  function select(isin, fromUser) {
+  function select(isin, fromUser, tap) {
     selected = isin;
     const i = issues.find(x => x.isin === isin);
     if (!i) return;
+    const phone = window.matchMedia("(max-width: 900px)").matches;
+    if (tap && phone && window.IssuePhone) IssuePhone.push(isin);
     const srl = document.getElementById("sr-live");
     if (srl) srl.textContent = "Выбран выпуск: " + i.serial;
     document.getElementById("panel").innerHTML = passportHTML(i);
     // Заявка по конкретному выпуску: в контекст уходят ISIN и, если есть, Bid —
     // на этой странице возникает «хочу добрать/продать», а формы тут не было (A.1).
+    var bidTxt = "";
     if (window.Contact) {
-      var bidTxt = (!i.matured && i.bid != null) ? ", текущий Bid " + fmtN(i.bid) + "% (индикативно)" : "";
+      bidTxt = (!i.matured && i.bid != null) ? ", текущий Bid " + fmtN(i.bid) + "% (индикативно)" : "";
       Contact.attach(document.getElementById("ct-host"), {
         title: i.serial + " · ISIN " + i.isin + bidTxt,
         url: location.href.split("#")[0] + "#" + isin,
@@ -545,8 +576,18 @@
       el.classList.toggle("active", el.getAttribute("data-isin") === isin));
     history.replaceState(null, "", "#" + isin);
     // Мобильный оверлей — только по явному действию пользователя
-    if (fromUser && window.matchMedia("(max-width: 900px)").matches) {
+    if (fromUser && phone) {
       openOverlay();
+      if (window.IssuePhone) {
+        const bid = !i.matured && i.bid != null, url = location.origin + "/placements.html#" + isin;
+        IssuePhone.show({
+          over: document.getElementById("panel-wrap"), close: document.getElementById("panel-close"), title: i.serial, isin: i.isin,
+          fig: bid ? [fmtN(i.bid) + "%", "Bid · индикативно", "g"] : [i.matured ? "Погашен" : fmtD(i.maturity), i.matured ? fmtD(i.maturity) : "погашение"],
+          contact: { title: i.serial + " · ISIN " + i.isin + bidTxt, url: url, id: i.isin, label: "Обсудить", head: "Обсудить выпуск", short: i.serial },
+          share: { url: url, title: i.serial, name: i.serial, params: [["ISIN", i.isin], ["Базовый актив", assetOf(i)], ["Погашение", fmtD(i.maturity)]] },
+          onBack: hideOverlay
+        });
+      }
     }
   }
 
@@ -562,9 +603,14 @@
     w.setAttribute("role", "dialog");
     w.setAttribute("aria-modal", "true");
     const back = document.getElementById("panel-close");
-    if (back) back.focus();
+    if (back) try { back.focus({ preventScroll: true, focusVisible: false }); } catch (e) { back.focus(); }
   }
   function closeOverlay() {
+    const w0 = document.getElementById("panel-wrap");
+    if (window.IssuePhone && w0 && w0.classList.contains("open")) IssuePhone.close();
+    hideOverlay();
+  }
+  function hideOverlay() {
     const w = document.getElementById("panel-wrap");
     if (!w || !w.classList.contains("open")) return;
     w.classList.remove("open");
@@ -741,7 +787,7 @@
       render();
     });
     document.querySelectorAll(".item").forEach(el =>
-      el.addEventListener("click", () => select(el.getAttribute("data-isin"), true)));
+      el.addEventListener("click", () => select(el.getAttribute("data-isin"), true, true)));
 
     // Авто-выбор первого видимого выпуска (без открытия мобильного оверлея)
     if (list.length && (!selected || !list.some(i => i.isin === selected))) {
@@ -809,11 +855,11 @@
   if (selected) select(selected, !!hash);
   // Открыли выпуск по ссылке с другой страницы сайта — кнопка возвращает туда
   // (search.js подпишет «← Выпуски» и сделает шаг назад)
-  if (selected && hash) document.getElementById("panel-close").setAttribute("data-back", "← {}");
+  if (selected && hash) document.getElementById("panel-close").setAttribute("data-back", "{}");
 </script>
-<script src="chat.js?v=37"></script>
-<script src="search.js?v=9"></script>
-<script src="nav-about.js?v=10"></script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=10"></script>
+<script src="nav-about.js?v=11"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>

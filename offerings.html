@@ -700,8 +700,21 @@
     .hb-l span { font-size: 11.5px; }
     .hb-v { font-size: 13px; }
   }
-  @media (max-width: 900px) {
-    .panel.landing.open .panel-close { -webkit-backdrop-filter: none; backdrop-filter: none; background: #191A2F; }
+  /* ── Выпуск на телефоне (23.12.2026): шапка и нижняя панель — issue-phone.js; условия —
+     в два столбца: шесть строк во всю ширину занимали полтора экрана */
+  @media (max-width: 920px) {
+    .panel.open, .panel.landing.open { padding: 0 16px 104px; overscroll-behavior: contain; }
+    .panel.open .ip-top { margin: 0 -16px 12px; }
+    .panel.open .panel-logo { display: none; }
+  }
+  @media (max-width: 720px) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+    .fc { padding: 15px 0 13px; }
+    .fc .v { font-size: 22px; overflow: visible; }
+    .fc.lg .v { font-size: 16px; font-size: min(22px, 9.7cqi); line-height: 22px; }
+    .fc .k { margin-top: 8px; font-size: 13.5px; line-height: 1.3; }
+    .fc .d { font-size: 12.5px; line-height: 1.45; }
+    .lh-cta .o-doc-btn { min-height: 44px; font-size: 14px; padding: 8px 14px; }
   }
 
   /* Лендинг и один оранжевый (14.12.2026) */
@@ -757,7 +770,7 @@
       <div class="filters" id="filters"></div>
       <div class="list" id="list"><!-- seo:start --><div class="seo-pre"><p>Выпуски Rumberg на размещении: параметры, документы и порядок подачи заявок.</p><h2>На размещении</h2><ul><li>Pre-IPO Moonshot, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.3 · акции Moonshot, срок 5 лет, ISIN RU000A10CRY8, Размещение с 21.12.2026.</li><li>Медицинские технологии, Биржевая структурная облигация · колл-спред 100–200%, базовый актив — Корзина: Eli Lilly, J&amp;J, IDEXX, Vertex и фонд XLV, срок 3 года, ISIN RU000A10F3V8, Приём заявок до 22.12.2026.</li><li>Pre-IPO Crusoe, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.2 · привилегированные акции Crusoe (серия A), срок 5 лет, ISIN RU000A10CRU6, Размещение с 30.10.2026.</li></ul></div><!-- seo:end --></div>
     </aside>
-    <div class="panel" id="panel"><button class="panel-close" id="close">← К списку</button><a class="panel-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a><div id="panel-body"></div></div>
+    <div class="panel" id="panel"><button class="panel-close" id="close">К списку</button><a class="panel-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a><div id="panel-body"></div></div>
   </div>
 
   <div class="foot">Параметры приведены по ключевым условиям выпуска (КУВ). Только для квалифицированных инвесторов. Материалы носят информационный характер и не являются офертой или индивидуальной инвестиционной рекомендацией.</div>
@@ -776,8 +789,10 @@
 <script src="data/offerings.js?v=srv24"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="terms.js?v=1"></script>
-<script src="share.js?v=9"></script>
-<script src="contact.js?v=12"></script>
+<script src="sheet.js?v=1"></script>
+<script src="issue-phone.js?v=1"></script>
+<script src="share.js?v=10"></script>
+<script src="contact.js?v=13"></script>
 <script>
 (function () {
   "use strict";
@@ -937,6 +952,8 @@
   // date и time по МСК). Сейлз обновляет их из админки без одобрения. Дата не
   // сегодняшняя — подписываем её, а не «сегодня»: вчерашняя цена не должна
   // выглядеть сегодняшней.
+  // ISIN — кнопкой: касание или щелчок копирует номер (issue-phone.js)
+  function isinBtn(v) { return v ? (window.IssuePhone ? IssuePhone.isin(v) : esc(v)) : ""; }
   function todayOf(o) {
     var t = o && o.today;
     if (!t || !(Number(t.price) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(t.date || ""))) return null;
@@ -1012,7 +1029,7 @@
       ? "Выпуск, который мы размещаем сейчас: параметры, профиль выплаты и материалы."
       : "Выпуски, которые мы размещаем сейчас или готовим к размещению. Выберите выпуск в списке — параметры, профиль выплаты и материалы.";
     document.querySelectorAll(".fbtn").forEach(b => b.addEventListener("click", () => { filter = b.getAttribute("data-f"); renderList(); }));
-    document.querySelectorAll(".item").forEach(el => el.addEventListener("click", () => select(el.getAttribute("data-id"), true)));
+    document.querySelectorAll(".item").forEach(el => el.addEventListener("click", () => select(el.getAttribute("data-id"), true, true)));
     if (list.length && !list.some(o => o.id === selected)) select(list[0].id, false);
   }
 
@@ -1035,7 +1052,7 @@
     if (o.fx) tiles += tile(o.fx, "валюта");
     if (o.placement) tiles += tile(o.placement, o.placementLabel || "старт размещения");
     if (o.maturity) tiles += tile(o.maturity, "дата погашения");
-    if (o.isin) tiles += tile(o.isin, "ISIN");
+    if (o.isin) tiles += tile(isinBtn(o.isin), "ISIN");
     if (o.venue) tiles += tile(o.venue, "площадка");
     // Базовый актив в форме админки не обязателен, и без охраны в паспорт уезжало
     // «Базовый актив: undefined» — ровно это и показал варрант на CNYRUB 24.08.2026.
@@ -1108,7 +1125,7 @@
     return '<div class="o-kind">' + S.esc(o.kind) + '</div>' +
       '<div class="o-top"><div><h2 class="o-name">' + S.esc(o.name) + '</h2>' +
         (refLine ? '<div class="o-ref">' + refLine + '</div>' : "") + issuerLine + partnerLine + '</div>' +
-        '<div class="o-top-right">' + badge + '<div class="o-actions"><span id="o-ct-host"></span>' + topDocBtns + opBtn + '<span id="o-sh-host"></span></div></div></div>' +
+        '<div class="o-top-right">' + badge + '<div class="o-actions"><span id="o-ct-host" class="ip-dup"></span>' + topDocBtns + opBtn + '<span id="o-sh-host" class="ip-dup"></span></div></div></div>' +
       '<div class="o-teaser">' + S.esc(o.teaser) + '</div>' +
       '<div class="tiles">' + tiles + '</div>' +
       '<div class="o-grid"><div>' +
@@ -1581,7 +1598,7 @@
         '<h2 class="lh-name">' + esc(o.name) + '</h2>' +
         (o.lead ? '<p class="lh-lead">' + esc(o.lead) + '</p>' : '') +
         lhKeys(o) +
-        '<div class="lh-cta"><span id="o-ct-host"></span><a class="o-doc-btn" href="#terms">Условия ↓</a><span id="o-sh-host"></span></div>' +
+        '<div class="lh-cta"><span id="o-ct-host" class="ip-dup"></span><a class="o-doc-btn" href="#terms">Условия ↓</a><span id="o-sh-host" class="ip-dup"></span></div>' +
       '</div>' + media + '</div></section>';
 
     // ── ЗАЧЕМ: три тезиса рынка с цифрой каждый. Цифры — из презентации партнёра,
@@ -1606,7 +1623,7 @@
       [ tenorTxt(o.tenor), 'срок', 'погашение ' + esc(o.maturity) + (t.ipo ? '; ориентир IPO — ' + esc(t.ipo) : '') ],
       o.minBuy ? [ esc(o.minBuy), 'порог входа', esc(o.venue || "") ]
         : [ esc(o.placement || ""), (o.placementLabel || 'размещение'), esc(o.venue || "") ],
-      [ esc(o.isin || ""), 'ISIN', 'у любого брокера — по этому коду' ],
+      [ isinBtn(o.isin), 'ISIN', 'у любого брокера — по этому коду' ],
       [ (o.kidRisk ? esc(o.kidRisk) + ' из 7' : 'нет'), o.kidRisk ? 'уровень риска по КИД' : 'защиты капитала',
         'защиты капитала нет: выплата падает вместе с оценкой ' + esc(t.asset) + ', вплоть до нуля', 'loss' ],
     ] : [
@@ -1614,16 +1631,16 @@
       [ fmt2(cap) + '%', 'потолок выплаты', 'от номинала: до ' + fmt2(Math.round((100 + capMax) / 10) / 10) + '× на вложенное*', 'hi' ],
       [ tenorTxt(o.tenor), 'срок', 'погашение ' + esc(o.maturity) ],
       [ esc(o.placement || ""), (o.placementLabel || 'приём заявок'), esc(o.venue || "") + (o.minBuy ? ', ' + esc(o.minBuy) : '') ],
-      [ esc(o.isin || ""), 'ISIN', 'у любого брокера — по этому коду' ],
+      [ isinBtn(o.isin), 'ISIN', 'у любого брокера — по этому коду' ],
       [ '0 ₽', 'если корзина не выросла', 'выплаты нет, вложенные ' + RUB(inv) + ' ₽ теряются', 'loss' ],
     ];
     var termsSec = sec("Условия", "",
       todayHTML(o) +
-      '<div class="facts">' + facts.map(f => '<div class="fc' + (f[3] ? ' ' + f[3] : '') + '"><div class="v">' + f[0] + '</div>' +
+      '<div class="facts">' + facts.map(f => '<div class="fc' + (f[3] ? ' ' + f[3] : '') + (String(f[0]).replace(/<[^>]+>/g, "").length > 9 ? ' lg' : '') + '"><div class="v">' + f[0] + '</div>' +
         '<div class="k">' + f[1] + '</div><div class="d">' + f[2] + '</div></div>').join("") + '</div>' +
       '<p class="src">' + (tr ? esc(t.note || "")
         : '* До валютной переоценки и спреда 3%: выплата пересчитывается по курсу ЦБ USD/RUB. Как считается — в деталях ниже.') + '</p>' +
-      '<div class="lh-cta terms-cta"><span id="o-ct-host2"></span>' + docBtns + '</div>', "", "terms");
+      '<div class="lh-cta terms-cta"><span id="o-ct-host2" class="ip-dup"></span>' + docBtns + '</div>', "", "terms");
 
     // ── ДЕТАЛИ: всё остальное, свёрнуто.
     var fml = o.formula ? (Array.isArray(o.formula) ? o.formula : [o.formula]) : [];
@@ -1705,7 +1722,7 @@
       o.fx ? [ "Валюта расчёта", esc(o.fx) ] : null,
       o.minBuy ? [ "Минимальная покупка", esc(o.minBuy).replace(/^покупка /, "") ] : null,
       o.venue ? [ "Где купить", esc(o.venue) ] : null,
-      o.isin ? [ "ISIN", esc(o.isin) ] : null,
+      o.isin ? [ "ISIN", isinBtn(o.isin) ] : null,
       o.serial ? [ "Серия", esc(o.serial) ] : null,
       o.issuer ? [ "Эмитент", esc(o.issuer) + (o.regnum ? '<span class="dim"> · рег. номер ' + esc(o.regnum) + '</span>' : '') ] : null,
       (o.dealers && o.dealers.length) ? [ "Дилеры-ориентиры", o.dealers.map(esc).join(" · "), "", "full" ] : null,
@@ -1746,9 +1763,12 @@
     return hero + whySec + termsSec + detailsSec + end;
   }
 
-  function select(id, fromUser) {
+  function select(id, fromUser, tap) {
     var o = D.items.find(x => x.id === id);
     if (!o) return;
+    var phone = window.matchMedia("(max-width: 920px)").matches, solo = document.querySelector(".layout").classList.contains("solo");
+    // Открыли из списка на телефоне — своя запись истории: «назад» закроет выпуск, а не уведёт с сайта
+    if (tap && phone && !solo && window.IssuePhone) IssuePhone.push(id);
     selected = id;
     var panel = document.getElementById("panel");
     panel.style.setProperty("--fc", famCol(o));
@@ -1788,10 +1808,21 @@
     // панель становилась отдельной прокруткой (overflow-y:auto) высотой почти во всю
     // страницу: по ссылке offerings#<id> из Telegram она прокручивалась на пару сотен
     // пикселей и упиралась, а страницу под ней ptr.js тянуть не даёт (overscroll none).
-    var solo = document.querySelector(".layout").classList.contains("solo");
-    if (fromUser && !solo && window.matchMedia("(max-width: 920px)").matches) panel.classList.add("open");
+    var over = fromUser && !solo && phone;
+    if (over) panel.classList.add("open");
+    if (phone && window.IssuePhone && (over || solo)) {
+      var td = todayOf(o), px = td ? td.price : o.price, nomR = Number(o.nominal) || 1000;
+      IssuePhone.show({
+        over: over ? panel : null, close: document.getElementById("close"), title: o.name, isin: o.isin,
+        fig: [px != null ? fmtPx(px) + "%" : "", (td ? (td.fresh ? "сегодня" : "на " + td.dm) : "цена") + (px != null ? " · " + Math.round(nomR * px / 100).toLocaleString("ru-RU") + " ₽" : "")],
+        contact: { title: o.name, url: location.origin + "/offerings#" + o.id, id: o.id, label: "Обсудить", head: "Обсудить выпуск" },
+        share: { url: location.origin + "/p/" + encodeURIComponent(o.id) + ".html", title: o.name, name: o.name },
+        onBack: function () { panel.classList.remove("open"); }
+      });
+    }
   }
-  document.getElementById("close").addEventListener("click", () => document.getElementById("panel").classList.remove("open"));
+  function fmtPx(v) { return String(Math.round(Number(v) * 100) / 100).replace(".", ","); }
+  document.getElementById("close").addEventListener("click", () => { if (window.IssuePhone) IssuePhone.close(); document.getElementById("panel").classList.remove("open"); });
 
   // Стартовый выпуск берём ДО renderList: авто-выбор первого видимого делает
   // history.replaceState и перезаписал бы hash. Затем возвращаем выбор на целевой —
@@ -1806,12 +1837,12 @@
   if (startId) select(startId, true);  // true — открыть паспорт-оверлей на мобиле
   // Открыли выпуск по ссылке с другой страницы сайта — кнопка возвращает туда
   // (search.js подпишет «← Выпуски» и сделает шаг назад); список — на той странице
-  if (startId) document.getElementById("close").setAttribute("data-back", "← {}");
+  if (startId) document.getElementById("close").setAttribute("data-back", "{}");
 })();
 </script>
-<script src="chat.js?v=37"></script>
-<script src="search.js?v=9"></script>
-<script src="nav-about.js?v=10"></script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=10"></script>
+<script src="nav-about.js?v=11"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>

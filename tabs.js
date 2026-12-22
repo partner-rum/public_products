@@ -209,13 +209,36 @@
       return k ? '<small class="tg-fqt" data-term="' + k + '" data-id="' + esc(r.id) + '" role="button" tabindex="0" title="Что значит «' + esc(f.n) + '»">' + esc(f.n) + "</small>"
         : "<small>" + esc(f.n) + "</small>";
     }
+    // Крупно — базовый актив: список просматривают по нему («где Сбер, где золото»), а тип внутри
+    // группы у всех один. У корзины вместо «худшая из корзины» — её состав: три пары продуктов
+    // назывались одинаково, «CALL 100 · худшая из корзины · 3 года» (23.12.2026)
+    var ASSET = { USDRUB: "Доллар к рублю", CNYRUB: "Юань к рублю" };
+    var KIND = { protection: "Защита капитала", autocall: "Автоколл", booster: "Бустер", discount: "Дисконтная облигация", revconv: "Реверс-конвертибл" };
+    function rowName(r) {
+      var u = String(r.underlying || ""), parts = String(r.name || "").split(" · "), head = parts[0] || "";
+      var bk = window.SITE && SITE.basketOf ? SITE.basketOf(r) : { on: false };
+      var tick = (u.match(/\(([^)]+)\)\s*$/) || [])[1] || "", asset = ASSET[u] || u.replace(/\s*\([^)]*\)\s*$/, "").replace(/^ОФЗ-/, "ОФЗ ");
+      var kind = KIND[r.type] || head;
+      if (r.type === "warrant") kind = r.strike2 && r.structure !== "put" ? "Колл-спред " + (r.strike || 100) + "–" + r.strike2 : "Варрант " + (r.structure === "put" ? "PUT " : "CALL ") + (r.strike || 100);
+      // Остаток имени: то, чего нет ни в активе, ни в типе, ни в сроке («до +50%», «с переоценкой по курсу»)
+      var rest = parts.slice(1).filter(function (p) {
+        return p && p !== r.tenor && p !== asset && p !== u && p !== tick && !/корзин/i.test(p) && !/^ОФЗ/.test(p);
+      });
+      if (bk.on) {
+        var list = u.split(/\s*\/\s*/).join(", "), theme = r.type === "autocall" && rest.length ? rest.shift() : "";
+        asset = theme || list;
+        if (theme) rest.unshift(list);
+        rest.push(bk.avg ? "по среднему" : "по худшей");
+      }
+      return { asset: asset || head, sub: [kind].concat(rest, r.tenor ? [r.tenor] : []).join(" · ").replace(/(CALL|PUT|ОФЗ|спред) (\d)/g, "$1\u00a0$2").replace(/(\d) (год|лет|мес)/g, "$1\u00a0$2"), bk: bk.on };
+    }
     function prodRow(r) {
-      var f = figure(r), nm = pname(r), sum = fromRub(entryRub(r));
+      var f = figure(r), rn = rowName(r), nm = { head: rn.asset, rest: rn.sub }, sum = fromRub(entryRub(r));
       if (ROWS_B) return '<li><a class="tg-row" href="instrument.html?id=' + encodeURIComponent(r.id) + '">' + glyph(r) +
         '<span class="tg-tx"><span class="tg-nm">' + esc(nm.head) + '</span><span class="tg-sb">' + esc(nm.rest) + "</span></span>" +
         '<span class="tg-fig"><b>' + esc(f.v) + "</b>" + termTag(r, f) + (sum ? '<small class="tg-in2">' + sum + "</small>" : "") + "</span></a></li>";
       return '<li><a class="tg-row" href="instrument.html?id=' + encodeURIComponent(r.id) + '">' + glyph(r) +
-        '<span class="tg-tx"><span class="tg-nm">' + esc(nm.head) + '</span><span class="tg-sb">' + esc(nm.rest) + (sum ? '<span class="tg-in">' + sum + "</span>" : "") + "</span></span>" +
+        '<span class="tg-tx"><span class="tg-nm' + (rn.bk ? " tg-nm2" : "") + '">' + esc(nm.head) + '</span><span class="tg-sb">' + esc(nm.rest) + (sum ? '<span class="tg-in">' + sum + "</span>" : "") + "</span></span>" +
         '<span class="tg-fig"><b>' + esc(f.v) + "</b>" + termTag(r, f) + "</span></a></li>";
     }
     // Избранное: ☆ в карточке продукта кладёт id в localStorage (so_fav) — список наверху «Продуктов»
@@ -343,7 +366,7 @@
     function finishQuiz() {
       var a = QZ.a, from = S.cur;
       S.prod.pick = { y: a.y || "any", g: a.g || "any", c: a.c.slice() };
-      S.prod.q = ""; S.prod.type = "all"; S.prod.cls = "all";
+      S.prod.q = ""; S.prod.type = "all"; S.prod.cls = "all"; S.prod.y = "all"; S.prod.ord = "type";
       closeQuiz(true);
       save();
       // Запись опроса заменяем разделом «Продукты»: «назад» с выдачи ведёт туда, откуда открыли опрос
@@ -411,7 +434,8 @@
         var t0 = Date.parse(x.issueStart), t1 = Date.parse(x.maturity), f = (Date.parse(TODAY) - t0) / (t1 - t0);
         if (isFinite(f)) prog = '<span class="tg-term" aria-hidden="true"><i style="width:' + Math.round(Math.max(0.02, Math.min(1, f)) * 100) + '%"></i></span>';
       }
-      return '<li><a class="tg-row" href="placements.html#' + esc(x.isin) + '"><span class="tg-tx"><span class="tg-nm">' + esc(x.name) + '</span><span class="tg-sb"><span class="tg-isn">' + esc(x.isin) + "</span> · " + (live ? "до " + dmy(x.maturity) : "погашен") + "</span>" + prog + "</span>" + fig + "</a></li>";
+      var ua = (x.basket || []).map(function (b) { return NICE[b.n] || b.n; }), uas = ua.length > 3 ? ua.slice(0, 3).join(", ") + " и ещё " + (ua.length - 3) : ua.join(", ");
+      return '<li><a class="tg-row" href="placements.html#' + esc(x.isin) + '"><span class="tg-tx"><span class="tg-nm">' + esc(x.name) + '</span><span class="tg-sb"><span class="tg-isn">' + esc(x.isin) + "</span> · " + (live ? "до " + dmy(x.maturity) : "погашен") + (uas ? '<span class="tg-ua">' + esc(uas) + "</span>" : "") + "</span>" + prog + "</span>" + fig + "</a></li>";
     }
     function anyBid() { return ((window.PLACEMENTS_DATA || {}).issues || []).some(function (x) { return x.bid != null && x.maturity >= TODAY; }); }
     // Жизненный цикл размещения полосой (Dribbble: Packsy — «Варшава ●—◎—○ Париж» с датами на
@@ -449,7 +473,7 @@
 
     // ── Состояние: живёт в sessionStorage, «Назад» из карточки возвращает туда же ──
     var KEY = "so_tabs_v1";
-    var S = { cur: "home", prod: { type: "all", q: "" }, mkt: { seg: "sum" }, iss: { seg: "live", q: "" }, y: {} };
+    var S = { cur: "home", prod: { type: "all", q: "", y: "all", ord: "type" }, mkt: { seg: "sum" }, iss: { seg: "live", q: "" }, y: {} };
     try { var saved = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (saved && saved.prod) S = Object.assign(S, saved); } catch (e) {}
     // Пришли по ссылке или набрали адрес — вводная. «Назад» из карточки и обновление
     // страницы (back_forward / reload) возвращают в ту вкладку и на то место, где был
@@ -495,9 +519,9 @@
     function prodList(limit) {
       var budget = limit || Infinity, used = 0;
       var q = S.prod.q.trim().toLowerCase();
-      var cl = S.prod.cls || "all", pk = S.prod.pick;
+      var cl = S.prod.cls || "all", pk = S.prod.pick, yr = S.prod.y || "all", ord = S.prod.ord || "type";
       var list = INSTR.filter(function (r) {
-        return (pk ? pickHit(r, pk) : (S.prod.type === "all" || r.type === S.prod.type) && (cl === "all" || r.cls === cl)) &&
+        return (pk ? pickHit(r, pk) : (S.prod.type === "all" || r.type === S.prod.type) && (cl === "all" || r.cls === cl) && (yr === "all" || yb(r) === yr)) &&
           (!q || (r.name + " " + r.underlying + " " + r.cls + " " + clsLabel(r.cls)).toLowerCase().indexOf(q) >= 0);
       });
       // Выпуски — по ISIN, серии и названию: клиент присылает ISIN, и набрать его в этом же
@@ -511,7 +535,7 @@
         return plWait ? '<p class="tg-wait">Ищу среди выпусков…</p>' : '<p class="tg-note">Ничего не нашлось. Попробуйте «Сбер», «ОФЗ», «защита» или ISIN выпуска.</p>';
       }
       var out = "";
-      if (S.prod.type === "all" && cl === "all" && !q && !pk) {
+      if (S.prod.type === "all" && cl === "all" && yr === "all" && ord === "type" && !q && !pk) {
         // Избранное — наверху, раньше продуктов дня: это то, что человек отметил сам
         var fav = favList();
         if (fav.length) { out += '<h2 class="tg-cap">Избранное · ' + fav.length + '</h2><ul class="tg-list">' + fav.map(prodRow).join("") + "</ul>"; used += fav.length; }
@@ -519,7 +543,13 @@
         // «Дня» — только при сегодняшнем обзоре; раньше — «Актуальные» с датой, как на доске
         if (day.length) { out += '<h2 class="tg-cap">' + (daysAgo(window.MORNING.date) === 0 ? "Продукты дня" : "Актуальные продукты · обзор " + dmy(window.MORNING.date).slice(0, 5)) + '</h2><ul class="tg-list">' + day.map(prodRow).join("") + "</ul>"; used += day.length; }
       }
-      ORDER.forEach(function (t) {
+      // Порядок «от меньшей суммы» и «от короткого срока» — одним списком, без групп по типам
+      if (ord !== "type" && list.length) {
+        var key = ord === "sum" ? function (r) { return entryRub(r) || 1e15; } : function (r) { return window.SITE && SITE.tenorYears ? SITE.tenorYears(r) : 99; };
+        var flat = list.slice().sort(function (a, b) { return key(a) - key(b) || entryRub(a) - entryRub(b); });
+        used = Math.min(budget, flat.length);
+        out += '<h2 class="tg-cap">' + (ord === "sum" ? "От меньшей суммы входа" : "От короткого срока") + " · " + flat.length + '</h2><ul class="tg-list">' + flat.slice(0, used).map(prodRow).join("") + "</ul>";
+      } else ORDER.forEach(function (t) {
         if (used >= budget) return;
         var g = list.filter(function (r) { return r.type === t; });
         if (!g.length) return;
@@ -528,7 +558,7 @@
       });
       if (used >= budget && budget < list.length) return out;
       return out + issGroups(iss) + '<p class="tg-note">' + (pk ? "Подбор — фильтр по условиям, которые вы выбрали, а не рекомендация. " : "") +
-        'Котировки индикативные. Сравнение и фильтры — на <a href="board.html">полной доске</a>.</p>';
+        'Котировки индикативные. Сравнить два продукта — на <a href="board.html?full=1">полной доске</a>.</p>';
     }
     // Класс базового актива — так клиент и ищет: «на Сбер», «на золото», «на Китай».
     // Тип выплаты (варрант, автоколл) — наш язык, он вторым рядом и группами списка
@@ -545,14 +575,29 @@
     function viewProd() {
       var cl = S.prod.cls || "all";
       // Счётчики одного ряда — с учётом выбора в другом: число на кнопке = сколько откроется
-      var byCls = {}, byType = {}, nType = 0, nCls = 0;
+      var yr = S.prod.y || "all", ord = S.prod.ord || "type";
+      var byCls = {}, byType = {}, byY = {}, nType = 0, nCls = 0, nY = 0;
       INSTR.forEach(function (r) {
-        if (S.prod.type === "all" || r.type === S.prod.type) { byCls[r.cls] = (byCls[r.cls] || 0) + 1; nType++; }
-        if (cl === "all" || r.cls === cl) { byType[r.type] = (byType[r.type] || 0) + 1; nCls++; }
+        var oy = yr === "all" || yb(r) === yr, ot = S.prod.type === "all" || r.type === S.prod.type, oc = cl === "all" || r.cls === cl;
+        if (ot && oy) { byCls[r.cls] = (byCls[r.cls] || 0) + 1; nType++; }
+        if (oc && oy) { byType[r.type] = (byType[r.type] || 0) + 1; nCls++; }
+        if (oc && ot) { byY[yb(r)] = (byY[yb(r)] || 0) + 1; nY++; }
       });
       var classes = CLS_ORDER.concat(Object.keys(byCls).filter(function (k) { return CLS_ORDER.indexOf(k) < 0; }));
       var assets = chipRow("Базовый актив", "data-cls", cl, [["all", "Все активы", nType]].concat(classes.map(function (k) { return [k, clsLabel(k), byCls[k] || 0]; })));
-      var types = chipRow("Тип продукта", "data-type", S.prod.type, [["all", "Все типы", nCls]].concat(ORDER.map(function (t) { return [t, TYPE[t], byType[t] || 0]; })));
+      // Тип, срок и порядок — системными списками: на телефоне это родное колесо выбора, и весь
+      // ряд виден сразу. Прежний ряд из девяти кнопок типов листался вбок, срока и порядка не было
+      function sel(id, label, cur, def, opts) {
+        var now = opts.filter(function (o) { return o[0] === cur; })[0] || opts[0];
+        // Видна подпись, сам список лежит поверх прозрачным с кеглем 16: меньше — и айфон при
+        // касании увеличивал бы всю страницу
+        return '<label class="tg-sel' + (cur !== def ? " on" : "") + '"><span aria-hidden="true">' + esc(now[3] || now[1]) + '</span><select id="' + id + '" aria-label="' + label + '">' + opts.filter(function (o) { return o[0] === def || o[0] === cur || o[2] !== 0; }).map(function (o) {
+          return '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + ">" + esc(o[1]) + (o[2] ? " · " + o[2] : "") + "</option>"; }).join("") + "</select></label>";
+      }
+      var types = '<div class="tg-sels">' +
+        sel("tg-f-type", "Тип продукта", S.prod.type, "all", [["all", "Все типы"]].concat(ORDER.map(function (t) { return [t, TYPE[t], byType[t] || 0]; }))) +
+        sel("tg-f-y", "Срок", yr, "all", [["all", "Любой срок", undefined, "Срок"]].concat(QY.map(function (o) { return [o[0], o[2].charAt(0).toUpperCase() + o[2].slice(1), byY[o[0]] || 0]; }))) +
+        sel("tg-f-ord", "Порядок", ord, "type", [["type", "По типам"], ["sum", "Сначала меньше сумма", undefined, "Меньше сумма"], ["term", "Сначала короче срок", undefined, "Короче срок"]]) + "</div>";
       // После опроса вместо рядов фильтров — строка подбора: что выбрано, сколько нашлось
       if (S.prod.pick) {
         assets = '<div class="tg-pickbar"><span class="t"><b>Ваш подбор · ' + nProd(pickN(S.prod.pick)) + "</b><small>" + esc(pickText(S.prod.pick)) + "</small></span>" +
@@ -561,7 +606,7 @@
         types = "";
       }
       return frame("Продукты", '<label class="tg-srch">' + svg("search", 18) + '<input id="tg-q" type="search" placeholder="Сбер, ОФЗ, золото, ISIN…" value="' + esc(S.prod.q) + '" enterkeyhint="search" aria-label="Поиск продуктов и выпусков"></label>' + assets,
-        '<p class="tg-sub">Оформляем под клиента через менеджера. Сумма входа — в\u00a0каждой строке.</p>') +
+        '<p class="tg-sub">Оформляем под клиента через менеджера</p>') +
         '<div class="tg-pad"><div class="tg-types">' + types + '</div><div id="tg-plist">' + prodList(LIMIT) + "</div></div>";
     }
 
@@ -911,7 +956,7 @@
         // Из читалки — сразу в «Продукты»: запись читалки заменяем разделом, «назад» вернёт в «Рынок»
         e.preventDefault();
         closeRd(true); save();
-        S.prod.q = pq.getAttribute("data-pq"); S.prod.cls = pq.getAttribute("data-pc") || "all"; S.prod.type = "all"; S.prod.pick = null; S.y.prod = 0;
+        S.prod.q = pq.getAttribute("data-pq"); S.prod.cls = pq.getAttribute("data-pc") || "all"; S.prod.type = "all"; S.prod.pick = null; S.prod.y = "all"; S.prod.ord = "type"; S.y.prod = 0;
         hist({ tg: "prod", d: H.d, from: "mkt" }, true);
         S.cur = "prod"; render(false, 0, true); tabs(); save();
         return;
@@ -1539,7 +1584,7 @@
       var y0 = window.scrollY, target = keepScroll ? y0 : (y || 0);
       // Неполный список — только когда смотрим сверху весь каталог: при возврате
       // на сохранённую прокрутку нужен целиком, иначе некуда встать
-      var partial = S.cur === "prod" && !target && !S.prod.q && S.prod.type === "all" && (S.prod.cls || "all") === "all";
+      var partial = S.cur === "prod" && !target && !S.prod.q && S.prod.type === "all" && (S.prod.cls || "all") === "all" && (S.prod.y || "all") === "all";
       LIMIT = partial ? 22 : 0;
       var html = VIEWS[S.cur]();
       LIMIT = 0;
@@ -1676,7 +1721,7 @@
       var rtm = e.target.closest("[data-rtsum]");
       if (rtm) { RT_SUM = +rtm.getAttribute("data-rtsum"); try { sessionStorage.setItem("so_rt_sum", RT_SUM); } catch (er) {} rtDone(); return; }
       var ptp = e.target.closest("[data-pt]");
-      if (ptp) { e.preventDefault(); S.prod.type = ptp.getAttribute("data-pt"); S.prod.cls = "all"; S.prod.q = ""; S.prod.pick = null; S.y.prod = 0; go("prod"); return; }
+      if (ptp) { e.preventDefault(); S.prod.type = ptp.getAttribute("data-pt"); S.prod.cls = "all"; S.prod.q = ""; S.prod.pick = null; S.prod.y = "all"; S.prod.ord = "type"; S.y.prod = 0; go("prod"); return; }
       // Сводка: вкладка новостей, «Все новости», «Из чего складывается», день дивидендов
       var snt = e.target.closest("[data-snto]");
       if (snt) { carTo("sn", +snt.getAttribute("data-snto")); return; }
@@ -1692,7 +1737,7 @@
       if (e.target.closest("[data-unpick]")) { e.preventDefault(); S.prod.pick = null; render(true); save(); return; }
       // Продукты на бумагу из сводки: открываем «Продукты» с поиском по ней
       var pq = e.target.closest("[data-pq]");
-      if (pq) { e.preventDefault(); S.prod.q = pq.getAttribute("data-pq"); S.prod.cls = pq.getAttribute("data-pc") || "Акции РФ"; S.prod.type = "all"; S.prod.pick = null; S.y.prod = 0; go("prod"); return; }
+      if (pq) { e.preventDefault(); S.prod.q = pq.getAttribute("data-pq"); S.prod.cls = pq.getAttribute("data-pc") || "Акции РФ"; S.prod.type = "all"; S.prod.pick = null; S.prod.y = "all"; S.prod.ord = "type"; S.y.prod = 0; go("prod"); return; }
       var to = e.target.closest("[data-go]");
       if (to) { e.preventDefault(); go(to.getAttribute("data-go")); return; }
       var b = e.target.closest("[data-seg]");
@@ -1701,6 +1746,13 @@
       if (c) { S.prod.type = c.getAttribute("data-type"); render(true); save(); return; }
       var k = e.target.closest("[data-cls]");
       if (k) { S.prod.cls = k.getAttribute("data-cls"); render(true); save(); }
+    });
+    app.addEventListener("change", function (e) {
+      var id = e.target.id, v = e.target.value;
+      if (id !== "tg-f-type" && id !== "tg-f-y" && id !== "tg-f-ord") return;
+      S.prod[id === "tg-f-type" ? "type" : id === "tg-f-y" ? "y" : "ord"] = v;
+      render(true); save();
+      document.getElementById("tg-live").textContent = "Найдено: " + lastCount;
     });
     nav.addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (b) go(b.getAttribute("data-t")); });
     window.addEventListener("pagehide", save);
@@ -1728,6 +1780,16 @@
     else {
       var h0 = (location.hash || "").slice(1);
       if (VIEWS[h0]) S.cur = h0;
+      if (h0 === "prod") try {
+        var qp = new URLSearchParams(location.search), qt = qp.get("type"), qc = qp.get("cls"), qq = qp.get("q");
+        if (qt || qc || qq) {
+          S.prod = { type: ORDER.indexOf(qt) >= 0 ? qt : "all", cls: qc && INSTR.some(function (r) { return r.cls === qc; }) ? qc : "all", q: qq || "", y: "all", ord: "type" };
+          S.y.prod = 0;
+          // Условия перешли в состояние — в адресе оставляем только метку сейлза и прочее чужое
+          ["type", "cls", "q"].forEach(function (k) { qp.delete(k); });
+          history.replaceState(history.state, "", location.pathname + (String(qp) ? "?" + qp : "") + "#prod");
+        }
+      } catch (e) {}
       if (S.cur === "more") S.cur = "home";   // «Ещё» теперь внизу вводной: старые ссылки #more и сохранённое состояние
       if (!VIEWS[S.cur]) S.cur = "home";
     }

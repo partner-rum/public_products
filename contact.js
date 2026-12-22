@@ -57,6 +57,23 @@ window.Contact = (function () {
     '.ct-toast{position:absolute;left:0;top:calc(100% + 10px);z-index:71;max-width:302px;display:inline-flex;align-items:center;gap:8px;font-size:13px;line-height:1.35;color:#55C08A;background:rgba(85,192,138,0.14);border:1px solid rgba(85,192,138,0.35);border-radius:2px;padding:10px 14px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}' +
     '.ct-toast.on{opacity:1;transform:none}' +
     '.ct-toast.err{color:#E0705A;background:rgba(224,112,90,0.14);border-color:rgba(224,112,90,0.4)}' +
+    // На телефоне содержимое живёт в листе снизу (sheet.js): строки крупнее, «кто вы» — в один тап
+    '.rs .ct-menu{position:static;width:auto;max-width:none;opacity:1;visibility:visible;transform:none;pointer-events:auto;background:none;border:0;padding:0;box-shadow:none;transition:none}' +
+    '.rs .ct-lead{display:none}' +
+    '.rs .ct-mi{min-height:54px;padding:10px 14px;font-size:16px;font-weight:500;margin-bottom:10px;background:rgba(255,255,255,0.06)}' +
+    '.rs .ct-mi .ic{width:34px;height:34px}' +
+    '.rs .ct-sep{margin:14px 0 14px;font-size:13px}' +
+    '.rs .ct-form{gap:10px}' +
+    '.rs .ct-inp{padding:13px 14px;min-height:50px}' +
+    '.rs .ct-err{font-size:13.5px;margin:0}' +
+    '.rs .ct-send{min-height:52px;font-size:16px;margin-top:4px}' +
+    '.rs .ct-done .dh{font-size:16px;line-height:1.45}.rs .ct-done .da{min-height:52px;font-size:16px}' +
+    '.ct-segs{display:none}' +
+    '.rs .ct-segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}' +
+    '.rs .ct-form .ct-sel{display:none}' +
+    '.ct-seg{min-height:50px;padding:6px 4px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:2px;color:rgba(242,243,247,0.86);font-family:inherit;font-size:14px;line-height:1.2;cursor:pointer}' +
+    '.ct-seg[aria-pressed="true"]{background:#F2F3F7;border-color:#F2F3F7;color:#191A2F;font-weight:600}' +
+    '.ct-segs.invalid .ct-seg{border-color:rgba(224,112,90,0.7)}' +
     '@media print{.ct{display:none !important}}';
 
   var injected = false;
@@ -93,6 +110,12 @@ window.Contact = (function () {
         tgRow + waRow +
         '<div class="ct-sep"><span>' + sepText + '</span></div>' +
         '<form class="ct-form" novalidate>' +
+          // То же, что список ниже: на телефоне три кнопки вместо трёх тапов по списку
+          '<div class="ct-segs" role="group" aria-label="Кто вы">' +
+            '<button type="button" class="ct-seg" data-seg="Частный инвестор" aria-pressed="false">Частный инвестор</button>' +
+            '<button type="button" class="ct-seg" data-seg="Финансовый институт" aria-pressed="false">Фин. институт</button>' +
+            '<button type="button" class="ct-seg" data-seg="Агент" aria-pressed="false">Агент</button>' +
+          '</div>' +
           '<select class="ct-inp ct-sel" name="segment" required aria-label="Кто вы">' +
             '<option value="" disabled selected>Кто вы? (обязательно)</option>' +
             '<option value="Частный инвестор">Частный инвестор</option>' +
@@ -119,7 +142,19 @@ window.Contact = (function () {
         tMsg = wrap.querySelector(".ct-tmsg"),
         form = wrap.querySelector(".ct-form"),
         errEl = wrap.querySelector(".ct-err"),
-        sendBtn = wrap.querySelector(".ct-send");
+        sendBtn = wrap.querySelector(".ct-send"),
+        segs = wrap.querySelector(".ct-segs"),
+        segSel = form.querySelector('[name="segment"]');
+
+    // «Кто вы» помним на этом устройстве: повторная заявка — на один тап короче. Имя и контакт не храним
+    function paintSeg() { segs.querySelectorAll(".ct-seg").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-seg") === segSel.value)); }); }
+    segs.addEventListener("click", function (e) {
+      var b = e.target.closest(".ct-seg"); if (!b) return;
+      segSel.value = b.getAttribute("data-seg"); paintSeg(); clearErr();
+      try { localStorage.setItem("so_seg", segSel.value); } catch (x) {}
+    });
+    try { var was = localStorage.getItem("so_seg"); if (was) { segSel.value = was; if (segSel.selectedIndex < 0) segSel.selectedIndex = 0; } } catch (x) {}
+    paintSeg();
 
     var toastTimer = null;
     function showToast(ok, text) {
@@ -143,10 +178,12 @@ window.Contact = (function () {
     function clearErr() {
       errEl.textContent = "";
       form.querySelectorAll(".ct-inp").forEach(function (el) { el.classList.remove("invalid"); el.removeAttribute("aria-invalid"); });
+      segs.classList.remove("invalid");
     }
     function showErr(field, msg) {
       errEl.textContent = msg;                 // role="alert" + aria-live — скринридер озвучит
-      if (field) { field.classList.add("invalid"); field.setAttribute("aria-invalid", "true"); field.focus(); }
+      if (field && field.name === "segment") segs.classList.add("invalid");
+      if (field) { field.classList.add("invalid"); field.setAttribute("aria-invalid", "true"); if (field.offsetParent) field.focus(); }
     }
 
     // A.5: вместо исчезающего тоста — карточка на месте формы, не пропадает.
@@ -159,6 +196,11 @@ window.Contact = (function () {
         '</div>';
     }
 
+    btn.addEventListener("click", function (e) {
+      if (!window.RumSheet || !RumSheet.phone()) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      RumSheet.open(menu, { title: opts.head || (label === "Обсудить" ? "Обсудить продукт" : label), sub: (opts.title ? (opts.short || title) + ". " : "") + "Ответим в течение рабочего дня." });
+    });
     btn.addEventListener("click", function (e) { e.stopPropagation(); wrap.classList.toggle("open"); btn.setAttribute("aria-expanded", wrap.classList.contains("open")); });
     document.addEventListener("click", function (e) { if (!wrap.contains(e.target)) { wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") { wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); } });
@@ -202,7 +244,9 @@ window.Contact = (function () {
           showDone();
           if (typeof window.ym === "function") { try { window.ym(110759242, "reachGoal", "lead_submit"); } catch (e) {} }
         } else {
-          showToast(false, "Не удалось отправить. Напишите нам в Telegram или WhatsApp.");
+          // В листе снизу тост у кнопки не виден — говорим прямо в форме
+          if (menu.closest(".rs")) showErr(null, "Не удалось отправить. Проверьте связь или напишите нам в Telegram.");
+          else showToast(false, "Не удалось отправить. Напишите нам в Telegram или WhatsApp.");
         }
       });
     });

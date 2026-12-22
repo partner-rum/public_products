@@ -895,6 +895,9 @@
     .tg-srch:focus-within { outline: 2px solid #F06E08; outline-offset: -2px; }
     .tg-srch input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--tg-ink); font: inherit; font-size: 16px; }
     .tg-srch input::placeholder { color: var(--tg-faint); }
+    /* Рамку при наборе рисует само поле: вторая, от общего :focus-visible, резала её внутри */
+    .tg-srch input:focus-visible { outline: 0; }
+    .tg-srch input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 30px; height: 44px; margin-right: -8px; cursor: pointer; background: rgba(242,243,247,.7); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 44'%3E%3Cpath d='M10 17l10 10M20 17 10 27' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/30px 44px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 44'%3E%3Cpath d='M10 17l10 10M20 17 10 27' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/30px 44px no-repeat; }
     .tg-seg { display: flex; gap: 4px; padding: 3px; border-radius: 2px; background: var(--tg-card2); }
     .tg-seg button { position: relative; flex: 1; height: 38px; border: 0; border-radius: 2px; background: none; color: var(--tg-mut); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
     .tg-seg button::before { content: ""; position: absolute; inset: -3px 0; }
@@ -933,8 +936,24 @@
     /* Подпись строки — до двух строк: на узком экране сумма входа уходит второй строкой, а не под многоточие */
     .tg-sb { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--tg-mut); }
     .tg-in { display: block; white-space: nowrap; }
+    /* Состав корзины бывает длинным: две строки, а не обрыв на втором имени */
+    .tg-nm.tg-nm2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.28; }
     .tg-sub { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--tg-mut); }
     .tg-types .tg-chips { margin-top: 2px; }
+    /* Тип · срок · порядок — три системных списка в ряд; выбранное условие — светом, как у кнопок */
+    .tg-sels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+    .tg-sel { position: relative; min-width: 0; }
+    .tg-sel::after { content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); color: var(--tg-faint); pointer-events: none; }
+    .tg-sel { height: 44px; display: flex; align-items: center; padding: 0 26px 0 12px; border: 1px solid var(--tg-line); border-radius: 2px; color: var(--tg-mut); font-size: 14px; cursor: pointer; }
+    .tg-sel span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 350px) { .tg-sel { font-size: 13px; padding: 0 18px 0 9px; } .tg-sel::after { right: 9px; width: 6px; height: 6px; } }
+    .tg-sel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+    .tg-sel select option { background: #22243B; color: #F2F3F7; }
+    .tg-sel:focus-within { outline: 2px solid #F06E08; outline-offset: 2px; }
+    .tg-sel:not(:has(select:focus-visible)):focus-within { outline: 0; }
+    .tg-sel.on { background: var(--tg-ink); border-color: var(--tg-ink); color: #191A2F; font-weight: 500; }
+    .tg-sel.on::after { color: #191A2F; }
+    .tg-ua { display: block; color: var(--tg-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tg-fig { flex: none; text-align: right; }
     .tg-fig b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 500; }
     .tg-fig small { display: block; font-size: 11px; color: var(--tg-faint); margin-top: 1px; }
@@ -1502,7 +1521,7 @@
 <script src="data/morning.js?v=1"></script>
 <script src="data/events.js?v=15"></script>
 <script src="data/talks.js?v=5"></script>
-<script src="payoff-ui.js?v=2"></script>
+<script src="payoff-ui.js?v=3"></script>
 <script>
   // Утренний обзор больше НЕ зашит в страницу — он приезжает из data/morning.js,
   // который пишет бот. Дата там в ISO, свежесть считается ниже в коде.
@@ -2282,9 +2301,9 @@
 <script src="intro.js?v=8"></script>
 <script src="game-mini.js?v=1"></script>
 <script src="stories.js?v=15"></script>
-<script src="chat.js?v=37"></script>
-<script src="search.js?v=9"></script>
-<script src="nav-about.js?v=10"></script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=10"></script>
+<script src="nav-about.js?v=11"></script>
 <script src="qualgate.js?v=10"></script>
 <script>
 /* ── Главная на телефоне: «Экраны» (вариант 4, выбор Руслана 29.09.2026) ──────
@@ -2697,7 +2716,7 @@
   else setTimeout(start, 1200);
 })();
 </script>
-<script src="tabs.js?v=31"></script>
+<script src="tabs.js?v=32"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>
 </body>

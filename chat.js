@@ -262,6 +262,10 @@
     ".ca-card-t b{display:block;font-size:15px;font-weight:600;line-height:1.25;}" +
     ".ca-card-t small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:rgba(34,36,59,.74);}" +
     "@media(prefers-reduced-motion:reduce){.ca-hero-ty i{animation:none;}}" +
+    ".ca-panel.kb .ca-discuss,.ca-panel.kb .ca-note,.ca-panel.kb .ca-hero-top{display:none;}.ca-panel.kb{border-radius:0;left:0!important;right:0!important;width:auto!important;}" +
+    /* Экран телефона за вычетом панелей браузера — около 660–700px, а не 844: третья карточка
+         уезжала под форму. Плитка-звезда убирается, вопрос мельче — все три умения видны сразу */
+    "@media(max-height:760px){.ca-hero{gap:10px;}.ca-hero-top{padding:6px 8px 0;}.ca-hero-star{display:none;}.ca-hero-q{margin:0;font-size:24px;}.ca-hero-ty{margin:4px 0 0;}.ca-card{min-height:62px;padding:8px 12px 8px 8px;}}" +
     /* — условия расчёта чипами под ответом с ценой (Dribbble: PowerPeak, «AI Workout Builder» —
          из свободного текста AI выделяет параметры чипами) — */
     ".ca-pp{align-self:flex-start;max-width:96%;margin-top:-2px;}" +
@@ -690,7 +694,7 @@
           var r = "Кратко: **облигация с защитой капитала** гарантирует возврат не менее заданной доли номинала на погашении и добавляет участие в росте базового актива — риск ограничен. **Автоколл** платит повышенный купон и может досрочно погаситься при росте актива, но защиты номинала обычно нет — риск выше. (демо-ответ)";
           msgs.push({ role: "assistant", content: r }); saveChat(); addMsg("assistant", r);
         }
-        busy = false; els.send.disabled = false; els.input.focus();
+        busy = false; els.send.disabled = false; if (!window.matchMedia || !matchMedia("(max-width: 860px)").matches) els.input.focus();
         if (qCount >= CFG.msgLimit) lockChat();
       }, 700);
       return;
@@ -726,7 +730,7 @@
         if (typing.parentNode) typing.remove();
         var d = addMsg("assistant", ""); d.innerHTML = fallbackReply();
       })
-      .finally(function () { busy = false; els.send.disabled = false; els.input.focus(); if (qCount >= CFG.msgLimit) lockChat(); });
+      .finally(function () { busy = false; els.send.disabled = false; if (!window.matchMedia || !matchMedia("(max-width: 860px)").matches) els.input.focus(); if (qCount >= CFG.msgLimit) lockChat(); });
   }
 
   /* Обычный (нестримовый) ответ — как было */
@@ -951,7 +955,7 @@
     els.input = panel.querySelector(".ca-in");
     els.send = panel.querySelector(".ca-send");
 
-    var opened = false;
+    var opened = false, PH = window.matchMedia ? matchMedia("(max-width: 860px)") : { matches: false };
     function open() {
       if (szApply) szApply();
       panel.classList.add("on"); dock.classList.add("hide"); mini.classList.add("hide");
@@ -976,9 +980,41 @@
         }
         goal("chat_open");
       }
-      setTimeout(function () { if (!els.hero) els.input.focus(); }, 150);
+      // На телефоне курсор в поле не ставим: клавиатура выезжала сама и закрывала ответ
+      if (!PH.matches) setTimeout(function () { if (!els.hero) els.input.focus(); }, 150);
+      // Телефон: системный «назад» закрывает чат, а не уводит со страницы. На главной с вкладками
+      // это делает tabs.js своей записью истории
+      if (PH.matches && !document.documentElement.classList.contains("tg-on") && !(history.state || {}).chat) {
+        try { history.pushState(Object.assign({}, history.state || {}, { chat: 1 }), ""); } catch (e) {}
+      }
+      kb();
     }
-    function close() { panel.classList.remove("on"); dock.classList.remove("hide"); mini.classList.remove("hide"); }
+    function shut() { panel.classList.remove("on"); dock.classList.remove("hide"); mini.classList.remove("hide"); kb(); }
+    function close() {
+      var was = panel.classList.contains("on"); shut();
+      if (was && (history.state || {}).chat) history.back();
+    }
+    window.addEventListener("popstate", function (e) {
+      if (panel.classList.contains("on") && !document.documentElement.classList.contains("tg-on") && !(e.state || {}).chat) { shut(); e.stopImmediatePropagation(); }
+    }, true);
+
+    // Клавиатура телефона. Окно чата прикреплено к нижнему краю страницы, а клавиатура ложится
+    // поверх него: поле ввода уходило под неё, и браузер сдвигал весь экран. Пока она открыта,
+    // окно занимает ровно видимую часть экрана; «Обсудить» и оговорка на это время убраны —
+    // место отдано переписке
+    function kb() {
+      var vv = window.visualViewport; if (!vv) return;
+      var on = PH.matches && panel.classList.contains("on") && vv.scale < 1.1 && window.innerHeight - vv.height > 140;
+      panel.classList.toggle("kb", on);
+      ["top", "bottom", "height", "max-height"].forEach(function (k) { panel.style.removeProperty(k); });
+      if (!on) { if (szApply) szApply(); return; }
+      panel.style.setProperty("top", Math.round(vv.offsetTop) + "px", "important");
+      panel.style.setProperty("bottom", "auto", "important");
+      panel.style.setProperty("height", Math.round(vv.height) + "px", "important");
+      panel.style.setProperty("max-height", "none", "important");
+      els.log.scrollTop = els.log.scrollHeight;
+    }
+    if (window.visualViewport) { visualViewport.addEventListener("resize", kb); visualViewport.addEventListener("scroll", kb); }
 
     // Открыть чат и сразу задать вопрос (Enter в строке, кнопки-примеры): работа делом, не обещанием.
     function ask(text) {

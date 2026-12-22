@@ -253,8 +253,16 @@
   @media (max-width:640px) {
     .wrap { padding:14px 16px 60px; }
     .bar-in { padding:14px 16px 0; }
-    .states { grid-template-columns:1fr; }
+    .states { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+    .st { padding:16px 16px; }
+    .st.gr .v, .st.bl .v { font-size:18px; line-height:1.2; }
+    .st.gr .s, .st.bl .s { font-size:12.5px; line-height:1.35; }
     .hi { font-size:23px; }
+    .idd summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; font-size:14px; color:rgba(242,243,247,.78); cursor:pointer; list-style:none; }
+    .idd summary::-webkit-details-marker { display:none; }
+    .idd summary::before { content:""; order:3; width:7px; height:7px; margin:-4px 4px 0 0; border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(45deg); }
+    .idd[open] summary::before { transform:rotate(-135deg); margin-top:4px; }
+    .idd summary span { margin-left:auto; font-size:12.5px; color:rgba(242,243,247,.56); }
     /* тач-цели ≥44px там, где палец, а не курсор. Ссылка-название плитки —
        основное действие страницы (переход в паспорт), ей цель нужна первой. */
     .zt a.all { padding:13px 0; }
@@ -516,7 +524,7 @@
     });
   })();
 </script>
-<script src="chat.js?v=37"></script>
+<script src="chat.js?v=38"></script>
 <script>
 (function () {
   "use strict";
@@ -639,6 +647,10 @@
     $("pIds").innerHTML = fields.map(function (f) {
       return '<div class="idr"><span class="k">' + esc(f.k) + '</span><span class="v">' + esc(f.v) + "</span></div>";
     }).join("");
+    // Телефон: реквизиты партнёр знает и так, а занимали они треть экрана над вознаграждением —
+    // под раскрытие, дата котировок остаётся в строке
+    if (window.matchMedia && matchMedia("(max-width: 640px)").matches)
+      $("pIds").innerHTML = '<details class="idd"><summary>Реквизиты' + (upd ? '<span>котировки на ' + esc(dmy(upd)) + "</span>" : "") + "</summary>" + $("pIds").innerHTML + "</details>";
     // Профиля нет — говорим прямо, а не показываем пустые поля.
     if (!p.name) {
       $("pNone").style.display = "block";

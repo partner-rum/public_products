@@ -38,26 +38,14 @@
     var topnav = navIn.querySelector(".topnav");
     if (!topnav) return; // главная: разделы и так на странице — бургер не нужен
 
-    // Собираем пункты меню из существующих ссылок шапки
-    var items = [];
-    topnav.querySelectorAll("a").forEach(function (a) {
-      items.push({
-        href: a.getAttribute("href"),
-        text: a.textContent.replace(/\s+/g, " ").trim(),
-        cta: a.classList.contains("btn-solar")
-      });
-    });
-    // «Сотрудничество» и «О компании» — перед кнопкой «Доска», если их нет в списке.
-    // На телефоне пилюля шапки скрыта, и бургер — единственный вход в эти разделы.
-    [{ href: "partners.html", text: "Сотрудничество", skip: onPartners },
-     { href: "company.html",  text: "О компании",     skip: onCompany }
-    ].forEach(function (extra) {
-      if (extra.skip) return;
-      var file = extra.href.split(".")[0];
-      if (items.some(function (i) { return new RegExp(file + "\.html").test(i.href); })) return;
-      var ctaAt = items.findIndex(function (i) { return i.cta; });
-      items.splice(ctaAt < 0 ? items.length : ctaAt, 0, { href: extra.href, text: extra.text, cta: false });
-    });
+    // Меню телефона (23.12.2026): раньше это был список ссылок шапки — без «Главной», без ассистента
+    // и в порядке, который ничего не значил. Теперь — те же разделы, что в нижней панели главной,
+    // и под ними материалы и Rumberg; всё помещается на один экран
+    var TABS = [["Главная", "home", "index.html"], ["Продукты", "prod", "board.html"], ["Рынок", "mkt", "screener.html"], ["Выпуски", "iss", "offerings.html"]];
+    var READ = [["Библиотека", "about.html"], ["Дайджест", "digest.html"], ["Разборы", "ideas.html"], ["Лучшие ставки", "screener.html"], ["Сводка рынка", "svodka.html"], ["Карта продуктов", "map.html"]];
+    var US = [["Сотрудничество", "partners.html"], ["О компании", "company.html"], ["Кабинет партнёра", "me.html"], ["Telegram-группа", TG_URL]];
+    // Где мы сейчас: карточка — это «Продукты», размещение и паспорт — «Выпуски»
+    var HERE_TAB = { "instrument.html": "prod", "board.html": "prod", "offerings.html": "iss", "placements.html": "iss", "research.html": "mkt" };
 
     var here = location.pathname.split("/").pop() || "index.html";
 
@@ -76,33 +64,74 @@
     var menu = document.createElement("nav");
     menu.className = "nav-menu";
     menu.setAttribute("aria-label", "Разделы сайта");
-    menu.innerHTML = items.map(function (i) {
-      var cur = i.href.split("?")[0] === here ? ' aria-current="page"' : "";
-      return '<a href="' + i.href + '"' + (i.cta ? ' class="item-cta"' : "") + cur + ">" + i.text +
-        '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
-    }).join("");
+    function link(t, href, cls, cur) {
+      return '<a href="' + href + '"' + (cls ? ' class="' + cls + '"' : "") + (cur ? ' aria-current="page"' : "") + (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : "") + ">" + t + "</a>";
+    }
+    function build() {
+      // Вкладки живут на главной до 860 px; на планшете шире — прежние страницы разделов
+      var app = window.matchMedia && matchMedia("(max-width: 860px)").matches;
+      menu.innerHTML = '<div class="nm-tabs">' + TABS.map(function (x) {
+          return link(ICONS[x[1]] + "<span>" + x[0] + "</span>", app ? "index.html" + (x[1] === "home" ? "" : "#" + x[1]) : x[2], "nm-t", HERE_TAB[here] === x[1]);
+        }).join("") + "</div>" +
+        '<button type="button" class="nm-ai">' + ICONS.ai + "<span>Спросить AI-ассистента</span></button>" +
+        '<p>Материалы</p><div class="nm-g">' + READ.map(function (x) { return link(x[0], x[1], "", x[1] === here); }).join("") + "</div>" +
+        '<p>Rumberg</p><div class="nm-g">' + US.map(function (x) { return link(x[0], x[1], "", x[1] === here); }).join("") + "</div>";
+    }
+    build();
     document.body.appendChild(backdrop);
     document.body.appendChild(menu);
 
     var nav = navIn.closest(".nav") || navIn.parentElement;
+    var pushed = false;
     function open() {
-      menu.style.top = backdrop.style.top = (nav ? nav.getBoundingClientRect().height : 60) + "px";
+      build();
+      menu.style.top = backdrop.style.top = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 60) + "px";
+      menu.scrollTop = 0;
       menu.classList.add("open"); backdrop.classList.add("open");
-      burger.setAttribute("aria-expanded", "true"); burger.innerHTML = ICON_CLOSE;
+      document.documentElement.classList.add("nav-lock");
+      burger.setAttribute("aria-expanded", "true"); burger.setAttribute("aria-label", "Закрыть меню"); burger.innerHTML = ICON_CLOSE;
+      // «Назад» закрывает меню, а не уводит со страницы
+      try { history.pushState(Object.assign({}, history.state || {}, { nav: 1 }), ""); pushed = true; } catch (e) {}
+    }
+    function shut() {
+      menu.classList.remove("open"); backdrop.classList.remove("open");
+      document.documentElement.classList.remove("nav-lock");
+      burger.setAttribute("aria-expanded", "false"); burger.setAttribute("aria-label", "Меню"); burger.innerHTML = ICON_MENU;
     }
     function close() {
-      menu.classList.remove("open"); backdrop.classList.remove("open");
-      burger.setAttribute("aria-expanded", "false"); burger.innerHTML = ICON_MENU;
+      if (!menu.classList.contains("open")) return;
+      shut();
+      if (pushed) { pushed = false; if ((history.state || {}).nav) history.back(); }
     }
+    window.addEventListener("popstate", function (e) {
+      if (!pushed || !menu.classList.contains("open")) return;
+      pushed = false; e.stopImmediatePropagation(); shut();
+    }, true);
     function toggle() { menu.classList.contains("open") ? close() : open(); }
 
     burger.addEventListener("click", function (e) { e.stopPropagation(); toggle(); });
     backdrop.addEventListener("click", close);
-    menu.addEventListener("click", function (e) { if (e.target.closest("a")) close(); });
+    menu.addEventListener("click", function (e) {
+      if (e.target.closest(".nm-ai")) { close(); setTimeout(function () { if (window.Chat && Chat.open) Chat.open(); }, 140); return; }
+      var a = e.target.closest("a"); if (!a) return;
+      if (a.target === "_blank") { close(); return; }
+      // Переход ЗАМЕНЯЕТ запись меню: иначе «назад» с новой страницы возвращал бы на эту дважды
+      if (pushed && !e.metaKey && !e.ctrlKey) { e.preventDefault(); pushed = false; shut(); location.replace(a.href); }
+    });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
     window.addEventListener("resize", function () { if (window.innerWidth > 900) close(); });
   }
 
+  var TG_URL = "https://t.me/+NHbVOoUI5IBkN2Uy";
+  function ic(p) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; }
+  // Те же значки, что в нижней панели главной (tabs.js, IC)
+  var ICONS = {
+    home: ic('<path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10 19.5v-5h4v5"/>'),
+    prod: ic('<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/>'),
+    mkt: ic('<path d="M3.5 12.5h4l2.5-6 4 11 2.5-5h4"/>'),
+    iss: ic('<path d="M12 3c3 2 4.5 5.5 4.5 9.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 3z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20h4"/>'),
+    ai: '<svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>'
+  };
   var ICON_MENU = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F2F3F7" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14"/></svg>';
   var ICON_CLOSE = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F2F3F7" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
 
@@ -116,18 +145,20 @@
       ".nav-about:hover{color:#191A2F;background:#F06E08;border-color:#F06E08;}" +
       ".nav-burger{display:none;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid rgba(255,255,255,0.14);border-radius:2px;background:transparent;cursor:pointer;padding:0;}" +
       ".nav-burger:hover{border-color:rgba(255,255,255,0.30);}" +
-      ".nav-backdrop{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,0.45);opacity:0;pointer-events:none;transition:opacity .18s;}" +
+      ".nav-backdrop{position:fixed;inset:0;z-index:96000;background:rgba(10,10,22,.62);opacity:0;pointer-events:none;transition:opacity .18s;}" +
       ".nav-backdrop.open{opacity:1;pointer-events:auto;}" +
-      ".nav-menu{position:fixed;right:12px;left:12px;z-index:41;background:#22243B;border:1px solid rgba(255,255,255,0.12);border-radius:2px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,0.55);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s cubic-bezier(0.16,1,0.3,1);}" +
-      ".nav-menu.open{opacity:1;transform:none;pointer-events:auto;}" +
-      ".nav-menu a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:2px;font-family:inherit;font-size:15px;font-weight:500;color:#F2F3F7;text-decoration:none;}" +
-      ".nav-menu a+a{border-top:1px solid rgba(255,255,255,0.06);}" +
-      ".nav-menu a:hover{background:rgba(255,255,255,0.06);}" +
-      ".nav-menu a svg path{stroke:rgba(242,243,247,0.35);}" +
-      '.nav-menu a[aria-current="page"]{color:#F06E08;}' +
-      '.nav-menu a[aria-current="page"] svg path{stroke:#F06E08;}' +
-      ".nav-menu a.item-cta{color:#F06E08;font-weight:600;}" +
-      ".nav-menu a.item-cta svg path{stroke:#F06E08;}" +
+      ".nav-menu{position:fixed;left:0;right:0;bottom:auto;z-index:96001;max-height:calc(100dvh - 57px);overflow-y:auto;overscroll-behavior:contain;background:#191A2F;border-bottom:1px solid rgba(255,255,255,.14);padding:14px 20px calc(20px + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .18s,transform .18s,visibility 0s linear .18s;}" +
+      ".nav-menu.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .18s,transform .18s,visibility 0s;}" +
+      "html.nav-lock{overflow:hidden;}" +
+      ".nm-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}" +
+      ".nav-menu a.nm-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:72px;background:#22243B;border:1px solid rgba(255,255,255,.09);border-radius:2px;font-size:12.5px;font-weight:500;color:#F2F3F7;}" +
+      ".nav-menu a.nm-t svg{color:rgba(242,243,247,.8);}" +
+      ".nav-menu a.nm-t[aria-current]{border-color:rgba(242,243,247,.5);}" +
+      ".nm-ai{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:50px;margin-top:8px;background:#22243B;border:1px solid rgba(255,255,255,.09);border-radius:2px;color:#F2F3F7;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;}" +
+      ".nav-menu p{margin:20px 0 2px;font-size:13px;color:rgba(242,243,247,.56);}" +
+      ".nm-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;}" +
+      ".nm-g a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid rgba(255,255,255,.09);font-size:15.5px;color:#F2F3F7;}" +
+      '.nm-g a[aria-current="page"]{color:#F06E08;}' +
       // Порог 900, а не 640: с шестым пунктом («Ставки») ряд перестал влезать уже
       // на 760–900px и давал горизонтальный скролл. Ширина ряда ~890px.
       ".nav-in .brand-tag{font-size:13px;font-weight:400;color:rgba(242,243,247,0.55);padding-left:9px;margin-left:9px;border-left:1px solid rgba(255,255,255,0.14);white-space:nowrap;}" +

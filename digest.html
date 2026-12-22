@@ -144,6 +144,10 @@
   .qual svg { display: none; }
   @media (max-width: 900px) {
     .head-row { gap: 10px; } .head-row h1 { flex-basis: 100%; }
+    /* Телефон: печатать не с чего — «Печать» занимала вторую строку; выпуск и PDF — в одну */
+    #digest-print { display: none; }
+    .head-row .pick { flex: 1; } .head-row .pick-btn { width: 100%; }
+    .head-row .pick-btn .cv { margin-left: auto; }
     .l-full { display: none; } .l-short { display: inline; }
     .btn-dl, .btn-print { padding: 0 14px; font-size: 13.5px; }
     .intro { font-size: 14.5px; }
@@ -221,8 +225,9 @@
 <script src="data/digest-lib.js?v=13"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="terms.js?v=1"></script>
-<script src="share.js?v=9"></script>
-<script src="contact.js?v=12"></script>
+<script src="sheet.js?v=1"></script>
+<script src="share.js?v=10"></script>
+<script src="contact.js?v=13"></script>
 <script>
   const A = window.DIGEST_ARCHIVE;
   // ── ЭКРАНИРОВАНИЕ ──
@@ -381,9 +386,9 @@
     selectIssue(startIssue, parts[1] || null, !!parts[1]);
   }
 </script>
-<script src="chat.js?v=37"></script>
-<script src="search.js?v=9"></script>
-<script src="nav-about.js?v=10"></script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=10"></script>
+<script src="nav-about.js?v=11"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>

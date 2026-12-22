@@ -201,14 +201,24 @@
     return s + (cur === "%" ? "%" : "");
   }
 
+  // Главная цифра — та же, что в списке и на карточке: у защиты капитала участие, а не «100%»
+  // цены входа, у купонных — купон. Рядом подпись, иначе столбец читался как один показатель
+  function fig(r) {
+    if (r.quote == null) return null;
+    if (r.type === "protection" && r.participation != null) return [r.participation * 100, "участие"];
+    if (r.type === "booster") return [r.ku || r.quote, "коэфф."];
+    if (r.type === "autocall" || r.type === "revconv") return [r.couponPa != null ? r.couponPa : r.quote, "купон"];
+    if (r.type === "rcdigital") return [r.couponPct != null ? r.couponPct : r.quote, "купон"];
+    return [r.quote, r.type === "discount" ? "цена" : "премия"];
+  }
   function rowProduct(x) {
-    var r = x.r;
+    var r = x.r, f = fig(r);
     return '<div class="sf-row" role="option" data-go="instrument.html?id=' + esc(encodeURIComponent(r.id)) + '">' +
       '<a class="sf-main" href="instrument.html?id=' + esc(encodeURIComponent(r.id)) + '" tabindex="-1">' +
-        '<span class="sf-nm">' + esc(r.name) + '</span>' +
+        '<span class="sf-nm">' + esc(r.name).replace(/(\d) (год|лет|мес)/g, "$1&nbsp;$2") + '</span>' +
         '<span class="sf-sub">' + esc([r.underlying, r.cls].filter(Boolean).join(" · ")) + '</span>' +
       '</a>' +
-      (r.quote != null ? '<span class="sf-q">' + esc(money(r.quote, "%")) + '</span>' : '') +
+      (f ? '<span class="sf-q">' + esc(money(f[0], "%")) + "<small>" + f[1] + '</small></span>' : '') +
       '<button class="sf-copy" type="button" data-copy="' + esc(r.id) + '" ' +
         'title="Скопировать ссылку для клиента" aria-label="Скопировать ссылку на продукт ' + esc(r.name) + '">Ссылка</button>' +
     '</div>';
@@ -339,7 +349,9 @@
       "  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
       ".sf-sub{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;",
       "  color:rgba(242,243,247,.5);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
-      ".sf-q{flex:none;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:rgba(242,243,247,.68);}",
+      ".sf-q{flex:none;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:rgba(242,243,247,.8);text-align:right;}",
+      ".sf-q small{display:block;margin-top:1px;font-family:'Onest',system-ui,sans-serif;font-size:11px;color:rgba(242,243,247,.56);}",
+      ".sf-in::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;}",
       ".sf-bid{color:#55C08A;}",
       ".sf-copy{flex:none;background:rgba(255, 255, 255, 0.063);border:1px solid rgba(240,110,8,.34);",
       "  color:#F48834;border-radius:2px;font-family:'Onest',system-ui,sans-serif;font-size:12px;",
@@ -391,6 +403,8 @@
       "  .sf-panel{min-width:0;}",
       "  .sf-copy{padding:11px 12px;}",
       "  .sf-row{padding:9px 10px 9px 14px;}",
+      // Срок и условие стоят в конце имени — обрезать их нельзя: две строки вместо многоточия
+      "  .sf-nm{white-space:normal;overflow:visible;font-size:14.5px;}.sf-sub{font-family:'Onest',system-ui,sans-serif;font-size:12.5px;}.sf-q{font-size:14px;}",
       "}",
       // Нажатие на телефоне: вместо синей вспышки Android — лёгкое затемнение самого
       // элемента. Своей обратной связи на нажатие на страницах не было вовсе
@@ -619,8 +633,13 @@
       if (!document.referrer || history.length < 2) return null;
       var u = new URL(document.referrer);
       if (u.origin !== location.origin || u.pathname + u.search === location.pathname + location.search) return null;
+      // /p/<id>.html — страница-переадресация из ссылки клиенту: человек пришёл из мессенджера,
+      // и «Назад» закрывало бы сайт вместо того, чтобы показать остальные продукты
+      if (/^\/p\//.test(u.pathname)) return null;
       var page = u.pathname.split("/").pop();
       var name = BACK_NAMES[page] || "Назад";
+      // С телефона доска сама пересылает в карточку: человек её не видел, подписывать «Продукты» нечестно
+      if (page === "board.html" && !/[?&](full|cmp)=/.test(u.search) && window.matchMedia && matchMedia("(max-width: 860px)").matches) name = "Назад";
       if (page === "" || page === "index.html") {     // с главной — имя вкладки, где человек был
         try { var t = (JSON.parse(sessionStorage.getItem("so_tabs_v1") || "null") || {}).cur; if (TAB_NAMES[t]) name = TAB_NAMES[t]; } catch (e) {}
       }
