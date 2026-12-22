@@ -47,3 +47,46 @@ html body .topnav a[aria-current="page"] { color: #F2F3F7; font-weight: 600; bac
    от 28 до 60 px). Герои главной, лендинга, карты и разборов — свои. */
 html body h1.pg-h { font-family: "Montserrat", "Onest", system-ui, sans-serif; font-size: 40px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.12; text-wrap: balance; }
 @media (max-width: 860px) { html body h1.pg-h { font-size: 30px; } }
+
+/* ── Сетка и подвал (22.12.2026) ─────────────────────────────────────────────
+   1) .pg-w — страница стоит по одной линии с логотипом (1280, поля 44). До этого
+      левый край прыгал при каждом переходе по меню: 124, 144, 164, 174, 184, 224,
+      244, 384 px. Длинные тексты держат свою ширину строки сами.
+   2) .pg-ed — страница-текст: заголовок раздела слева, содержание справа.
+   3) .rb-foot — один подвал на всех страницах: официальный логотип вместо
+      звезды (звезда теперь только у ассистента) и ссылки на разделы. */
+@media (min-width: 901px) {
+  html body .wrap.pg-w { max-width: 1280px; padding-left: 44px; padding-right: 44px; }
+  html body .wrap.pg-ed { display: grid; grid-template-columns: minmax(0, 296px) minmax(0, 1fr); column-gap: 56px; align-items: start; }
+  html body .wrap.pg-ed > * { grid-column: 2; min-width: 0; }
+  html body .wrap.pg-ed > h1, html body .wrap.pg-ed > .lead { grid-column: 1 / -1; }
+  html body .wrap.pg-ed > .cap { grid-column: 1; margin: 56px 0 0; padding-right: 8px; }
+  html body .wrap.pg-ed > .cap + * { margin-top: 58px; }
+}
+/* Телефон: крошки «Главная / Раздел» повторяли заголовок под ними и отодвигали его
+   на четверть экрана; назад ведут «‹» и логотип */
+@media (max-width: 900px) {
+  html body .crumbs:not(:has(#crumb-board)) { display: none; }
+  html body .crumbs:not(:has(#crumb-board)) + * { margin-top: 26px; }
+}
+
+.rb-foot { margin-top: 72px; border-top: 1px solid rgba(242,243,247,.12); background: #191A2F; font-family: "Onest", system-ui, sans-serif; font-size: 13.5px; line-height: 1.5; color: rgba(242,243,247,.66); text-align: left; }
+.rb-foot-in { max-width: 1280px; margin: 0 auto; padding: 38px 44px 40px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); gap: 26px 40px; }
+.rb-foot-logo { display: block; width: 136px; height: 35px; background: url(logo.svg) left center / contain no-repeat; }
+.rb-foot p { margin: 0; }
+.rb-foot .rb-t { margin-bottom: 8px; font-size: 12px; color: rgba(242,243,247,.5); }
+.rb-foot ul { margin: 0; padding: 0; list-style: none; }
+.rb-foot li a { display: inline-flex; align-items: center; min-height: 30px; color: rgba(242,243,247,.8); text-decoration: none; transition: color .15s; }
+.rb-foot li a:hover { color: #F2F3F7; }
+.rb-foot a:focus-visible { outline: 2px solid #F06E08; outline-offset: 3px; }
+.rb-foot-d { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid rgba(242,243,247,.08); font-size: 12.5px; line-height: 1.55; color: rgba(242,243,247,.62); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; }
+.rb-foot-d > div:first-child { flex: 1 1 480px; max-width: 860px; text-wrap: pretty; }
+.rb-foot-d .rb-u { flex: none; color: rgba(242,243,247,.5); }
+@media (max-width: 900px) {
+  .rb-foot { margin-top: 48px; }
+  .rb-foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 30px 20px 28px; gap: 22px 20px; }
+  .rb-foot-logo { grid-column: 1 / -1; }
+  .rb-foot li a { min-height: 40px; }
+}
+@media print { .rb-foot { display: none; } }
+body.client .rb-foot { display: none; }

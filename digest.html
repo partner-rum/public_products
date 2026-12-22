@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045);
@@ -170,7 +170,7 @@
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap pg-w">
   <div class="crumbs"><a href="index.html">Главная</a><span class="sep">/</span><span class="here">Дайджест</span></div>
 
   <div class="head">
@@ -207,12 +207,21 @@
   </div>
 </div>
 
-<script src="data/lib.js?v=ax10"></script>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+  </div>
+</footer>
+
+<script src="data/lib.js?v=ax11"></script>
 <script src="data/digest.js?v=srv6"></script>
-<script src="data/digest-lib.js?v=12"></script>
+<script src="data/digest-lib.js?v=13"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="share.js?v=9"></script>
-<script src="contact.js?v=11"></script>
+<script src="contact.js?v=12"></script>
 <script>
   const A = window.DIGEST_ARCHIVE;
   // ── ЭКРАНИРОВАНИЕ ──
@@ -371,7 +380,7 @@
     selectIssue(startIssue, parts[1] || null, !!parts[1]);
   }
 </script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

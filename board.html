@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045);
@@ -538,13 +538,22 @@
   </div>
 </div>
 
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+  </div>
+</footer>
+
 <script src="data/instruments.js?v=fx8"></script>
-<script src="data/lib.js?v=ax10"></script>
+<script src="data/lib.js?v=ax11"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="data/morning.js?v=1"></script>
 <script src="payoff-ui.js?v=1"></script>
 <script src="share.js?v=9"></script>
-<script src="contact.js?v=11"></script>
+<script src="contact.js?v=12"></script>
 <script>
   const S = window.SITE;
   // Охрана данных: не доехал data/lib.js или data/instruments.js — страница
@@ -1019,12 +1028,12 @@
     return {
       badge: "ОБЛИГАЦИЯ · ЗАЩИТА КАПИТАЛА" + woBadge,
       subtitle: "Облигация с защитой капитала: " + (isWO ? "корзина " : "") + inst.underlying +
-        " · 100% номинала при любом сценарии" + (isWO ? " · участие " + BK.byCaps : "") +
+        " · 100% номинала на погашении" + (isWO ? " · участие " + BK.byCaps : "") +
         (protOff > 0 ? " · участие с роста +" + S.fmtSmart(protOff) + "%" : "") +
         (FXW ? " · рост пересчитывается по курсу " + FXW.gen : ""),
       payoff: () => chartPayoff(inst),
       payoffCaption: "Выплата на экспирацию в % от номинала" + (isWO ? " (" + BK.by + ")" : "") +
-        ": не ниже 100% при любом сценарии, выше " +
+        ": не ниже 100% при любом движении актива, выше " +
         (protOff > 0 ? "страйка " + S.fmtSmart(protK) + "%" : "S₀") + " — участие в росте." +
         (FXW ? " Курс " + FXW.gen + " на графике не меняется." : ""),
       metrics: [
@@ -1043,7 +1052,7 @@
       ] : [], [
         [uFell + " на 15%", "Сработала защита: выплата " + S.fmtInt(nom) + " ₽", "0 ₽", "rgba(255,255,255,0.60)"]
       ]),
-      explainer: "Облигация возвращает 100% номинала при любом сценарии — рыночного убытка нет. " +
+      explainer: "На погашении облигация возвращает 100% номинала, как бы ни двигался актив. Остаётся кредитный риск эмитента. " +
         (protOff > 0
           ? "Сверху выплачивается " + partS + " роста " + uGen + ", который он покажет ВЫШЕ страйка " + S.fmtSmart(protK) + "% начального уровня: первые " + S.fmtSmart(protOff) + "% роста в выплату не идут."
           : "Если " + uNom + " на дату погашения выше начального уровня S₀, дополнительно выплачивается " + partS + " роста " + uGen + ".") +
@@ -1634,14 +1643,15 @@
 
   // Продукты дня — пятёрка утреннего обзора (data/morning.js), та же, что в колонке
   // главной и в «Продуктах» на телефоне. Сверху списка, пока фильтры не тронуты.
-  // «Продукты дня» — только при сегодняшнем обзоре, до трёх дней — «Актуальные
-  // продукты», старше — группы нет.
+  // «Продукты дня» — только при сегодняшнем обзоре, до двух недель — «Актуальные
+  // продукты» с датой обзора (цены с доски, они не стареют вместе с ним). Без группы
+  // список открывался первым по алфавиту данных — Dell с премией 61%.
   const DAY = (function () {
     const M = window.MORNING;
     if (!M || !Array.isArray(M.products) || !/^\d{4}-\d{2}-\d{2}$/.test(M.date || "")) return null;
     const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
     const age = Math.round((Date.parse(today) - Date.parse(M.date)) / 864e5);
-    if (!(age >= 0 && age <= 3)) return null;
+    if (!(age >= 0 && age <= 14)) return null;
     const ids = M.products.filter(id => S.INSTRUMENTS.some(r => r.id === id));
     if (!ids.length) return null;
     const d = M.date.split("-");
@@ -1697,24 +1707,27 @@
     '</button>';
   }
 
-  // Свёрнутая группа тоже должна нести цифру: «4 · 15,00–86,50%»
+  // Свёрнутая группа тоже несёт цифру — но ту, которую можно сравнить. Пока в ней
+  // один тип, это его метрика с названием. Если типы разные, премия 19%, участие 90%
+  // и цена 69% в один диапазон не складываются («19,25–175%» ни о чём не говорил):
+  // вместо него — наименьшая сумма входа.
   function groupRange(items) {
-    // Квоты защиты капитала (всегда 100) в диапазон не идут — они раздували
-    // верхнюю границу и врали про смешанные группы.
-    if (items.every(r => r.type === "protection")) {
-      const ps = items.map(r => r.participation).filter(v => typeof v === "number").map(v => Math.round(v * 100));
-      if (!ps.length) return "";
-      const pl = Math.min(...ps), ph = Math.max(...ps);
-      return "участие " + (pl === ph ? pl + "%" : pl + "–" + ph + "%");
+    const type0 = items[0] && items[0].type;
+    const span = (vals, word) => {
+      const v = vals.filter(x => typeof x === "number" && isFinite(x));
+      if (!v.length) return "";
+      const lo = Math.min(...v), hi = Math.max(...v);
+      return word + " " + (lo === hi ? S.fmt2(lo) : S.fmt2(lo) + "–" + S.fmt2(hi)) + "%";
+    };
+    if (items.every(r => r.type === type0)) {
+      if (type0 === "protection") return span(items.map(r => typeof r.participation === "number" ? Math.round(r.participation * 100) : null), "участие");
+      if (type0 === "booster") return span(items.map(r => Math.round(r.ku || r.quote)), "КУ");
+      if (type0 === "discount") return span(items.map(r => r.quote), "цена");
+      if (type0 === "warrant" || type0 === "digital") return span(items.map(r => r.quote), "премия");
+      if (type0 === "autocall" || type0 === "revconv") return span(items.map(r => r.couponPa != null ? r.couponPa : r.quote), "купон");
     }
-    const vals = items.filter(r => r.type !== "protection").map(r => r.quote).filter(v => typeof v === "number");
-    if (!vals.length) return "";
-    const lo = Math.min(...vals), hi = Math.max(...vals);
-    // У бустеров quote — коэффициент участия, а не цена: подписываем как в строке списка
-    if (items.every(r => r.type === "booster")) {
-      return "КУ " + (lo === hi ? Math.round(lo) + "%" : Math.round(lo) + "–" + Math.round(hi) + "%");
-    }
-    return lo === hi ? S.fmt2(lo) + "%" : S.fmt2(lo) + "–" + S.fmt2(hi) + "%";
+    const sums = window.PayoffUI ? items.map(r => PayoffUI.entry(r)).filter(x => x > 0) : [];
+    return sums.length ? PayoffUI.fromRub(Math.min(...sums)) : "";
   }
 
   function render() {
@@ -1998,7 +2011,7 @@
     wave();
   })();
 </script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <script src="metrika.js?v=10" defer></script>
 <style>
   :root {
@@ -138,7 +138,7 @@
   .lbtn.ghost { border: 1px solid var(--border); color: var(--ink); }
   .lbtn.ghost:hover { border-color: rgba(255,255,255,0.32); }
 
-  .note { margin: 26px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--faint); }
+  .note { margin: 26px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--faint); }
 
   /* ─── «О нас в цифрах»: живые счётчики + конструктор структур + орбиты активов ─── */
   .ci-lead { margin: 30px 0 0; font-size: 16px; line-height: 1.6; color: var(--hushed); max-width: 620px; text-wrap: pretty; }
@@ -267,7 +267,7 @@
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap pg-w pg-ed">
   <h1 class="pg-h">О компании</h1>
   <p class="lead">Готовые инвестиционные решения и альтернативные инвестиции для <b>квалифицированных инвесторов и финансовых институтов</b>. Этот сайт — витрина продуктов; полная информация о группе — на официальном сайте.</p>
 
@@ -447,7 +447,7 @@
           note: "Классический варрант: выплата растёт вместе с активом, риск ограничен уплаченной премией.",
           pts: [[0, .06], [.42, .06], [1, .88]] },
         { t: "Защита капитала", ax: "актив на экспирацию →",
-          note: "Ниже старта — возврат 100% номинала при любом сценарии; выше — участие в росте.",
+          note: "Ниже старта — на погашении возвращается 100% номинала; выше — участие в росте.",
           pts: [[0, .42], [.5, .42], [1, .82]], dash: { y: .42, t: "номинал 100%" } },
         { t: "Автоколл с памятью", ax: "время →",
           note: "Купоны копятся от наблюдения к наблюдению; при выполнении условия выпуск гасится досрочно.",
@@ -608,7 +608,7 @@
   <div id="awardlist"></div>
 
   <div class="cap" id="talks">Выступления</div>
-  <p class="ci-sub" style="margin:0 0 4px">Эфиры и публикации, где нас позвали говорить о рынке. Rutube и YouTube — одна и та же запись, выбирайте, что открывается.</p>
+  <p class="ci-sub" style="margin-bottom:4px">Эфиры и публикации, где нас позвали говорить о рынке. Rutube и YouTube — одна и та же запись, выбирайте, что открывается.</p>
   <div id="talklist"></div>
 
   <div class="cap">Юридические лица</div>
@@ -634,6 +634,15 @@
 
   <p class="note">Информация предназначена для квалифицированных инвесторов и не является индивидуальной инвестиционной рекомендацией, офертой или гарантией доходности. Инвестиции в структурные продукты связаны с риском, включая риск частичной или полной потери вложенных средств.</p>
 </div>
+
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+  </div>
+</footer>
 
 <script src="data/awards.js?v=1"></script>
 <script src="data/talks.js?v=5"></script>
@@ -734,11 +743,11 @@
     }).join("");
   })();
 </script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
-<script src="contact.js?v=11"></script>
+<script src="contact.js?v=12"></script>
 <script>
   // «Запросить прайсинг» в разделе «Наш бизнес» — общий конвейер заявок.
   (function () {

@@ -54,7 +54,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   :root {
     --ivory: #F4F2F0; --card: #FFFFFF;
@@ -325,10 +325,10 @@
 <div id="deck"></div>
 
 <script src="data/instruments.js?v=fx8"></script>
-<script src="data/lib.js?v=ax10"></script>
-<script src="data/offerings.js?v=srv19"></script>
+<script src="data/lib.js?v=ax11"></script>
+<script src="data/offerings.js?v=srv24"></script>
 <script src="share.js?v=9"></script>
-<script src="contact.js?v=11"></script>
+<script src="contact.js?v=12"></script>
 <script>
   const S = window.SITE;
   // Логотип Rumberg Capital — КОПИЯ путей из brand/logo.svg (при смене логотипа
@@ -1337,7 +1337,7 @@
       (floor >= 100 ? "Ниже S₀ — не меньше 100%." : "Гарантированный минимум — " + S.fmtSmart(floor) + "% (макс. убыток " + S.fmtSmart(100 - floor) + "%).") +
       " Выше " + (protOff > 0 ? "страйка " + S.fmtSmart(protK) + "%" : "S₀") + " — " + partPct + "% роста" + (cap != null ? " до потолка " + capPay + "%." : ", без потолка.");
 
-    explainer = "Облигация возвращает " + (floor >= 100 ? "100% номинала при любом сценарии" : "не менее " + S.fmtSmart(floor) + "% номинала (риск ограничен " + S.fmtSmart(100 - floor) + "%)") +
+    explainer = "Облигация возвращает " + (floor >= 100 ? "100% номинала на погашении, как бы ни двигался актив" : "не менее " + S.fmtSmart(floor) + "% номинала (риск ограничен " + S.fmtSmart(100 - floor) + "%)") +
       ". Если " + uGrewLow + (protOff > 0 ? " выше страйка " + S.fmtSmart(protK) + "% начального уровня" : "") + " — " + (partPct === 100 ? "засчитывается весь " + uPoss + " рост" : "сверху выплачивается " + partPct + "% этого роста") +
       (cap != null ? ", но не выше потолка " + capPay + "% номинала" : ", без ограничения сверху") +
       (FXW ? ". Этот доход пересчитывается по курсу " + FXW.gen + " ЦБ: " + FXW.nom + " подорожал за срок — доход больше, подешевел — меньше" : "") +
@@ -1345,6 +1345,9 @@
 
     c = {
       badge: "Облигация · защита капитала",
+      // Вход у защиты всегда по номиналу: «100%» крупно ничего не говорит о продукте,
+      // а карточка на сайте показывает участие. Цена входа — в строке примера ниже.
+      quoteV: partPct, quoteK: "участие в росте · индикативно",
       subtitle: subtitle,
       underLabel: woLabel, underDesc: woDesc,
       chart: () => chProtection({ part: part, floor: floor, cap: cap, strike: protK }),
@@ -1354,7 +1357,7 @@
       // страйком выше S₀ это ключевой параметр, иначе показываем потолок.
       params: [
         ["Защита капитала", S.fmtSmart(floor) + "%", false],
-        ["Участие в росте", partPct + "%", true],
+        ["Цена входа", S.fmt2(q) + "% номинала", false],
         ["Срок", inst.tenor, false],
         protK > 100
           ? ["Страйк опциона", S.fmtSmart(protK) + "%", false]
@@ -1427,7 +1430,7 @@
   html += '<section class="slide' + (basketHTML ? " basketed" : "") + '">' +
     '<div class="c-head"><div><div class="c-title">' + nameH + '</div><span class="c-badge">' + c.badge + '</span>' +
       '<div class="c-sub">' + c.subtitle + '</div>' + basketHTML + '</div>' +
-      '<div class="c-quote"><div class="v">' + S.quoteBig(q) + '</div><div class="k">' + (c.quoteK || "котировка · индикативно · % от номинала") + '</div></div></div>' +
+      '<div class="c-quote"><div class="v">' + S.quoteBig(c.quoteV != null ? c.quoteV : q) + '</div><div class="k">' + (c.quoteK || "котировка · индикативно · % от номинала") + '</div></div></div>' +
     '<div class="c-body">' + bodyHTML + '</div>' +
     (OVERRIDDEN.length
       ? '<div class="c-over">Параметры изменены вручную через адрес страницы (' +

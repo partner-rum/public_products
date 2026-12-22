@@ -30,7 +30,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B;
@@ -165,14 +165,14 @@
 </header>
 
 <main>
-<section class="wrap page-head">
+<section class="wrap pg-w page-head">
   <div class="eyebrow"><span class="tag">Рынок · 2020–2026</span><span>открытые источники · расчёты Rumberg</span></div>
   <h1>Рынок структурных облигаций России</h1>
   <p class="lead">Сколько таких бумаг выпускается в России, кто их выпускает и как это менялось с 2020 года. Больше пяти тысяч выпусков в российском праве, семь лет, рубли по курсу ЦБ на дату размещения.</p>
   <div class="art-bar"></div>
 </section>
 
-<div class="wrap" id="content"><div id="article"></div>
+<div class="wrap pg-w" id="content"><div id="article"></div>
 
 <div class="endcta">
   <span class="t">Как устроены сами продукты и что стоит под ними:</span>
@@ -182,16 +182,13 @@
 </div>
 </main>
 
-<footer>
-  <div class="wrap footer-in">
-    <div class="footer-brand">
-      <div class="row"><svg width="18" height="18" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>Rumberg</div>
-      <div class="sub">Витрина структурных продуктов</div>
-    </div>
-    <div class="footer-right">
-      <div class="disclaimer">Не является индивидуальной инвестиционной рекомендацией. Материалы носят информационный характер. Продукты доступны только квалифицированным инвесторам.</div>
-      <div class="updated">данные по <span id="asof">—</span> · открытые источники</div>
-    </div>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+    <div class="rb-foot-d"><div>Не является индивидуальной инвестиционной рекомендацией. Материалы носят информационный характер. Продукты доступны только квалифицированным инвесторам.</div><div class="rb-u">данные по <span id="asof">—</span> · открытые источники</div></div>
   </div>
 </footer>
 
@@ -243,7 +240,7 @@
   if (d) document.getElementById("asof").textContent = d.split("-").reverse().join(".");
 })();
 </script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>

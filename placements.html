@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045);
@@ -75,7 +75,7 @@
   .kf.active { background: rgba(255, 255, 255, 0.072); border-color: var(--solar); color: var(--ink); font-weight: 600; }
   .kf .n { font-family: var(--f-mono); font-size: 11px; opacity: 0.75; margin-left: 4px; }
   .matured-toggle { display: flex; align-items: center; gap: 7px; min-height: 24px; font-size: 12.5px; color: var(--hushed); cursor: pointer; user-select: none; margin-left: auto; }
-  .matured-toggle input { accent-color: var(--solar); width: 14px; height: 14px; cursor: pointer; }
+  .matured-toggle input { accent-color: #F2F3F7; width: 16px; height: 16px; cursor: pointer; }
 
   .list { background: var(--card); border: 1px solid var(--border-soft); border-radius: 2px; overflow-y: auto; flex: 1; min-height: 0; }
   .group-h { display: flex; align-items: center; gap: 9px; width: 100%; border: none; border-top: 1px solid var(--border-soft); background: var(--panel-2); cursor: pointer; font-family: var(--f-body); color: var(--ink); padding: 11px 14px; text-align: left; position: sticky; top: 0; z-index: 2; }
@@ -271,12 +271,21 @@
   </div>
 </main>
 
-<script src="data/lib.js?v=ax10"></script>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+  </div>
+</footer>
+
+<script src="data/lib.js?v=ax11"></script>
 <script src="data/placements.js?v=1"></script>
 <script src="data/placement_docs.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="payoff-ui.js?v=1"></script>
-<script src="contact.js?v=11"></script>
+<script src="contact.js?v=12"></script>
 <script>
   const S = window.SITE;
   // Без охраны страница умирала целиком: не доехал data/placements.js — скрипт
@@ -785,7 +794,7 @@
   // (search.js подпишет «← Выпуски» и сделает шаг назад)
   if (selected && hash) document.getElementById("panel-close").setAttribute("data-back", "← {}");
 </script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

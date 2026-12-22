@@ -15,7 +15,7 @@
 <link rel="canonical" href="https://invest.rumberg.ru/svodka">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <script src="metrika.js?v=10" defer></script>
 <!--
   Сводка рынка отдельной страницей (09.10.2026, Руслан: «делай всё» на разбор карточки дня).
@@ -41,7 +41,7 @@
   .bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: var(--bg); }
   .bar-in { max-width: 680px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .brand { display: flex; align-items: center; gap: 8px; min-height: 44px; font-family: Montserrat, sans-serif; font-weight: 500; font-size: 16.9px; }
-  .brand svg { color: var(--or); }
+  .brand .lg { display: block; width: 110px; height: 28px; background: url(brand/logo.svg) left center / contain no-repeat; }
   .to { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14.5px; color: var(--mut); }
   .to:hover { color: var(--ink); }
   main { max-width: 680px; margin: 0 auto; padding: 22px 16px 40px; }
@@ -54,15 +54,15 @@
 </head>
 <body>
 <header class="bar"><div class="bar-in">
-  <a class="brand" href="/" aria-label="Rumberg — на главную витрины"><svg viewBox="0 0 26 26" width="20" height="20" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="currentColor"/></svg>Rumberg</a>
+  <a class="brand" href="/" aria-label="Rumberg — на главную витрины"><span class="lg" aria-hidden="true"></span></a>
   <a class="to" href="/">Витрина продуктов <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </div></header>
 <main id="main">
-  <h1>Сводка рынка</h1>
+  <h1 class="pg-h">Сводка рынка</h1>
   <div id="sv"><p class="wait">Загружаю сводку…</p></div>
 </main>
 <footer class="foot">Rumberg — эмитент структурных облигаций для квалифицированных инвесторов. <a href="/">Витрина продуктов ↗</a></footer>
-<script src="svview.js?v=5"></script>
+<script src="svview.js?v=6"></script>
 <script>
 (function () {
   "use strict";

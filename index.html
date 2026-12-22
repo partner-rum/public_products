@@ -32,7 +32,7 @@
 <meta name="theme-color" content="#191A2F">
 <meta name="format-detection" content="telephone=no">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   /* ══════════ ПАЛИТРА И ОСНОВА — как на проде ══════════ */
   :root {
@@ -62,7 +62,13 @@
 
   /* Свечи: как на проде, но полоса ограничена верхом и уходит в глухой фон
      до начала колонок — под мелкими цифрами просвет читается как шум */
-  .bg-market { position:fixed; inset:0 0 auto 0; height:640px; z-index:0; pointer-events:none; }
+  /* С 22.12.2026 полоса едет вместе с героем (была закреплена на экране: при
+     прокрутке свечи шли под подписями колонок), а слева, под заголовком и строкой
+     «Работаем с», приглушена маской — текст читается, движение видно справа. */
+  .bg-market { position:absolute; inset:0 0 auto 0; height:640px; z-index:0; pointer-events:none;
+    --bm:max(44px, calc((100vw - 1192px) / 2));
+    -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,.16) 0, rgba(0,0,0,.16) calc(var(--bm) + 460px), #000 calc(var(--bm) + 760px));
+    mask-image:linear-gradient(90deg, rgba(0,0,0,.16) 0, rgba(0,0,0,.16) calc(var(--bm) + 460px), #000 calc(var(--bm) + 760px)); }
   .bg-market svg { width:100%; height:100%; display:block; }
   .bg-market::after { content:""; position:absolute; inset:0;
     background:linear-gradient(180deg,
@@ -335,6 +341,20 @@
   .mnone a { display:inline-flex; align-items:center; gap:6px; margin-top:8px; color:var(--solar-l); white-space:nowrap; }
   .mnone a:hover { color:var(--solar); }
 
+  /* Свежего обзора нет — в колонке живая сводка (live/svodka.json): настроение,
+     три котировки и последние заголовки. Дыра посреди полосы была самым заметным
+     пустым местом главной в выходные и праздники. */
+  .lv-m { display:flex; align-items:center; gap:12px; padding:12px 0 11px; border-bottom:1px solid var(--rule-soft); }
+  .lv-m b { flex:none; font-family:var(--display); font-size:1.75rem; font-weight:500; line-height:1; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
+  .lv-m span { font-size:0.8125rem; font-weight:600; line-height:1.3; color:var(--ink); }
+  .lv-m small { display:block; font-size:0.6875rem; font-weight:400; color:var(--dim); }
+  .lv .bench .d { display:block; margin-top:2px; font-family:var(--m); font-size:0.6875rem; font-variant-numeric:tabular-nums; color:var(--mut); }
+  .lv .bench .d.up { color:var(--up); }
+  .lv .bench .d.dn { color:#E0705A; }
+  .lv .mn .ttl { font-family:Onest, system-ui, sans-serif; font-size:0.8125rem; font-weight:500; letter-spacing:0; line-height:1.4; margin-top:3px; }
+  .lv-all { display:inline-flex; align-items:center; gap:6px; margin-top:9px; font-size:0.75rem; color:var(--mut); }
+  .lv-all:hover { color:var(--ink); }
+
   /* Продукт, id которого ушёл при перегенерации доски */
   .prow.gone { border-left-color:var(--line); }
   .prow.gone .q { color:var(--dim); }
@@ -396,7 +416,7 @@
     letter-spacing:-0.01em; transition:color .18s ease; }
   .om:hover .on { color:var(--solar); }
   .om .r2 { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:7px; }
-  .om .ost { font-family:var(--m); font-size:0.75rem; letter-spacing:.01em; padding:3px 7px; border-radius:2px; white-space:nowrap; }
+  .om .ost { font-family:var(--m); font-size:0.6875rem; letter-spacing:-.01em; padding:3px 6px; border-radius:2px; max-width:100%; }
   .ost.upn { color:var(--solar); border:1px solid rgba(240,110,8,0.36); background:rgba(255, 255, 255, 0.034); }
   .ost.live { color:var(--up); border:1px solid rgba(85,192,138,0.36); background:rgba(85,192,138,0.075); }
   .om .ops { font-family:var(--m); font-size:0.75rem; color:var(--dim); }
@@ -488,7 +508,7 @@
   .foot .mono { font-family:var(--m); }
 
 /* ── Вход на сайт: «кто это → вопрос гейта» одним экраном (вариант E, выбор Руслана 13.10.2026) ──
-   Звезда в первом кадре → «Rumberg» (после шрифта, 0,26–0,45 с) → строка «ваш помощник в
+   Знак в первом кадре → логотип целиком (0,26–0,45 с) → строка «ваш помощник в
    инвестиционных решениях» (0,8 с) → на 1,8 с бренд уезжает вверх и уменьшается, под ним
    встаёт карточка гейта (QualGate.embed). «Да» уводит экран вверх. Статус уже подтверждён —
    карточки нет, экран уходит вверх на 1,8 с. Стенд вариантов — .impeccable/variants/intro-lab.html */
@@ -501,10 +521,12 @@
   .intro.i-scroll .i-wrap { overflow-y: auto; place-items: start center; padding: 12px 0; }
   .intro.i-scroll.k3 .i-gate { transform: none; }
   .intro.k3 .i-brand { transform: translateY(var(--by, 0px)) scale(var(--bs, 1)); }
-  .intro .i-star { width: clamp(48px, 5vw, 64px); height: clamp(48px, 5vw, 64px); transform: scale(.9); transition: transform .5s var(--ease); }
-  .intro.k0 .i-star { transform: none; }
-  .intro .i-nm { font-family: Montserrat, 'Onest', system-ui, sans-serif; font-size: clamp(40px, 5.2vw, 64px); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: #F2F3F7; opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .55s var(--ease); }
-  .intro.k1 .i-nm { opacity: 1; transform: none; }
+  /* Логотип из официального файла (22.12.2026; была звезда и слово шрифтом): сначала
+     знак по центру, на k1 из-за него открывается надпись. Знак — левые 17,6% картинки. */
+  .intro .i-logo { width: clamp(232px, 25vw, 330px); aspect-ratio: 2268 / 577; background: url(brand/logo.svg) center / contain no-repeat;
+    clip-path: inset(0 82.2% 0 0); transform: translateX(41.2%) scale(.94); transition: clip-path .6s var(--ease), transform .6s var(--ease); }
+  .intro.k0 .i-logo { transform: translateX(41.2%); }
+  .intro.k1 .i-logo { clip-path: inset(0); transform: none; }
   .intro .i-ln { max-width: 26em; margin: 0 auto; font-family: 'Onest', system-ui, sans-serif; font-size: clamp(17px, 1.6vw, 21px); font-weight: 500; line-height: 1.35; color: rgba(242,243,247,.64); text-wrap: balance; opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .55s var(--ease); }
   .intro.k2 .i-ln { opacity: 1; transform: none; }
   .intro .i-gate { grid-area: 1/1; width: 100%; max-width: 440px; padding: 0 16px; opacity: 0; pointer-events: none; transform: translateY(calc(var(--gy, 0px) + 36px)) scale(.985); transition: opacity .5s ease, transform .7s var(--ease); }
@@ -512,7 +534,7 @@
   .intro .i-skip { position: absolute; right: 16px; top: max(14px, env(safe-area-inset-top)); z-index: 6; min-height: 44px; padding: 0 14px; font-family: Onest, system-ui, sans-serif; font-size: 11px; letter-spacing: normal; text-transform: none; color: rgba(255,255,255,.62); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); border-radius: 2px; cursor: pointer; transition: opacity .3s ease, color .15s, border-color .15s; }
   .intro .i-skip:hover { color: #fff; border-color: rgba(255,255,255,.34); }
   .intro.k3 .i-skip { opacity: 0; pointer-events: none; }
-  .intro.rm .i-brand, .intro.rm .i-gate, .intro.rm .i-nm, .intro.rm .i-ln, .intro.rm .i-star { transition: none; }
+  .intro.rm .i-brand, .intro.rm .i-gate, .intro.rm .i-logo, .intro.rm .i-ln { transition: none; }
   body.intro-lock { overflow: hidden; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1474,8 +1496,8 @@
 
 
 <script src="data/instruments.js?v=fx7"></script>
-<script src="data/lib.js?v=ax10"></script>
-<script src="data/offerings.js?v=srv23"></script>
+<script src="data/lib.js?v=ax11"></script>
+<script src="data/offerings.js?v=srv24"></script>
 <script src="data/rates.js?v=2"></script>
 <script src="data/morning.js?v=1"></script>
 <script src="data/events.js?v=15"></script>
@@ -1512,8 +1534,7 @@
     ov.innerHTML =
       '<div class="i-wrap">' +
         '<div class="i-brand" aria-hidden="true">' +
-          '<svg class="i-star" viewBox="0 0 26 26" fill="none"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>' +
-          '<div class="i-nm">Rumberg</div>' +
+          '<div class="i-logo"></div>' +
           '<div class="i-ln">ваш помощник в инвестиционных решениях</div>' +
         '</div>' +
         '<div class="i-gate"></div>' +
@@ -1893,6 +1914,41 @@
         ageDays = Math.round((today - d0) / 86400000);
       }
 
+      // Живая сводка вместо пустого места: её собирает сам сервер каждые пять минут.
+      // Не доехала или старше полутора суток — остаётся честная заглушка ниже.
+      // Телефону не нужна: там своя вкладка «Рынок».
+      function liveColumn() {
+        if (!window.fetch || document.documentElement.classList.contains("tg-on")) return;
+        fetch("live/svodka.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          var t = Date.parse((d || {}).updated || "");
+          if (!isFinite(t) || Date.now() - t > 36 * 36e5) return;
+          var m = d.mood || {}, top = d.top || {}, sc = Number(m.score);
+          var grp = function (n, k) { return Number(n).toLocaleString("ru-RU", { minimumFractionDigits: k || 0, maximumFractionDigits: k || 0 }); };
+          var q = [];
+          var add = function (k, v, ch, flat) {
+            if (v == null) return;
+            var c = Number(ch), has = ch != null && isFinite(c);
+            q.push('<div><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span>' +
+              (has ? '<span class="d' + (flat || !c ? '' : c > 0 ? ' up' : ' dn') + '">' + (c > 0 ? "+" : c < 0 ? "−" : "") + grp(Math.abs(c), 2) + '%</span>' : '') + '</div>');
+          };
+          if (top.imoex && top.imoex.v) add("IMOEX", grp(top.imoex.v), top.imoex.d);
+          if (top.usd && top.usd.v) add("доллар", grp(top.usd.v, 2), top.usd.d, true);
+          ((d.world || {}).idx || []).forEach(function (x) { if (x && x.v && q.length < 3) add(x.k, grp(x.v), x.d); });
+          var head = (d.news || []).filter(function (n) { return n && n.t; }).slice(0, 3).map(function (n) {
+            return '<article class="mn"><span class="rub">' + esc(String(n.time || "").slice(11, 16)) + '</span><span class="ttl">' + esc(n.t) + '</span></article>';
+          }).join("");
+          if (!isFinite(sc) && !q.length) return;
+          var col = sc < 40 ? "#E0705A" : sc > 60 ? "#55C08A" : "#F2F3F7";
+          var h = document.querySelector('.ch a.chl[href="research.html"]');
+          if (h) { h.textContent = "Рынок сегодня"; h.setAttribute("href", "svodka.html"); }
+          cap.textContent = String(d.updated).slice(11, 16);
+          box.innerHTML = '<div class="lv">' +
+            (isFinite(sc) && m.label ? '<div class="lv-m"><b style="color:' + col + '">' + Math.round(sc) + '</b><span>' + esc(m.label) + '<small>настроение рынка, от 0 до 100</small></span></div>' : '') +
+            (q.length ? '<div class="bench">' + q.join("") + '</div>' : '') + head +
+            '<a class="lv-all" href="svodka.html">Вся сводка' + AR + '</a></div>';
+        }).catch(function () {});
+      }
+
       // Обзора нет, он пуст или ему больше трёх дней — честная заглушка вместо
       // протухших новостей. Колонку не прячем: дыра в полосе хуже, чем строка.
       if (!news.length || ageDays === null || ageDays > 3) {
@@ -1901,7 +1957,8 @@
           ? failBox("утренний обзор")
           : '<div class="mnone">Обзор появится утром.' +
           (news.length && ageDays !== null ? ' Последний был ' + dmy(M.date) + '.' : '') +
-          '<a href="digest.html">Идеи недели в дайджесте' + AR + '</a></div>';
+          '<a href="digest.html">Идеи в дайджесте' + AR + '</a></div>';
+        liveColumn();
         // Продукты живут своей жизнью: они с доски и не протухают вместе с обзором
         renderProducts();
         return;
@@ -2222,10 +2279,10 @@
 </script>
 <!-- Карточка в герое (hero-fun.js: «Рынок сегодня» и «Угадай продукт») пока отключена — решение
      Руслана 01.12.2026 «давай пока это уберём». Вернуть: <script src="hero-fun.js?v=1"> на это место. -->
-<script src="intro.js?v=7"></script>
+<script src="intro.js?v=8"></script>
 <script src="game-mini.js?v=1"></script>
 <script src="stories.js?v=15"></script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>
@@ -2640,7 +2697,7 @@
   else setTimeout(start, 1200);
 })();
 </script>
-<script src="tabs.js?v=28"></script>
+<script src="tabs.js?v=29"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>
 </body>

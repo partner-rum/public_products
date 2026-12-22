@@ -30,7 +30,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045);
@@ -107,7 +107,7 @@
 
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
   .tile { background: var(--tile); border-radius: 2px; padding: 11px 14px; }
-  .tile .v { font-family: var(--f-mono); font-size: 15px; font-weight: 500; color: var(--ink); } .tile .v.hi { color: var(--fc); }
+  .tile .v { font-family: var(--f-mono); font-size: 15px; font-weight: 500; color: var(--ink); } .tile .v.hi { color: color-mix(in srgb, var(--fc) 72%, #F2F3F7); }
   .tile .k { font-size: 11.5px; color: var(--hushed); margin-top: 3px; }
 
   .o-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: start; }
@@ -151,14 +151,14 @@
   .st:first-child { border-top: none; padding-top: 0; }
   /* Номер шага: чистый --steel на подложке rgba(79,134,230,.16) даёт 4,14:1 при 12px —
      тот же случай, что у кнопки сегмента в библиотеке; осветлённый тон даёт 4,9:1 */
-  .st .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(79,134,230,0.16); color: #6796EC; font-family: var(--f-mono); font-size: 12px; display: grid; place-items: center; }
+  .st .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(79,134,230,0.16); color: #8FB2F2; font-family: var(--f-mono); font-size: 12px; display: grid; place-items: center; }
   .st .t { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
   .st .d { font-size: 12.5px; line-height: 1.5; color: var(--hushed); margin-top: 3px; text-wrap: pretty; display: block; }
 
   /* Комиссии */
   .fee { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--border-soft); }
   .fee:first-child { border-top: none; }
-  .fee .k2 { font-size: 13px; color: var(--hushed); } .fee .v2 { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink); text-align: right; }
+  .fee .k2 { min-width: 0; font-size: 13px; color: var(--hushed); } .fee .v2 { min-width: 0; overflow-wrap: anywhere; font-family: var(--f-mono); font-size: 12.5px; color: var(--ink); text-align: right; }
 
   .docs .doc { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 11px 13px; margin-bottom: 8px; }
   .docs .doc:hover { border-color: rgba(255,255,255,0.22); }
@@ -230,9 +230,9 @@
   </div>
 </header>
 
-<main id="main" class="wrap">
+<main id="main" class="wrap pg-w">
   <div class="crumbs"><a href="index.html">Главная</a><span class="sep">/</span><span class="here">Продукты партнёров</span></div>
-  <div class="head-row"><h1>Продукты партнёров</h1><span class="count" id="count"></span></div>
+  <div class="head-row"><h1 class="pg-h">Продукты партнёров</h1><span class="count" id="count"></span></div>
   <div class="intro">Решения, которые выпускаем не мы: фонды и продукты отобранных партнёров. Управляющая компания и ответственность по продукту — на стороне партнёра; Румберг отбирает предложение, показывает параметры целиком и ведёт сделку. Только для квалифицированных инвесторов.</div>
 
   <div class="chips" id="chips"></div>
@@ -242,19 +242,19 @@
   <div class="foot">Параметры приведены по материалам управляющей компании продукта и могут быть изменены ею без уведомления. Информация носит справочный характер, не является офертой или индивидуальной инвестиционной рекомендацией.</div>
 </main>
 
-<footer>
-  <div class="wrap footer-in">
-    <div class="footer-brand">
-      <div class="row"><svg width="18" height="18" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>Rumberg</div>
-      <div class="sub">Витрина структурных продуктов</div>
-    </div>
-    <div class="disclaimer">Не является индивидуальной инвестиционной рекомендацией. Продукты доступны только квалифицированным инвесторам.</div>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+    <div class="rb-foot-d"><div>Не является индивидуальной инвестиционной рекомендацией. Продукты доступны только квалифицированным инвесторам.</div></div>
   </div>
 </footer>
 
 <script src="data/partners.js?v=4"></script>
 <script src="share.js?v=9"></script>
-<script src="contact.js?v=11"></script>
+<script src="contact.js?v=12"></script>
 <script>
 (function () {
   "use strict";
@@ -401,7 +401,7 @@
   select((D.items || []).some(o => o.id === start) ? start : pub[0].id);
 })();
 </script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

@@ -28,7 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
 <style>
   :root {
     --bg:#191A2F; --panel:rgba(255,255,255,0.04); --line:rgba(255,255,255,0.09);
@@ -227,14 +227,19 @@
 
   <main id="list"></main>
 
-  <footer class="foot">
-    <span>Не является индивидуальной инвестиционной рекомендацией. Котировки индикативны.</span>
-    <span class="mono" id="upd"></span>
-  </footer>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+    <div class="rb-foot-d"><div>Не является индивидуальной инвестиционной рекомендацией. Котировки индикативны.</div><div class="rb-u"><span class="mono" id="upd"></span></div></div>
+  </div>
+</footer>
 </div>
 
 <script src="data/instruments.js?v=fx7"></script>
-<script src="data/lib.js?v=ax10"></script>
+<script src="data/lib.js?v=ax11"></script>
 <script src="data/research.js?v=7"></script>
 <script>
   (function () {
@@ -456,7 +461,7 @@
     selectIssue(want || ISSUES[0].id, false);
   })();
 </script>
-<script src="chat.js?v=35"></script>
+<script src="chat.js?v=36"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>
