@@ -229,6 +229,7 @@
         asset = theme || list;
         if (theme) rest.unshift(list);
         rest.push(bk.avg ? "по среднему" : "по худшей");
+        kind = kind.replace(/^Варрант /, "");       // иначе срок уезжает на третью строку; группа и так «Варранты»
       }
       return { asset: asset || head, sub: [kind].concat(rest, r.tenor ? [r.tenor] : []).join(" · ").replace(/(CALL|PUT|ОФЗ|спред) (\d)/g, "$1\u00a0$2").replace(/(\d) (год|лет|мес)/g, "$1\u00a0$2"), bk: bk.on };
     }

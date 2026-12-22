@@ -101,6 +101,8 @@ window.IssuePhone = (function () {
   // Кнопка «К списку»: открывали из списка — это шаг назад по истории, иначе просто закрыть
   function close() {
     if (pushed) { pushed = false; closedAt = Date.now(); history.back(); }
+    // Пришли сразу на выпуск по ссылке: список закрыл его — убираем и якорь, иначе обновление откроет снова
+    else try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
     if (cur && cur.onBack) cur.onBack();
     hide();
   }

@@ -574,7 +574,8 @@
     }
     document.querySelectorAll(".item").forEach(el =>
       el.classList.toggle("active", el.getAttribute("data-isin") === isin));
-    history.replaceState(null, "", "#" + isin);
+    // На телефоне открыт список: якорь первого выпуска в адресе открыл бы после обновления его, а не список
+    if (fromUser || !phone) history.replaceState(null, "", "#" + isin);
     // Мобильный оверлей — только по явному действию пользователя
     if (fromUser && phone) {
       openOverlay();

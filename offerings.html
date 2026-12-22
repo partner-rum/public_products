@@ -520,6 +520,8 @@
   .btbl .btk { font-family: var(--f-mono); font-size: 12.5px; color: var(--hushed); white-space: nowrap; }
   .btbl .btk a { color: var(--hushed); border-bottom: 1px dotted rgba(255,255,255,0.24); }
   .btbl .btk a:hover { color: var(--steel); border-bottom-color: var(--steel); }
+  /* Палец: сама ссылка на биржу 18 px высотой — зона касания шире видимой строки */
+  @media (max-width: 720px) { .btbl .btk a { position: relative; } .btbl .btk a::after { content: ""; position: absolute; inset: -13px -8px; } }
   .btbl .bsec { font-size: 13px; color: var(--hushed); }
   .btbl .bw { font-family: var(--f-mono); font-size: 13.5px; color: #49D69C; text-align: right; padding-right: 0; white-space: nowrap; }
   .btbl thead th:last-child { text-align: right; }
@@ -1803,7 +1805,8 @@
     }
     if (lnd) { csMount(o); heroWire(o); stripWire(); growWire(); anatWire(); fitName(); }
     document.querySelectorAll(".item").forEach(el => { var on = el.getAttribute("data-id") === id; el.classList.toggle("active", on); if (on) el.setAttribute("aria-current", "true"); else el.removeAttribute("aria-current"); });
-    history.replaceState(null, "", "#" + id);
+    // На телефоне открыт список: якорь первого выпуска в адресе открыл бы после обновления его, а не список
+    if (fromUser || !phone) history.replaceState(null, "", "#" + id);
     // Один выпуск (solo) уже стоит в странице — оверлей ему не нужен. С классом open
     // панель становилась отдельной прокруткой (overflow-y:auto) высотой почти во всю
     // страницу: по ссылке offerings#<id> из Telegram она прокручивалась на пару сотен
