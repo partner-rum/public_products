@@ -23,6 +23,7 @@
     // Причина в связке провайдер↔Workers, не во фронте. Код чтения потока ниже рабочий
     // и протестирован — когда причина будет устранена, достаточно вернуть true.
     stream: false,
+    dockAll: false,   // широкая строка внизу на всех страницах компьютера (false — только на главной)
     greeting: "Здравствуйте! Я AI-ассистент Rumberg: объясню, как устроены структурные продукты, и подскажу, где что на сайте.",
     suggestions: [
       "Чем автоколл отличается от облигации с защитой капитала?",
@@ -89,6 +90,9 @@
   }
   function suggestions() {
     if (OWN_SUG || !qualOk()) return CFG.suggestions;
+    // Карточка продукта — вопросы о нём: воркер получает адрес страницы и видит условия
+    var p = location.pathname;
+    if (/\/instrument\.html$/.test(p)) return ["Что будет, если актив упадёт на 30%?", "Какие риски у этого продукта?", "Чем он отличается от покупки самого актива?"];
     return EXAMPLES;
   }
   var STORE = SETUP.desk ? "so_chat_desk" : "so_chat";
@@ -111,7 +115,7 @@
     "@media(min-width:861px){html.ca-dock-pad body{padding-bottom:88px;}}" +
     // Строку на компьютере можно свернуть в кружок-звезду в углу (13.10.2026, просьба Руслана:
     // «жутко бесит»). Выбор помнится в localStorage so_ai_dock; на телефоне строка как была.
-    ".ca-dock-x{flex:none;display:none;align-items:center;justify-content:center;width:32px;height:32px;margin-left:-2px;padding:0;border:0;border-radius:50%;background:none;color:rgba(34,36,59,.55);font-family:inherit;font-size:22px;line-height:1;cursor:pointer;transition:background .15s,color .15s;}" +
+    ".ca-dock-x{flex:none;display:none;align-items:center;justify-content:center;width:32px;height:32px;margin-left:-2px;padding:0;border:0;border-radius:50%;background:none;color:rgba(34,36,59,.78);font-family:inherit;font-size:22px;line-height:1;cursor:pointer;transition:background .15s,color .15s;}" +
     ".ca-dock-x:hover{background:rgba(34,36,59,.09);color:#22243B;}" +
     ".ca-mini{position:fixed;right:24px;bottom:24px;z-index:300;display:none;align-items:center;justify-content:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#D3D7DF;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 2px rgba(240,110,8,0);cursor:pointer;transition:box-shadow .2s;}" +
     ".ca-mini:hover,.ca-mini:focus-visible{outline:none;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 2px rgba(240,110,8,.7);}" +
@@ -122,6 +126,16 @@
     // графиком, параметры карточки). После первой прокрутки она сама сворачивается в тот
     // же кружок в углу, что и по крестику, и возвращается у верха страницы (14.12.2026).
     "@media(min-width:861px){html.ca-auto .ca-dock{display:none;}html.ca-auto .ca-mini{display:inline-flex;}html.ca-auto .ca-mini.hide{display:none;}}" +
+    // На внутренних страницах строка на первом экране ложилась на то, ради чего пришли:
+    // «Запросить прайсинг», результат расчёта на доске, ISIN выпуска (22.12.2026). Там вход —
+    // кнопка со звездой и подписью в углу. Широкая строка осталась на главной. Вернуть её везде — CFG.dockAll = true.
+    ".ca-mini-l{display:none;font-family:inherit;font-size:14px;font-weight:600;line-height:1;color:#22243B;white-space:nowrap;}" +
+    "@media(min-width:861px){html.ca-corner .ca-dock{display:none;}html.ca-corner .ca-mini{display:inline-flex;}html.ca-corner .ca-mini.hide{display:none;}" +
+    // Подпись короткая: с «Спросить AI» кнопка на 1440 px заезжала на колонку страницы
+    // (результат расчёта на доске). Полная — только когда поля шире 170 px.
+    "html.ca-corner .ca-mini{width:auto;height:46px;gap:7px;padding:0 14px 0 12px;border-radius:2px;}html.ca-corner .ca-mini-l{display:block;}" +
+    "html.ca-corner.ca-dock-pad body{padding-bottom:0;}}" +
+    "@media(max-width:1639px){.ca-mini-l i{display:none;}}.ca-mini-l i{font-style:normal;}" +
     "@media(max-width:860px){.ca-dock{width:auto;max-width:none;height:44px;padding:0 16px 0 13px;gap:8px;cursor:pointer;}" +
     ".ca-dock-in,.ca-dock-go,.ca-dock-tag{display:none;}" +
     ".ca-dock-lbl{display:block;font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap;text-align:left;}" +
@@ -134,8 +148,9 @@
     // поверх меню «Поделиться»/«Обсудить». Главную (.mx-snap — экраны
     // с прилипанием) запасом не трогаем: он сдвинул бы последний экран
     ".ca-dock{transition:box-shadow .2s,transform .25s cubic-bezier(.16,1,.3,1);}" +
-    ".ca-dock.away{transform:translate(-50%,calc(100% + 40px));}" +
-    "html.has-mbar .ca-dock{transform:translate(-50%,calc(100% + 40px));pointer-events:none;}" +
+    ".ca-dock{left:auto;right:16px;transform:none;}" +
+    ".ca-dock.away{transform:translateY(calc(100% + 40px));}" +
+    "html.has-mbar .ca-dock{transform:translateY(calc(100% + 40px));pointer-events:none;}" +
     "html.ca-dock-pad:not(.mx-snap) body{padding-bottom:84px;}}" +
     "@media(max-width:860px) and (prefers-reduced-motion:reduce){.ca-dock{transition:none;}}" +
     /* — панель: СВЕТЛАЯ, в тон строке («почему он чёрный открывается?»), и СБОКУ — небольшое
@@ -150,12 +165,12 @@
     ".ca-ava{width:32px;height:32px;border-radius:2px;background:#22243B;display:flex;align-items:center;justify-content:center;flex:none;}" +
     ".ca-ttl-row{display:flex;align-items:center;gap:7px;}" +
     ".ca-ttl{font-family:Montserrat,'Onest',sans-serif;font-weight:500;font-size:13.6px;color:#22243B;}" +
-    ".ca-sub{font-size:12px;color:rgba(34,36,59,.62);margin-top:1px;}" +
-    ".ca-x{margin-left:auto;width:44px;height:44px;border:0;background:none;color:rgba(34,36,59,.55);font-size:20px;line-height:1;cursor:pointer;border-radius:2px;flex:none;}" +
+    ".ca-sub{font-size:12px;color:rgba(34,36,59,.74);margin-top:1px;}" +
+    ".ca-x{margin-left:auto;width:44px;height:44px;border:0;background:none;color:rgba(34,36,59,.74);font-size:20px;line-height:1;cursor:pointer;border-radius:2px;flex:none;}" +
     ".ca-x:hover{color:#22243B;background:rgba(34,36,59,.07);}" +
     /* — размер окна: «Развернуть» и уголок слева сверху (окно прижато к правому нижнему углу,
          поэтому тянуть его можно только за левый верхний) — */
-    ".ca-sz{margin-left:auto;width:44px;height:44px;border:0;background:none;color:rgba(34,36,59,.55);cursor:pointer;border-radius:2px;flex:none;display:grid;place-items:center;}" +
+    ".ca-sz{margin-left:auto;width:44px;height:44px;border:0;background:none;color:rgba(34,36,59,.74);cursor:pointer;border-radius:2px;flex:none;display:grid;place-items:center;}" +
     ".ca-sz+.ca-x{margin-left:0;}" +
     ".ca-sz:hover{color:#22243B;background:rgba(34,36,59,.07);}" +
     ".ca-sz:focus-visible{outline:2px solid #F06E08;outline-offset:3px;}" +
@@ -163,8 +178,8 @@
     ".ca-grip::before{content:\"\";position:absolute;left:3px;top:3px;width:9px;height:9px;border-left:2px solid rgba(34,36,59,.28);border-top:2px solid rgba(34,36,59,.28);}" +
     ".ca-grip:hover::before,.ca-panel.sizing .ca-grip::before{border-color:#F06E08;}" +
     ".ca-panel.sizing{transition:none;user-select:none;}" +
-    "@media(max-width:480px){.ca-sz,.ca-grip{display:none;}.ca-panel{width:auto!important;height:min(560px,calc(100dvh - 16px))!important;}}" +
-    "html.tg-on .ca-sz,html.tg-on .ca-grip{display:none;}" +
+    "@media(max-width:480px){.ca-sz,.ca-grip{display:none;}.ca-sz+.ca-x{margin-left:auto;}.ca-panel{width:auto!important;height:min(560px,calc(100dvh - 16px))!important;}}" +
+    "html.tg-on .ca-sz,html.tg-on .ca-grip{display:none;}html.tg-on .ca-sz+.ca-x{margin-left:auto;}" +
     /* Клавиатурный фокус: у кнопок виджета его не было вовсе (outline:none на
        полях, ни одного правила :focus-visible), а страницы объявляют рамку
        только на <a> — виджет выпадал из обхода незаметно для глаза. */
@@ -209,7 +224,7 @@
     ".ca-send{flex:none;width:44px;height:44px;border:0;border-radius:2px;background:#F06E08;color:#191A2F;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;}" +
     ".ca-send:hover{background:#F48834;}.ca-send:disabled{opacity:.4;cursor:default;}" +
     ".ca-send svg{width:17px;height:17px;}" +
-    ".ca-note{margin:6px 2px 0;font-size:11px;line-height:1.45;color:rgba(34,36,59,.6);text-align:center;}" +
+    ".ca-note{margin:6px 2px 0;font-size:11px;line-height:1.45;color:rgba(34,36,59,.76);text-align:center;}" +
     /* — кнопка и форма «Обсудить с Румбергом» — */
     ".ca-discuss{width:100%;margin-bottom:8px;background:none;border:1px solid rgba(240,110,8,.6);color:#B95404;border-radius:2px;padding:0 14px;min-height:44px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,border-color .15s;}" +
     ".ca-discuss:hover{background:#FFEDDF;border-color:#F06E08;}" +
@@ -231,7 +246,7 @@
     ".ca-hero-top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 8px 4px;}" +
     ".ca-hero-star{width:58px;height:58px;border-radius:2px;background:#22243B;display:grid;place-items:center;box-shadow:none;}" +
     ".ca-hero-q{margin:16px 0 0;font-family:Montserrat,'Onest',sans-serif;font-size:28.2px;font-weight:500;line-height:1.15;letter-spacing:-0.01em;color:#22243B;}" +
-    ".ca-hero-ty{margin:10px 0 0;min-height:1.5em;font-size:14.5px;line-height:1.5;color:rgba(34,36,59,.62);}" +
+    ".ca-hero-ty{margin:10px 0 0;min-height:1.5em;font-size:14.5px;line-height:1.5;color:rgba(34,36,59,.74);}" +
     ".ca-hero-ty i{font-style:normal;color:#F06E08;animation:caCaret 1s steps(1) infinite;}" +
     ".ca-cards{display:flex;flex-direction:column;gap:8px;}" +
     ".ca-card{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 14px 10px 10px;border:1px solid rgba(34,36,59,.1);border-radius:2px;background:#F8F9FB;color:#22243B;text-align:left;font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s;}" +
@@ -240,7 +255,7 @@
     ".ca-card-ic{flex:none;width:42px;height:42px;border-radius:2px;background:#22243B;color:#F06E08;display:grid;place-items:center;}" +
     ".ca-card-t{flex:1;min-width:0;}" +
     ".ca-card-t b{display:block;font-size:15px;font-weight:600;line-height:1.25;}" +
-    ".ca-card-t small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:rgba(34,36,59,.6);}" +
+    ".ca-card-t small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:rgba(34,36,59,.74);}" +
     "@media(prefers-reduced-motion:reduce){.ca-hero-ty i{animation:none;}}" +
     /* — условия расчёта чипами под ответом с ценой (Dribbble: PowerPeak, «AI Workout Builder» —
          из свободного текста AI выделяет параметры чипами) — */
@@ -800,7 +815,8 @@
     var mini = document.createElement("button");
     mini.type = "button"; mini.className = "ca-mini";
     mini.setAttribute("aria-label", "Открыть AI-ассистента"); mini.title = "AI-ассистент";
-    mini.innerHTML = ICON_STAR_20;
+    mini.innerHTML = ICON_STAR_20 + '<span class="ca-mini-l" aria-hidden="true"><i>Спросить </i>AI</span>';
+    if (!CFG.dockAll && !/^\/(index\.html)?$/.test(location.pathname)) document.documentElement.classList.add("ca-corner");
     function setMin(on) {
       document.documentElement.classList.toggle("ca-min", on);
       try { if (on) localStorage.setItem("so_ai_dock", "min"); else localStorage.removeItem("so_ai_dock"); } catch (e) {}

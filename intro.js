@@ -126,7 +126,7 @@
           '<div class="go">Как это работает &nearr;</div>' +
         '</a>' +
         '<a class="in-sc" href="digest.html">' +
-          '<div class="t">Идея этой недели</div>' +
+          '<div class="t">Идеи из дайджеста</div>' +
           '<div class="d">Дайджест: гипотеза, рыночная ситуация, факторы и параметры выпуска.</div>' +
           '<div class="go">Читать дайджест &nearr;</div>' +
         '</a>' +
@@ -176,7 +176,14 @@
     el.className = "in-mini";
     el.innerHTML =
       '<a class="in-mc accent" href="' + GUIDE_URL + '"><span>Я впервые здесь</span><em>Как это работает &nearr;</em></a>' +
-      '<a class="in-mc" href="digest.html"><span>Идея этой недели</span><em>Читать дайджест &nearr;</em></a>';
+      '<a class="in-mc" href="digest.html"><span data-dig>Идеи из дайджеста</span><em>Читать дайджест &nearr;</em></a>';
+    // Дата выпуска — из самого архива: он грузится после первой отрисовки (событие so-lazy)
+    var digDate = function () {
+      var d = window.DIGEST && window.DIGEST.date, s = el.querySelector("[data-dig]");
+      if (d && s) s.textContent = "Идеи из дайджеста · выпуск " + String(d).slice(0, 5);
+    };
+    digDate();
+    window.addEventListener("so-lazy", digDate);
     mountAfter(afterEl, el);
     return el;
   }

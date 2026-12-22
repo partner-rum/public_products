@@ -516,7 +516,8 @@
         var fav = favList();
         if (fav.length) { out += '<h2 class="tg-cap">Избранное · ' + fav.length + '</h2><ul class="tg-list">' + fav.map(prodRow).join("") + "</ul>"; used += fav.length; }
         var day = ((window.MORNING || {}).products || []).map(function (id) { return BY[id]; }).filter(Boolean);
-        if (day.length) { out += '<h2 class="tg-cap">Продукты дня</h2><ul class="tg-list">' + day.map(prodRow).join("") + "</ul>"; used += day.length; }
+        // «Дня» — только при сегодняшнем обзоре; раньше — «Актуальные» с датой, как на доске
+        if (day.length) { out += '<h2 class="tg-cap">' + (daysAgo(window.MORNING.date) === 0 ? "Продукты дня" : "Актуальные продукты · обзор " + dmy(window.MORNING.date).slice(0, 5)) + '</h2><ul class="tg-list">' + day.map(prodRow).join("") + "</ul>"; used += day.length; }
       }
       ORDER.forEach(function (t) {
         if (used >= budget) return;
@@ -608,7 +609,7 @@
         // Вид сводки — общий модуль svview.js (тот же, что у страницы /svodka); грузится вместе с данными
         var js = window.SvView ? Promise.resolve() : new Promise(function (ok, no) {
           var sc = document.createElement("script");
-          sc.src = "svview.js?v=5"; sc.onload = ok; sc.onerror = no;
+          sc.src = "svview.js?v=6"; sc.onload = ok; sc.onerror = no;
           document.head.appendChild(sc);
         });
         Promise.all([fetch("live/svodka.json", { cache: "no-cache" })
@@ -995,7 +996,7 @@
       if (!need("ideas", ["data/digest.js?v=srv6", "data/ideas.js?v=1"], idReady, idDone)) {
         return out + (LAZY.ideas === 2 ? '<p class="tg-note">Не удалось загрузить идеи и разборы. Обновите страницу.</p>' : '<p class="tg-wait">Загружаю идеи недели…</p>') + "</div>";
       }
-      need("dfl", ["data/digest-lib.js?v=12"], dfReady, idDone);       // графики — после дайджеста: DF читает его при загрузке
+      need("dfl", ["data/digest-lib.js?v=13"], dfReady, idDone);       // графики — после дайджеста: DF читает его при загрузке
       var o = idCur(), cur = o.cur;
       if (cur) {
         var d = idIssueDate(cur), n = cur.ideas.length;

@@ -53,6 +53,11 @@
     ".sv-pl.dn { background: rgba(224,112,90,.15); color: #EE9A87; }",
     /* Котировки плитками: IMOEX, доллар, S&P 500, Nasdaq; ключевая ставка — полосой под ними */
     ".sv-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }",
+    // Котировка не пришла (бывает с курсом) — три плитки в ряд, а не дыра на месте четвёртой
+    ".sv-tiles.t3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }",
+    // В узкой плитке линия за месяц ложится на слово «IMOEX» — на телефоне без неё
+    "@media (max-width: 560px) { .sv-tiles.t3 .sv-sp { display: none; } .sv-tiles.t3 .sv-tile { padding-inline: 11px; } .sv-tiles.t3 .sv-tile small { display: block; margin: 6px 0 0; } }",
+    ".sv-tiles:not(.t3) > .sv-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }",
     ".sv-tile { position: relative; min-width: 0; background: var(--sv-card); border-radius: 2px; padding: 12px 14px 13px; }",
     ".sv-tile > span { display: block; font-size: 13px; color: var(--sv-mut); }",
     ".sv-tile > b { display: block; margin: 4px 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 500; white-space: nowrap; }",
@@ -218,7 +223,7 @@
     });
     var key = t.key && t.key.rate ? '<div class="sv-key"><span>Ключевая ставка</span><b>' + fq(t.key.rate) + "%</b>" +
       (t.key.next ? "<small>заседание " + esc(dm(t.key.next)) + "</small>" : "") + "</div>" : "";
-    return (tl.length ? '<div class="sv-tiles" role="group" aria-label="Котировки">' + tl.join("") + "</div>" : "") + key;
+    return (tl.length ? '<div class="sv-tiles' + (tl.length === 3 ? " t3" : "") + '" role="group" aria-label="Котировки">' + tl.join("") + "</div>" : "") + key;
   }
 
   function newsItem(n, o, en) {
