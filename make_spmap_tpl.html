@@ -237,6 +237,21 @@
   .asset.none h3 { margin: 0; }
   .asset h3 { margin: 0 0 6px; font-family: var(--display); font-size: 17.9px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.3; }
   .asset .ad { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: var(--hushed); max-width: 64ch; text-wrap: pretty; }
+  /* Паспорт свёрнут (<details>), как карточки типов: в строке — вид актива и перечень
+     полей одной строкой; описание, состав шаблона и пример — внутри */
+  details.asset { margin-top: 10px; padding: 0; }
+  .sec-lead + details.asset { margin-top: 22px; }
+  .as-h { display: grid; grid-template-columns: minmax(0, 1fr) 14px; column-gap: 18px; align-items: start; padding: 16px 24px 15px; cursor: pointer; list-style: none; border-radius: 2px; transition: background .15s; }
+  .as-h::-webkit-details-marker { display: none; }
+  .as-h:hover { background: rgba(255,255,255,0.035); }
+  .as-h:focus-visible { outline-offset: -2px; }
+  .as-t { display: block; min-width: 0; }
+  .as-h h3 { margin: 0; }
+  .as-gist { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--hushed); }
+  details.asset[open] .as-gist { display: none; }
+  .as-tg { width: 9px; height: 9px; margin: 6px 2px 0; border: solid var(--faint); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
+  details.asset[open] .as-tg { transform: rotate(-135deg); margin-top: 11px; }
+  .as-b { padding: 4px 24px 20px; }
   .asset-g { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
   .asset-g > * { min-width: 0; }
   .fields { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -269,7 +284,7 @@
   .footer-right { display: flex; flex-direction: column; gap: 10px; max-width: 460px; }
   .disclaimer { font-size: 12.5px; line-height: 1.55; }
 
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .topnav a, .btn-solar, .toc a, .ovg li a, summary.pd-h, .pd-tg, .pd-all { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .topnav a, .btn-solar, .toc a, .ovg li a, summary.pd-h, .pd-tg, .pd-all, .as-h, .as-tg { transition: none; } }
   @media (max-width: 1100px) {
     .hero { grid-template-columns: 1fr; gap: 28px; }
     .anat { max-width: 380px; }
@@ -319,6 +334,7 @@
     .stats > div { padding-right: 18px; } .stats > div + div { padding-left: 18px; }
     .prow { grid-template-columns: 1fr; gap: 2px; }
     .asset { padding: 16px 16px 14px; }
+    .as-h { padding: 14px 16px 13px; } .as-b { padding: 2px 16px 14px; }
   }
   /* Телефон: карта — 49 000 px. Разделы ниже экрана браузер не рассчитывает,
      пока до них не дошла прокрутка (content-visibility); первая отрисовка
@@ -410,7 +426,7 @@
     <section class="sec" id="assets" style="margin-top:56px">
       <div class="lbl">Паспорт актива</div>
       <h2 class="sec-h">Базовые активы</h2>
-      <div class="sec-lead"><p>Формула выплаты работает, только если цену базового актива можно найти однозначно. Поэтому документация продукта описывает каждый актив по одному шаблону: что это за бумага, с каким весом входит в корзину, где и как наблюдается её цена. Ниже — состав шаблона для каждого вида актива и пример заполненного описания.</p></div>
+      <div class="sec-lead"><p>Формула выплаты работает, только если цену базового актива можно найти однозначно. Поэтому документация продукта описывает каждый актив по одному шаблону: что это за бумага, с каким весом входит в корзину, где и как наблюдается её цена. Ниже — виды активов. Нажмите на название: раскроются состав шаблона и пример заполненного описания.</p></div>
       @@assets@@
       <div class="about-doc"><span class="lbl">Об источнике</span>@@sub@@</div>
     </section>

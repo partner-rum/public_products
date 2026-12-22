@@ -87,6 +87,13 @@ OURS = {
 # Алексея 29.09.2026). Синий — инвестиционные продукты, зелёный — с плечом;
 # легенда таблицей под лидом карты. Отвергнуты Русланом: янтарный (сливался с
 # оранжевым акцентом «есть на витрине») и бирюзовый (сливался с синим)
+# Второй наш тип под тем же кодом карты. 1260 — «с барьером купона»: наш автоколл —
+# это он с механизмом досрочного погашения, а реверс-конвертибл с условным купоном —
+# он же в чистом виде (вариант без барьера погашения, одно наблюдение)
+OURS_MORE = {
+    "1260": [("rcdigital", "Реверс-конвертибл с условным купоном")],
+}
+
 CLASS_COLOR = {"1": "#4F86E6", "2": "#55C08A"}
 CLASS_WORD = {"1": "синий", "2": "зелёный"}
 GROUP_COLOR = {g: CLASS_COLOR[g[0]] for g in ("11", "12", "13", "14", "21", "22", "23")}
@@ -727,6 +734,8 @@ def prod_html(p, gcode):
     o = ['<article class="pd" id="p%s" style="--fc:%s"><details class="pd-x"><summary class="pd-h">%s</summary>' % (p["code"], color, head)]
     if ours:
         lk = '<a href="lib-%s.html">Статья «%s» в Библиотеке<span class="ar" aria-hidden="true">↗</span></a>' % (ours[0], esc(ours[1]))
+        for aid, nm in OURS_MORE.get(p["code"], []):
+            lk += '<a href="lib-%s.html">Статья «%s»<span class="ar" aria-hidden="true">↗</span></a>' % (aid, esc(nm))
         if ours[2]:
             lk += '<a href="%s">Продукты на доске<span class="ar" aria-hidden="true">↗</span></a>' % ours[2]
         o.append('<div class="ours"><span class="k lbl">есть на витрине</span>%s</div>' % lk)
@@ -818,7 +827,6 @@ def asset_html(a):
         return ""  # валюты и товары в документе — TBD; на странице их нет (фидбек Алексея)
     hdr = [FIELD_LABELS.get(_norm(" ".join(c)), " ".join(c)) for c in a["table"][0]]
     desc = "".join('<p class="ad">%s</p>' % esc(d) for d in a["d"] if d.strip() != "TBD")
-    fields = "".join("<li>%s</li>" % esc(h) for h in hdr)
     passes = []
     for row in a["table"][1:]:
         cells = dict(zip(hdr, row))
@@ -833,10 +841,21 @@ def asset_html(a):
             esc(name), ('<span class="w">вес %s</span>' % esc(w)) if w else "", rows))
     n = len(passes)
     ex = "Пример: корзина из двух бумаг" if n == 2 else "Пример заполнения"
-    return ('<div class="asset"><h3>%s</h3>%s<div class="asset-g">'
+    return asset_wrap(title, desc, hdr, ex, "".join(passes))
+
+
+def asset_wrap(title, desc, fields, ex, passes):
+    """Паспорт актива. Свёрнут (<details>), как карточки типов: в строке — вид актива
+    и перечень полей одной строкой; описание, состав шаблона и пример — внутри.
+    title, desc, ex и passes — готовая разметка; fields — подписи полей текстом.
+    Стили .as-h/.as-b — в make_spmap_tpl.html."""
+    return ('<details class="asset"><summary class="as-h"><span class="as-t"><h3>%s</h3>'
+            '<span class="as-gist">%s</span></span><span class="as-tg" aria-hidden="true"></span></summary>'
+            '<div class="as-b">%s<div class="asset-g">'
             '<div><div class="lbl">Что указывается</div><ul class="fields">%s</ul></div>'
-            '<div><div class="lbl">%s</div><div class="passes">%s</div></div></div></div>' % (
-                title, desc, fields, ex, "".join(passes)))
+            '<div><div class="lbl">%s</div><div class="passes">%s</div></div></div></div></details>' % (
+                title, esc(" · ".join(fields)), desc,
+                "".join("<li>%s</li>" % esc(h) for h in fields), ex, passes))
 
 
 def anatomy_html(groups):
