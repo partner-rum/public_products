@@ -99,6 +99,18 @@
   .nums { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 18px; padding: 22px 0; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
   .nm .v { font-family: var(--display); font-size: 30.1px; font-weight: 500; letter-spacing: -0.01em; color: var(--solar); line-height: 1.05; font-variant-numeric: tabular-nums; }
   .nm .k { margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--hushed); max-width: 190px; }
+  /* Цифры — в шапке, рядом с вводной (22.12.2026): правая половина первого экрана пустовала,
+     а «63 выпуска, ≈30 млрд ₽» лежали на втором экране под схемой сделки */
+  .hd2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); column-gap: 72px; align-items: start; }
+  /* верх первой цифры — на уровне заголовка: у h1 отступ сверху 46 px */
+  .hd2 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; margin: 0; padding: 53px 0 0; border: 0; }
+  .hd2 .nm .v { font-size: 34px; white-space: nowrap; }
+  .hd2 .nm .k { max-width: none; }
+  @media (max-width: 1000px) {
+    .hd2 { grid-template-columns: 1fr; }
+    .hd2 .nums { margin-top: 24px; padding: 20px 0 0; border-top: 1px solid var(--border-soft); gap: 18px 24px; }
+    .hd2 .nm .v { font-size: clamp(20px, 6.4vw, 28px); }
+  }
 
   /* ВОПРОСЫ */
   .faq { margin-top: 16px; border-top: 1px solid var(--border-soft); }
@@ -186,8 +198,18 @@
 
 <div class="wrap pg-w">
 <main id="main">
-  <h1 class="pg-h">Сотрудничество</h1>
-  <p class="lead">Rumberg — <b>эмитент</b>: структуру под задачу считаем сами, выпускаем со своим ISIN и ведём до погашения. Работаем по двум направлениям — с финансовыми институтами и с агентами. Ниже — что это значит на практике и с чего начать.</p>
+  <div class="hd2">
+    <div>
+    <h1 class="pg-h">Сотрудничество</h1>
+    <p class="lead">Rumberg — <b>эмитент</b>: структуру под задачу считаем сами, выпускаем со своим ISIN и ведём до погашения. Работаем по двум направлениям — с финансовыми институтами и с агентами. Ниже — что это значит на практике и с чего начать.</p>
+    </div>
+    <div class="nums" role="group" aria-label="Что за нами">
+      <div class="nm"><div class="v" data-iss="n">63</div><div class="k"><span data-iss="w">выпуска</span> за два года, первый — апрель 2024</div></div>
+      <div class="nm"><div class="v">≈30 млрд ₽</div><div class="k">объём выпущенных продуктов</div></div>
+      <div class="nm"><div class="v" data-n="instr">118</div><div class="k"><span data-w="instr">инструментов</span> с ценами на доске прямо сейчас</div></div>
+      <div class="nm"><div class="v" data-n="ua">34</div><div class="k"><span data-w="ua">базовых актива</span>: от ОФЗ и акций РФ до биткоин-ETF и урана</div></div>
+    </div>
+  </div>
 
   <div class="tracks">
     <section class="trk a" id="fi">
@@ -240,14 +262,6 @@
     <div class="fs"><div class="n">03</div><div class="t">Согласование</div><div class="d">Фиксируем параметры, даты наблюдений и условия досрочного погашения.</div></div>
     <div class="fs"><div class="n">04</div><div class="t">Выпуск</div><div class="d">Эмиссия, ISIN, КУВ и КИД; покупка у своего брокера.</div></div>
     <div class="fs"><div class="n">05</div><div class="t">Сопровождение</div><div class="d">Индикативный Bid, переоценка и документы — до погашения.</div></div>
-  </div>
-
-  <div class="cap">Что за нами</div>
-  <div class="nums">
-    <div class="nm"><div class="v" data-iss="n">63</div><div class="k"><span data-iss="w">выпуска</span> за два года, первый — апрель 2024</div></div>
-    <div class="nm"><div class="v">≈30 млрд ₽</div><div class="k">объём выпущенных продуктов</div></div>
-    <div class="nm"><div class="v" data-n="instr">118</div><div class="k"><span data-w="instr">инструментов</span> с ценами на доске прямо сейчас</div></div>
-    <div class="nm"><div class="v" data-n="ua">34</div><div class="k"><span data-w="ua">базовых актива</span>: от ОФЗ и акций РФ до биткоин-ETF и урана</div></div>
   </div>
 
   <div class="cap">Частые вопросы</div>
@@ -322,7 +336,7 @@
   })();
 </script>
 <script src="contact.js?v=12"></script>
-<script src="chat.js?v=36"></script>
+<script src="chat.js?v=37"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script>

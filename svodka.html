@@ -50,6 +50,20 @@
   .foot { max-width: 680px; margin: 0 auto; padding: 18px 16px 40px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--mut); }
   .foot a { color: var(--or); }
   @media (min-width: 900px) { main { padding-top: 36px; } }
+  /* Компьютер: две колонки. Слева — состояние рынка (настроение, котировки, ставка, «Поделиться»),
+     справа — лента и дивиденды. Узкой колонкой 680 px посреди экрана страница выглядела телефонной,
+     а новости начинались за первым экраном. Шестая строка сетки (1fr) забирает лишнюю высоту ленты,
+     иначе она растянула бы промежутки между блоками слева. Вкладку «Рынок» на телефоне это не трогает:
+     правила стоят здесь, а не в svview.js */
+  @media (min-width: 1100px) {
+    .bar-in, main, .foot { max-width: 1120px; padding-left: 32px; padding-right: 32px; }
+    #sv > .sv { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 64px; align-items: start; }
+    #sv > .sv > * { grid-column: 1; }
+    #sv > .sv > .sv-meta, #sv > .sv > .sv-note, #sv > .sv > .sv-src { grid-column: 1 / -1; }
+    #sv > .sv > .sv-nw { grid-column: 2; grid-row: 2 / 7; margin-top: 0; }
+    #sv > .sv > .sv-nw > .sv-h:first-child { margin-top: 0; }
+    #sv > .sv > .sv-dv { grid-column: 2; grid-row: 7; }
+  }
 </style>
 </head>
 <body>

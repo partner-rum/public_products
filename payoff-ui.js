@@ -176,7 +176,9 @@
     ov.innerHTML = '<i class="l"></i><i class="d"></i><span></span>';
     el.appendChild(ov);
     var line = ov.children[0], dot = ov.children[1], tip = ov.children[2];
-    var buLabels = [].filter.call(el.querySelectorAll("text"), function (t) { return /^б\/у/.test(t.textContent); });
+    // Подписи графика: под подсказкой гаснут, чтобы два текста не лежали друг на друге
+    // (у бустера у излома сходятся «потолок», «рост ×КУ» и «номинал»); «б/у» гаснет и рядом с точкой
+    var labels = [].slice.call(el.querySelectorAll("svg text"));
     var cur = 0, run = null, drag = false;
     function set(m) {
       cur = m;
@@ -188,10 +190,14 @@
       tip.style.left = Math.max(w / 2 + 2, Math.min(cw - w / 2 - 2, px)) + "px";
       // подпись над точкой, пока есть место до opt.tipTop (в единицах кадра; по умолчанию чуть ниже верха поля)
       tip.style.top = (py - 40 > (opt.tipTop != null ? opt.tipTop : g.T + 4) * k ? py - 40 : py + 14) + "px";
-      var er = el.getBoundingClientRect();
-      buLabels.forEach(function (t) {
-        var b = t.getBoundingClientRect(), cx = b.left + b.width / 2 - er.left, cy = b.top + b.height / 2 - er.top;
-        t.style.opacity = Math.abs(cx - px) < 44 && Math.abs(cy - py) < 28 ? ".22" : "";
+      var er = el.getBoundingClientRect(), tr = tip.getBoundingClientRect();
+      labels.forEach(function (t) {
+        var b = t.getBoundingClientRect();
+        if (!b.width) return;
+        var under = b.right > tr.left - 5 && b.left < tr.right + 5 && b.bottom > tr.top - 3 && b.top < tr.bottom + 3;
+        var cx = b.left + b.width / 2 - er.left, cy = b.top + b.height / 2 - er.top;
+        var near = /^б\/у/.test(t.textContent) && Math.abs(cx - px) < 44 && Math.abs(cy - py) < 28;
+        t.style.opacity = under ? ".1" : near ? ".22" : "";
       });
       ov.dataset.st = v > E + 0.005 ? "up" : v < E - 0.005 ? "dn" : "";
       if (desk) {

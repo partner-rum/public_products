@@ -59,7 +59,7 @@
 
   .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 26px 0 18px; }
   h1 { margin: 0; font-family: var(--display); font-size: 28.2px; font-weight: 400; letter-spacing: -0.01em; line-height: 1.1; }
-  .count { font-family: var(--f-mono); font-size: 12px; color: var(--hushed); }
+  .count { font-size: 13px; color: var(--hushed); font-variant-numeric: tabular-nums; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
   .layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -116,9 +116,11 @@
     font-family: var(--f-body); font-size: 13px; cursor: pointer; }
   .empty-list .reset-f:hover { border-color: var(--solar); color: var(--ink); }
   /* Факты считаются из данных: ни одной цифры доходности, только состав витрины */
-  .facts { flex-basis: 100%; margin: 6px 0 0; font-family: var(--f-mono); font-size: 12px;
-    line-height: 1.7; color: var(--hushed); }
-  .facts .dot { opacity: 0.45; margin: 0 8px; }
+  /* Подписи — обычным шрифтом, как на остальных страницах: моноширинной строкой с разрядкой
+     факты читались служебным выводом, а на телефоне занимали четыре строки вместо двух */
+  .facts { flex-basis: 100%; margin: 6px 0 0; font-size: 13px;
+    line-height: 1.6; color: var(--hushed); }
+  .facts .dot { opacity: 0.45; margin: 0 7px; }
   .facts .stale { color: var(--loss); }
   .skip-link { position: absolute; left: 10px; top: -60px; z-index: 30; background: var(--solar);
     color: #191A2F; padding: 11px 18px; border-radius: 0 0 2px 2px; font-size: 13px; font-weight: 600;
@@ -283,12 +285,12 @@
   </div>
 </footer>
 
-<script src="data/lib.js?v=ax11"></script>
+<script src="data/lib.js?v=ax12"></script>
 <script src="data/placements.js?v=1"></script>
 <script src="data/placement_docs.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="terms.js?v=1"></script>
-<script src="payoff-ui.js?v=1"></script>
+<script src="payoff-ui.js?v=2"></script>
 <script src="contact.js?v=12"></script>
 <script>
   const S = window.SITE;
@@ -809,7 +811,7 @@
   // (search.js подпишет «← Выпуски» и сделает шаг назад)
   if (selected && hash) document.getElementById("panel-close").setAttribute("data-back", "← {}");
 </script>
-<script src="chat.js?v=36"></script>
+<script src="chat.js?v=37"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

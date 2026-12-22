@@ -92,6 +92,7 @@
   .item .st { font-family: var(--f-mono); font-size: 11px; color: var(--faint); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
   .item .st .dot { width: 7px; height: 7px; border-radius: 50%; }
   .item .st.live .dot { background: var(--spruce); } .item .st.up .dot { background: var(--amber); }
+  .item .cv { display: none; } .item .tx { display: block; }
 
   /* Паспорт справа */
   .panel { border: 1px solid var(--border-soft); border-radius: 2px; background: var(--card); padding: 26px 30px; }
@@ -230,7 +231,17 @@
        иначе на телефоне продукт вообще не показывался. */
     .layout.solo .panel { display: block; position: static; inset: auto; border-radius: 2px; }
     .aside { position: static; max-height: none; }
-    .list { max-height: 50vh; }
+    /* Телефон: выпуски — карточками с обложкой, как во вкладке «Выпуски» главной */
+    .list { max-height: none; overflow: visible; border: 0; background: none; display: grid; gap: 14px; }
+    .item, .item:first-child { border: 1px solid var(--border-soft); border-radius: 2px; background: var(--card); padding: 0; overflow: hidden; }
+    .item.active { background: var(--card); border-left-color: var(--border-soft); }
+    .item .cv { display: block; aspect-ratio: 2 / 1; overflow: hidden; background: #1E2038; border-bottom: 1px solid var(--border-soft); }
+    .item .cv img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .item .tx { padding: 14px 16px 15px; }
+    .item .nm { font-family: var(--display); font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+    .item .pr { font-size: 15px; }
+    .item .sub { font-size: 13.5px; line-height: 1.45; }
+    .item .st { font-family: var(--f-body); font-size: 12.5px; color: var(--hushed); }
     .tiles { grid-template-columns: 1fr 1fr; }
     .o-grid { grid-template-columns: 1fr; gap: 20px; }
     .oc { grid-template-columns: 1fr; }
@@ -966,10 +977,16 @@
     var c = famCol(o), st = o.status === "live" ? "live" : "up";
     // В списке — цена на сегодня, если сейлз её ставил: по ней и покупают
     var td = todayOf(o), pr = td ? td.price : o.price;
-    return '<button class="item' + (o.id === selected ? " active" : "") + '"' + (o.id === selected ? ' aria-current="true"' : '') + ' data-id="' + o.id + '" style="--fc:' + c + '">' +
+    // Обложка — только на телефоне (стили ниже 920 px): там список — первый экран страницы,
+    // и три текстовые строки выглядели беднее, чем те же выпуски во вкладке главной
+    var cv = o.hero && (o.hero.cover || o.hero.poster);
+    return '<button class="item' + (o.id === selected ? " active" : "") + (cv ? " has-cv" : "") + '"' + (o.id === selected ? ' aria-current="true"' : '') + ' data-id="' + o.id + '" style="--fc:' + c + '">' +
+      (cv ? '<span class="cv" aria-hidden="true"><img src="' + S.esc(cv) + '" alt="" loading="lazy"></span>' : '') +
+      '<span class="tx">' +
       '<div class="r1"><span class="nm">' + S.esc(o.name) + '</span><span class="pr">' + (pr != null ? fmt2(pr) + '%' : '') + '</span></div>' +
       '<div class="r2"><span class="sub">' + [refH(o.reference), S.esc(o.tenor)].filter(Boolean).join(" · ") + '</span>' +
         '<span class="st ' + st + '"><span class="dot"></span>' + (S.esc(o.statusLabel) || (o.status === "live" ? "идёт" : "")) + '</span></div>' +
+      '</span>' +
     '</button>';
   }
   function renderList() {
@@ -1792,7 +1809,7 @@
   if (startId) document.getElementById("close").setAttribute("data-back", "← {}");
 })();
 </script>
-<script src="chat.js?v=36"></script>
+<script src="chat.js?v=37"></script>
 <script src="search.js?v=9"></script>
 <script src="nav-about.js?v=10"></script>
 <script src="qualgate.js?v=10"></script>

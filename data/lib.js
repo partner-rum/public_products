@@ -529,7 +529,15 @@ window.SITE = (function () {
       s += hline(capPay, C.grid, "2 4") + txt(R, y(capPay) - 8, C.gold, "end", "потолок +" + fmt1(capPay - 100) + "%") +
         diamond(x(K), y(K), C.line) + txt(x(K), y(K) + 18, C.lab2, "middle", "S₀") +
         labelAbove(100 + mLo + (K - 100 - mLo) * 0.45, 100 + mLo, K, "падение 1:1", C.lab) +
-        txt(x(K2) + 6, y(capPay) + 17, C.gold, null, "рост ×" + Math.round(ku * 100) + "%");
+        // «рост ×КУ» — слева от крутого участка, у его середины: справа от излома уже стоят
+        // «потолок» и «номинал», втроём они слипались. Места слева нет — прежнее место под потолком
+        (() => {
+          const str = "рост ×" + Math.round(ku * 100) + "%", w = str.length * fs * 0.62;
+          const lx = x((K + K2) / 2) - 9, ly = y((K + capPay) / 2) - 3;
+          return lx - w > f.L + 4
+            ? txt(lx, ly, C.gold, "end", str)
+            : txt(x(K2) + 6, y(capPay) + 17, C.gold, null, str);
+        })();
     } else if (r.type === "autocall") {
       const prot = r.protectionPct || 65, cpn = r.couponBarrier || prot, call = r.callBarrier || 120;
       const vmark = (v, col, label, anchor) => vline(v, col) +

@@ -140,6 +140,11 @@
     ".ca-dock-in,.ca-dock-go,.ca-dock-tag{display:none;}" +
     ".ca-dock-lbl{display:block;font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap;text-align:left;}" +
     ".ca-dock-lbl small{display:none;}" +
+    // Телефон, внутренние страницы: пилюля «Спросить AI» (142 px) на первом экране ложилась на
+    // строки списков — название выпуска, идею дайджеста, ссылку подвала. Там она короче: звезда
+    // и «AI», как кнопка в углу на компьютере (22.12.2026). На главной ассистент — вкладка.
+    ".ca-dock-lbl i{font-style:normal;}html.ca-corner .ca-dock-lbl i{display:none;}" +
+    "html.ca-corner .ca-dock{padding:0 14px 0 12px;gap:7px;}" +
     // Телефон: пилюля перекрывала последнюю видимую строку на каждой странице
     // (на доске — котировку, в выпусках — название). Теперь она уходит вниз при
     // прокрутке вниз и возвращается при прокрутке вверх; внизу страницы — запас,
@@ -805,7 +810,7 @@
     dock.setAttribute("aria-label", "Вопрос AI-ассистенту");
     dock.innerHTML = ICON_STAR_20 + '<span class="ca-dock-tag">AI</span>' +
       '<input class="ca-dock-in" type="text" autocomplete="off" aria-label="Вопрос AI-ассистенту" placeholder="Спросите о продукте, цене или сайте…">' +
-      '<span class="ca-dock-lbl">Спросить AI<small>' + CAN_LIST + '</small></span>' +
+      '<span class="ca-dock-lbl"><i>Спросить </i>AI<small>' + CAN_LIST + '</small></span>' +
       '<button class="ca-dock-go" type="submit">Спросить' + ICON_ARROW + '</button>' +
       '<button class="ca-dock-x" type="button" aria-label="Скрыть строку AI" title="Скрыть строку">&times;</button>';
     var dockIn = dock.querySelector(".ca-dock-in");
