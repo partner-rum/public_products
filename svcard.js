@@ -80,7 +80,8 @@
   function paintCard(cv, D) {
     var W = 1080, P = 72, IN = W - 2 * P;
     var INK = "#F2F3F7", MUT = "rgba(242,243,247,.64)", FAINT = "rgba(242,243,247,.44)", OR = "#F06E08", CARDC = "#22243B", LINE = "rgba(255,255,255,.10)";
-    var R = "'Rubik', sans-serif", O = "'Onest', sans-serif", MO = "'JetBrains Mono', monospace";
+    // По брендбуку: заголовки — Montserrat, углы 2 px (в единицах холста — 6), без свечения, логотип
+    var R = "'Montserrat', 'Onest', sans-serif", O = "'Onest', sans-serif", MO = "'JetBrains Mono', monospace", RAD = 6;
     var c = cv.getContext("2d");
     function pass(draw) {
       var y = 0;
@@ -91,13 +92,6 @@
         c.fillStyle = col; c.beginPath(); c.moveTo(x + r, yy);
         c.arcTo(x + w, yy, x + w, yy + h, r); c.arcTo(x + w, yy + h, x, yy + h, r);
         c.arcTo(x, yy + h, x, yy, r); c.arcTo(x, yy, x + w, yy, r); c.closePath(); c.fill();
-      }
-      function star(cx, cy, s, col) {
-        if (!draw) return;
-        var k = s / 26, pts = [[13, 1], [15.6, 10.4], [25, 13], [15.6, 15.6], [13, 25], [10.4, 15.6], [1, 13], [10.4, 10.4]];
-        c.fillStyle = col; c.beginPath();
-        pts.forEach(function (p, i) { var px = cx + (p[0] - 13) * k, py = cy + (p[1] - 13) * k; if (i) c.lineTo(px, py); else c.moveTo(px, py); });
-        c.closePath(); c.fill();
       }
       function hr(yy) { if (!draw) return; c.fillStyle = LINE; c.fillRect(P, yy, IN, 2); }
       // Перенос по словам; не влезло в maxL строк — последняя строка с многоточием
@@ -119,39 +113,41 @@
       // Число не влезает в плитку — уменьшаем кегль, а не обрезаем
       function fit(s, w, size, f, maxW) { var z = size; font(w, z, f); while (z > 24 && c.measureText(s).width > maxW) { z -= 2; font(w, z, f); } return z; }
 
-      if (draw) {
-        c.fillStyle = "#191A2F"; c.fillRect(0, 0, W, cv.height);
-        var g = c.createRadialGradient(W * 0.86, 40, 0, W * 0.86, 40, 760);
-        g.addColorStop(0, "rgba(240,110,8,.20)"); g.addColorStop(1, "rgba(240,110,8,0)");
-        c.fillStyle = g; c.fillRect(0, 0, W, 900);
-      }
+      if (draw) { c.fillStyle = "#191A2F"; c.fillRect(0, 0, W, cv.height); }
       c.textBaseline = "alphabetic";
 
-      // Шапка: звезда и Rumberg, справа адрес витрины
+      // Шапка: логотип Rumberg Capital, справа адрес витрины. Логотип — контуры brand/logo.svg
+      // (logoReady); не загрузились — имя текстом
       y = 108;
-      star(P + 19, y - 15, 38, OR);
-      font(600, 42, R); txt("Rumberg", P + 52, y, INK);
-      font(400, 27, MO); txt("invest.rumberg.ru", W - P, y - 2, MUT, "right");
+      if (LOGO) {
+        if (draw) {
+          var lk = 78 / LOGO.h;
+          c.save(); c.translate(P, y - 62); c.scale(lk, lk); c.fillStyle = INK;
+          LOGO.d.forEach(function (d) { c.fill(new Path2D(d)); });
+          c.restore();
+        }
+      } else { font(500, 42, R); txt("Rumberg", P, y, INK); }
+      font(400, 27, MO); txt("invest.rumberg.ru", W - P, y - 14, MUT, "right");
 
       // Заголовок и время данных
-      y += 122; font(600, 88, R); txt("Сводка рынка", P, y, INK);
+      y += 126; font(500, 84, R); txt("Сводка рынка", P, y, INK);
       if (D.when) { y += 56; font(400, 32, O); txt(D.when, P, y, MUT); }
 
       // Настроение: число, слово, шкала страх — жадность
       if (D.mood) {
         var m = D.mood, sc = Math.max(0, Math.min(100, Number(m.score))), col = moodC(sc);
         y += 44; var top = y, h = 270;
-        box(P, top, IN, h, 32, CARDC);
-        font(600, 25, O); txt("НАСТРОЕНИЕ РЫНКА", P + 40, top + 62, OR);
-        font(600, 124, R); txt(String(Math.round(sc)), P + 36, top + 172, col);
+        box(P, top, IN, h, RAD, CARDC);
+        font(500, 28, O); txt("Настроение рынка", P + 40, top + 62, OR);
+        font(500, 120, R); txt(String(Math.round(sc)), P + 36, top + 172, col);
         var nw = draw ? c.measureText(String(Math.round(sc))).width : 0;
         font(400, 32, O); txt("из 100", P + 36 + nw + 18, top + 172, MUT);
-        font(600, 52, R); txt(String(m.label || ""), W - P - 40, top + 166, col, "right");
+        fit(String(m.label || ""), 500, 50, R, IN - 80 - nw - 150); txt(String(m.label || ""), W - P - 40, top + 166, col, "right");
         var bx = P + 40, bw = IN - 80, by = top + 198;
         if (draw) {
           var gb = c.createLinearGradient(bx, 0, bx + bw, 0);
           gb.addColorStop(0, "#E0705A"); gb.addColorStop(0.5, "rgba(242,243,247,.34)"); gb.addColorStop(1, "#55C08A");
-          box(bx, by, bw, 12, 6, gb);
+          box(bx, by, bw, 12, 2, gb);
           var mx = bx + bw * sc / 100;
           c.fillStyle = "#191A2F"; c.beginPath(); c.arc(mx, by + 6, 19, 0, Math.PI * 2); c.fill();
           c.fillStyle = INK; c.beginPath(); c.arc(mx, by + 6, 14, 0, Math.PI * 2); c.fill();
@@ -167,7 +163,7 @@
         y += 18;
         row.forEach(function (t, i) {
           var x = P + i * (tw + gap);
-          box(x, y, tw, th, 26, CARDC);
+          box(x, y, tw, th, RAD, CARDC);
           fit(t.v, 500, 44, MO, tw - 56);
           txt(t.v, x + 28, y + 60, INK);
           font(400, 26, O); txt(t.k, x + 28, y + 97, MUT);
@@ -179,7 +175,7 @@
 
       // Главное за сутки — три заголовка, каждый до двух строк
       if (D.news.length) {
-        y += 72; font(600, 40, R); txt("Главное за сутки", P, y, INK);
+        y += 72; font(500, 40, R); txt("Главное за сутки", P, y, INK);
         y += 16;
         D.news.forEach(function (n, i) {
           if (i) { y += 24; hr(y); }
@@ -191,7 +187,7 @@
 
       // Подвал: куда идти и оговорки — те же, что на экране сводки
       y += 52; hr(y);
-      y += 78; font(600, 46, R); txt("invest.rumberg.ru", P, y, OR);
+      y += 78; font(500, 44, R); txt("invest.rumberg.ru", P, y, OR);
       font(400, 26, O); txt("обновляется каждые 5 минут", W - P, y - 4, MUT, "right");
       font(400, 22, O);
       var legal = (D.src ? "Данные: " + D.src + ". " : "") + "Котировки Мосбиржи — с задержкой до 15 минут. Заголовки отобраны и пересказаны автоматически. " +
@@ -205,10 +201,22 @@
     cv.height = Hh; pass(true);
   }
 
+  // Логотип для холста: контуры из brand/logo.svg, рисуются Path2D. Картинкой SVG на холст не
+  // кладём — в старых Safari такой холст нельзя сохранить в файл
+  var LOGO = null;
+  function logoReady() {
+    if (LOGO || !window.fetch || !window.Path2D) return Promise.resolve();
+    return fetch("brand/logo.svg").then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+      var vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(t), ds = [], re = /<path[^>]*\sd="([^"]+)"/g, m;
+      while ((m = re.exec(t))) ds.push(m[1]);
+      if (vb && ds.length && !/transform=/.test(t)) LOGO = { w: +vb[1], h: +vb[2], d: ds };
+    }).catch(function () {});
+  }
   function fontsReady() {
-    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    if (!document.fonts || !document.fonts.load) return logoReady();
     var all = Promise.all([
-      document.fonts.load("600 88px Rubik", "Сводка рынка Rumberg 0123456789"),
+      logoReady(),
+      document.fonts.load("500 88px Montserrat", "Сводка рынка Главное за сутки Rumberg invest.rumberg.ru 0123456789"),
       document.fonts.load("400 32px Onest", "Главное за сутки invest.rumberg.ru 0123456789"),
       document.fonts.load("500 36px Onest", "Сбербанк Nasdaq S&P −+%"),
       document.fonts.load("500 46px 'JetBrains Mono'", "0123456789 ₽%,.:")

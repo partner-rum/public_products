@@ -685,7 +685,7 @@
       if (!SV) return;
       if (window.SvCard) { SvCard.open(SV, btn); return; }
       var sc = document.createElement("script");
-      sc.src = "svcard.js?v=3";
+      sc.src = "svcard.js?v=4";
       sc.onload = function () { if (window.SvCard) SvCard.open(SV, btn); };
       document.head.appendChild(sc);
     }
