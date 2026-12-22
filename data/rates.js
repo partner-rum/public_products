@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-22 10:32",
+  "updated": "2026-12-22 13:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -19,82 +19,82 @@ window.RATES = {
       "id": "RUSFAR",
       "term": "овернайт",
       "days": 1,
-      "rate": 13.81
+      "rate": 13.82
     },
     {
       "id": "RUSFAR1W",
       "term": "1 неделя",
       "days": 7,
-      "rate": 13.9
+      "rate": 13.86
     },
     {
       "id": "RUSFAR2W",
       "term": "2 недели",
       "days": 14,
-      "rate": 14.01
+      "rate": 14.02
     },
     {
       "id": "RUSFAR1M",
       "term": "1 месяц",
       "days": 30,
-      "rate": 14.04
+      "rate": 14.05
     },
     {
       "id": "RUSFAR3M",
       "term": "3 месяца",
       "days": 90,
-      "rate": 14.15
+      "rate": 14.26
     }
   ],
   "funds": [
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.895,
+      "price": 14.896,
       "ter": 0.2,
-      "rate": 13.61
+      "rate": 13.62
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.73,
+      "price": 137.55,
       "ter": 0.2,
-      "rate": 13.61
+      "rate": 13.62
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
       "price": 2.1636,
       "ter": 0.29,
-      "rate": 13.52
+      "rate": 13.53
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
       "price": 20.129,
       "ter": 0.3,
-      "rate": 13.51
+      "rate": 13.52
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.61,
+      "price": 162.609,
       "ter": 0.3,
-      "rate": 13.51
+      "rate": 13.52
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 184.1,
+      "price": 184.08,
       "ter": 0.69,
-      "rate": 13.12
+      "rate": 13.13
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 170.07,
+      "price": 170.03,
       "ter": 1.15,
-      "rate": 12.66
+      "rate": 12.67
     }
   ],
   "ofz": [
@@ -103,7 +103,7 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.12,
-      "rate": 12.78
+      "rate": 12.99
     },
     {
       "id": "SU26232RMFS7",
@@ -117,14 +117,14 @@ window.RATES = {
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.08,
-      "rate": 13.85
+      "rate": 13.83
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.4,
-      "rate": 15.02
+      "rate": 15.11
     }
   ],
   "deposits": [
@@ -349,6 +349,22 @@ window.RATES = {
       "promo": true,
       "floating": false,
       "refill": true,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "ДОМ.РФ Банк",
+      "name": "Приветственный",
+      "rate": 17.0,
+      "kind": "deposit",
+      "termMonths": 2,
+      "daysFrom": 61,
+      "daysTo": 61,
+      "minAmount": 10000,
+      "url": "https://finuslugi.ru/vklady/domrf_privetstvennyj",
+      "promo": true,
+      "floating": false,
+      "refill": false,
       "capitalization": false,
       "feature": null
     },
@@ -993,22 +1009,6 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "ДОМ.РФ Банк",
-      "name": "Процент на старте ВИП",
-      "rate": 13.7,
-      "kind": "deposit",
-      "termMonths": 2,
-      "daysFrom": 61,
-      "daysTo": 367,
-      "minAmount": 1000000,
-      "url": "https://finuslugi.ru/vklady/domrf_procent_na_starte_vip",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": false,
-      "feature": null
-    },
-    {
       "bank": "Азиатско-Тихоокеанский Банк",
       "name": "Новые деньги",
       "rate": 13.7,
@@ -1146,6 +1146,22 @@ window.RATES = {
       "daysTo": 730,
       "minAmount": 50000,
       "url": "https://finuslugi.ru/vklady/tbank_prostovklad_bez_popolneniya",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "Сбербанк",
+      "name": "Лучший % (в конце срока)",
+      "rate": 13.5,
+      "kind": "deposit",
+      "termMonths": 9,
+      "daysFrom": 31,
+      "daysTo": 1095,
+      "minAmount": 100000,
+      "url": "https://finuslugi.ru/vklady/sberbank_luchshij_procent",
       "promo": false,
       "floating": false,
       "refill": false,
@@ -1345,6 +1361,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Сбербанк",
+      "name": "Лучший % (ежемесячно)",
+      "rate": 12.9,
+      "kind": "deposit",
+      "termMonths": 9,
+      "daysFrom": 31,
+      "daysTo": 1095,
+      "minAmount": 100000,
+      "url": "https://finuslugi.ru/vklady/sberbank_luchshij_procent_procenty_ezhemesyachno",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": true,
+      "feature": null
+    },
+    {
       "bank": "Ак Барс Банк",
       "name": "Ключевой Плюс",
       "rate": 12.8,
@@ -1359,22 +1391,6 @@ window.RATES = {
       "refill": true,
       "capitalization": true,
       "feature": null
-    },
-    {
-      "bank": "Т-Банк",
-      "name": "СмартВклад",
-      "rate": 12.8,
-      "kind": "deposit",
-      "termMonths": 9,
-      "daysFrom": 31,
-      "daysTo": 730,
-      "minAmount": 50000,
-      "url": "https://finuslugi.ru/vklady/tbank_bank_smartvklad",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": "Гибкие условия"
     },
     {
       "bank": "Банк «Кубань Кредит»",
@@ -1407,22 +1423,6 @@ window.RATES = {
       "refill": false,
       "capitalization": false,
       "feature": "Для новых накоплений"
-    },
-    {
-      "bank": "Банк «Кубань Кредит»",
-      "name": "Ключевой",
-      "rate": 12.7,
-      "kind": "deposit",
-      "termMonths": 9,
-      "daysFrom": 181,
-      "daysTo": 545,
-      "minAmount": 1000000,
-      "url": "https://finuslugi.ru/vklady/bank_kuban_kredit_klyuchevoj",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
     },
     {
       "bank": "банк Раунд",
