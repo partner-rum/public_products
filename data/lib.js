@@ -33,7 +33,7 @@ window.SITE = (function () {
       title: "Защита капитала",
       chip: "Сбалансированный",
       chipFg: "#33608C", chipBg: "#DCE6F0",
-      desc: "Облигация с возвратом 100% номинала при любом сценарии и участием в росте базового актива.",
+      desc: "Облигация, которая на погашении возвращает 100% номинала и даёт участие в росте базового актива.",
       paramLabel: "Участие"
     },
     warrant: {
@@ -827,8 +827,9 @@ window.SITE = (function () {
 
   function fmtInt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0"); }
   function fmt2(n) {
+    // Целое — без «,00»: «премия 15%», а не «15,00%». Дробное — с двумя знаками
     const parts = n.toFixed(2).split(".");
-    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0") + "," + parts[1];
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0") + (parts[1] === "00" ? "" : "," + parts[1]);
   }
   function fmt1(n) { return n.toFixed(1).replace(".", ","); }
   // Крупная котировка: целая часть большая, дробь и «%» мельче (иначе запятая
