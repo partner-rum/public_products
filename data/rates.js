@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-23 10:32",
+  "updated": "2026-12-23 13:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -19,13 +19,13 @@ window.RATES = {
       "id": "RUSFAR",
       "term": "овернайт",
       "days": 1,
-      "rate": 13.82
+      "rate": 13.75
     },
     {
       "id": "RUSFAR1W",
       "term": "1 неделя",
       "days": 7,
-      "rate": 13.86
+      "rate": 13.85
     },
     {
       "id": "RUSFAR2W",
@@ -37,64 +37,64 @@ window.RATES = {
       "id": "RUSFAR1M",
       "term": "1 месяц",
       "days": 30,
-      "rate": 14.05
+      "rate": 14.04
     },
     {
       "id": "RUSFAR3M",
       "term": "3 месяца",
       "days": 90,
-      "rate": 14.26
+      "rate": 14.27
     }
   ],
   "funds": [
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.903,
+      "price": 14.899,
       "ter": 0.2,
-      "rate": 13.62
+      "rate": 13.55
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.85,
+      "price": 137.54,
       "ter": 0.2,
-      "rate": 13.62
+      "rate": 13.55
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
       "price": 2.1644,
       "ter": 0.29,
-      "rate": 13.53
+      "rate": 13.46
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.136,
+      "price": 20.1355,
       "ter": 0.3,
-      "rate": 13.52
+      "rate": 13.45
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.664,
+      "price": 162.672,
       "ter": 0.3,
-      "rate": 13.52
+      "rate": 13.45
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 184.16,
+      "price": 184.17,
       "ter": 0.69,
-      "rate": 13.13
+      "rate": 13.06
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 170.11,
+      "price": 170.08,
       "ter": 1.15,
-      "rate": 12.67
+      "rate": 12.6
     }
   ],
   "ofz": [
@@ -103,7 +103,7 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.12,
-      "rate": 12.6
+      "rate": 13.05
     },
     {
       "id": "SU26232RMFS7",
@@ -117,14 +117,14 @@ window.RATES = {
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.07,
-      "rate": 13.77
+      "rate": 13.67
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.4,
-      "rate": 15.08
+      "rate": 15.09
     }
   ],
   "deposits": [
