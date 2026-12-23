@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rumberg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Все продукты под ваш прогноз · Rumberg</title>
+<meta name="description" content="Выберите актив и прогноз: сайт покажет рядом, что к концу срока даст каждый структурный продукт на этот актив, и сколько стоит вход. Котировки индикативны.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rumberg">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Все продукты под ваш прогноз">
+<meta property="og:description" content="Выберите актив и прогноз: сайт покажет рядом, что к концу срока даст каждый структурный продукт на этот актив, и сколько стоит вход. Котировки индикативны.">
+<meta property="og:url" content="https://invest.rumberg.ru/forecast.html">
+<link rel="canonical" href="https://invest.rumberg.ru/forecast.html">
+<meta property="og:image" content="https://invest.rumberg.ru/og-cover-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rumberg — структурные продукты">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191A2F">
+<link href="fonts/fonts.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
+<style>
+  :root { --canvas: #191A2F; --card: #22243B; --ink: #F2F3F7; --hushed: rgba(242,243,247,0.68); --faint: rgba(242,243,247,0.56);
+    --border: rgba(255,255,255,0.13); --soft: rgba(255,255,255,0.08); --solar: #F06E08; --up: #55C08A; --dn: #F0907A;
+    --f-body: 'Onest', system-ui, sans-serif; --f-mono: 'JetBrains Mono', Consolas, monospace; --display: Montserrat, 'Onest', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--f-body); -webkit-font-smoothing: antialiased; }
+  a { text-decoration: none; color: inherit; }
+  button { font: inherit; color: inherit; }
+  a:focus-visible, button:focus-visible, svg:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--solar); color: #191A2F; padding: 10px 16px; border-radius: 0 0 2px 0; font-size: 14px; }
+  .skip:focus { left: 0; }
+
+  .nav { position: sticky; top: 0; z-index: 30; background: rgba(25,26,47,0.82); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--border); }
+  .nav-in { max-width: 1280px; margin: 0 auto; padding: 0 44px; height: 62px; display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-name { font-size: 14.5px; font-weight: 600; }
+  .topnav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
+  .topnav a { color: var(--hushed); transition: color .2s; }
+  .topnav a:hover { color: var(--ink); }
+  .topnav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+  .btn-solar { background: var(--solar); color: #191A2F !important; border-radius: 2px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 7px; transition: background .3s; }
+  .btn-solar:hover { background: var(--solar-l); }
+  .wrap { margin: 0 auto; padding-bottom: 0; }
+  .crumbs { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--hushed); padding: 24px 0 18px; }
+  .crumbs .sep { color: var(--faint); } .crumbs .here { color: var(--ink); font-weight: 500; }
+
+  /* Фраза-управление: актив выбирается прямо в предложении */
+  .fc-say { line-height: 1.22; }
+  .fc-q { position: relative; }
+  .fc-q select { position: absolute; left: 0; top: 0; width: 60%; height: 50px; opacity: 0; cursor: pointer; font-size: 16px; }
+  .fc-pick { border-bottom: 2px dotted rgba(242,243,247,0.5); padding-bottom: 1px; transition: border-color .15s; }
+  .fc-pick svg { margin-left: 8px; vertical-align: 0.06em; opacity: .7; }
+  .fc-q:has(select:hover) .fc-pick { border-color: var(--ink); }
+  .fc-q:has(select:focus-visible) .fc-pick { outline: 2px solid var(--ink); outline-offset: 5px; border-radius: 2px; }
+  .fc-pick .nw { white-space: nowrap; }
+  .fc-mv { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .fc-mv.up { color: var(--up); } .fc-mv.dn { color: var(--dn); }
+  .fc-lead { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--hushed); max-width: 640px; }
+
+  .fc-g { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "a b" "c b"; grid-template-rows: auto 1fr; gap: 0 44px; margin-top: 26px; align-items: start; }
+  .fc-a { grid-area: a; } .fc-b { grid-area: b; } .fc-ctl { grid-area: c; }
+  .fc-svg { display: block; width: 100%; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+  .fc-svg text { font-family: var(--f-body); }
+  .fc-ln { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; transition: opacity .15s; }
+  .fc-hl .fc-ln:not(.on), .fc-hl .fc-dot:not(.on), .fc-hl .fc-lb:not(.on) { opacity: .16; }
+  .fc-hl .fc-ln.on { stroke-width: 3.4; }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg button { min-height: 40px; padding: 0 13px; border: 1px solid var(--border); border-radius: 2px; background: none; font-size: 14px; cursor: pointer; color: var(--hushed); white-space: nowrap; transition: color .15s, border-color .15s; }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { color: var(--ink); border-color: rgba(242,243,247,.62); background: rgba(255,255,255,.06); }
+  .fc-sc { margin-top: 16px; } .fc-sc button { font-family: var(--f-mono); min-width: 64px; }
+  .fc-ctl { display: flex; flex-wrap: wrap; gap: 18px 36px; margin-top: 24px; }
+  .fc-ctl .k { display: block; font-size: 12.5px; color: var(--faint); margin-bottom: 6px; }
+
+  .fr { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--soft); }
+  a.fr { transition: background .15s; } a.fr:hover, a.fr.on { background: rgba(255,255,255,.035); }
+  .fr .pu-gl { width: 42px; height: 42px; }
+  .fr .t b { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .fr .t small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--hushed); text-wrap: pretty; }
+  .fr .t small.w { color: #E9C49B; }
+  .fr .v { text-align: right; }
+  .fr .v b { display: block; font-family: var(--f-mono); font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .fr .v small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--faint); white-space: nowrap; }
+  .fr .up { color: var(--up); } .fr .dn { color: var(--dn); }
+  .fr .ref { width: 42px; height: 42px; display: grid; place-items: center; }
+  .fr .ref i { width: 26px; border-top: 2px dashed rgba(242,243,247,.6); }
+
+  .fc-act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; align-items: center; }
+  .fc-send { min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 2px; background: none; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .fc-send:hover { border-color: rgba(242,243,247,.4); }
+  .fc-act .ct-btn { background: var(--solar); color: #191A2F; border-color: var(--solar); min-height: 44px; font-weight: 600; }
+  .fc-act .ct-btn:hover { background: #F48834; }
+  .fc-st { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--hushed); overflow-wrap: anywhere; } .fc-st:empty { display: none; }
+  .fc-note { margin: 34px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--faint); max-width: 900px; text-wrap: pretty; }
+
+  .fr:first-child { border-top: 1px solid var(--soft); }
+  .fr .v b i { font: 500 14px/1 var(--f-body); margin-left: 5px; }
+  @media (max-width: 1100px) { .fc-g { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "b" "c"; grid-template-rows: none; } .fc-b { margin-top: 18px; } }
+  @media (max-width: 860px) {
+    .crumbs { padding: 12px 0 8px; } .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+    html body .wrap.pg-w { padding-left: 20px; padding-right: 20px; }
+    .nav-in { padding-left: 20px; padding-right: 20px; } .fc-lead:not(.bk) { display: none; } .fc-lead.bk { font-size: 14px; margin-top: 8px; } .fc-g { margin-top: 18px; }
+    .fc-sc { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .fc-sc button { min-width: 0; padding: 0; min-height: 44px; }
+    .seg button { min-height: 44px; } .fc-act > * { flex: 1 1 100%; } .fc-act .ct, .fc-act .ct-btn { width: 100%; justify-content: center; }
+  }
+</style>
+<script src="metrika.js?v=10" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержимому</a>
+
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="index.html" aria-label="На главную">
+    <svg width="18" height="18" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 0 L21 13 L34 17 L21 21 L17 34 L13 21 L0 17 L13 13 Z" fill="#F06E08"/></svg>
+    <span class="brand-name">Rumberg</span><span class="brand-tag">Инвестиционные решения</span>
+  </a>
+  <nav class="topnav">
+    <a href="screener.html">Лучшие ставки</a>
+    <a href="ideas.html">Разборы</a>
+    <a href="digest.html">Дайджест</a>
+    <a href="offerings.html">Размещения</a>
+    <a href="placements.html">Выпуски</a>
+    <a href="about.html">Библиотека</a>
+    <a class="btn-solar" href="board.html">Доска
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </nav>
+</div></header>
+<main class="wrap pg-w" id="content">
+  <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span class="sep">/</span><a href="board.html">Продукты</a><span class="sep">/</span><span class="here">Прогноз</span></nav>
+  <div class="fc-q"><h1 class="pg-h fc-say">Жду, что <span class="fc-pick" id="fpk">Сбербанк</span> <span class="fc-mv" id="fmv">вырастет на 30%</span></h1><select id="fu" aria-label="Базовый актив"></select></div>
+  <p class="fc-lead" id="flead">Ведите по графику: видно, что к концу срока даст каждый продукт на этот актив и чем он платит за защиту или плечо.</p>
+
+  <div class="fc-g">
+    <section class="fc-a" aria-label="График результата">
+      <svg class="fc-svg" id="fsvg" tabindex="0" role="slider" aria-label="Прогноз по активу, процентов"></svg>
+      <div class="seg fc-sc" id="fsc" role="group" aria-label="Готовые сценарии"></div>
+    </section>
+    <div class="fc-ctl">
+      <div><span class="k">Номинал</span><div class="seg" id="fn" role="group" aria-label="Номинал"></div></div>
+      <div id="ftw"><span class="k">Срок</span><div class="seg" id="ft" role="group" aria-label="Срок"></div></div>
+    </div>
+    <section class="fc-b" aria-label="Результат по продуктам">
+      <div id="rows"></div>
+      <div class="fc-act"><div id="fct"></div><button type="button" class="fc-send" id="fsend">Отправить клиенту</button><p class="fc-st" id="fst" role="status"></p></div>
+    </section>
+  </div>
+  <p class="fc-note" id="fnote"></p>
+</main>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+  </div>
+</footer>
+<script src="data/instruments.js?v=fx8"></script>
+<script src="data/harden.js?v=1"></script>
+<script src="data/lib.js?v=ax12"></script>
+<script src="payoff-ui.js?v=4"></script>
+<script src="sheet.js?v=1"></script>
+<script src="contact.js?v=13"></script>
+<script>
+// Прогноз: один ход актива — все продукты доски рядом. Своей математики нет: выплата —
+// SITE.calc.pct (та же, что на карточке), здесь из неё вычитается цена входа.
+(function () {
+  "use strict";
+  var S = window.SITE, PU = window.PayoffUI, ALL = (window.SITE_DATA || {}).instruments || [];
+  var $ = function (i) { return document.getElementById(i); }, esc = S.esc, NB = "\u00a0";
+  var COL = { warrant: "#E0A24A", digital: "#EBC48A", protection: "#6B9BF0", revconv: "#C77FA1", rcdigital: "#DDA3BF", booster: "#E0705A" };
+  var ORD = ["protection", "revconv", "rcdigital", "booster", "digital", "warrant"];
+  var Q = new URLSearchParams(location.search);
+
+  // ── Активы: на которые есть хотя бы два продукта с формулой от хода актива.
+  // Автоколл и дисконтная не входят: у автоколла расчёт отдаёт только тело без купонов
+  var ok = ALL.filter(function (r) { return PU.FC.indexOf(r.type) >= 0 && r.quote != null; });
+  var keyOf = PU.assetKey;                                    // ключ в адресе — общий с карточкой и календарём
+  var NM = { USDRUB: "доллар", CNYRUB: "юань" };
+  var A = {}, keys = [];
+  ok.forEach(function (r) { var k = keyOf(r); if (!A[k]) { A[k] = { k: k, r: r, list: [], cls: r.cls || "Другое" }; keys.push(k); } A[k].list.push(r); });
+  keys = keys.filter(function (k) { return A[k].list.length > 1; });
+  keys.forEach(function (k) {
+    var a = A[k], b = S.basketOf(a.r), nm = NM[k] || String(a.r.underlying).replace(/\s*\([^)]*\)\s*$/, "").replace(/^ОФЗ-/, "ОФЗ ");
+    var papers = nm.split(/\s*\/\s*/).join(", ");
+    a.name = b.on ? (b.avg ? "корзина в среднем" : "худшая бумага корзины") : nm;
+    a.opt = b.on ? papers + (b.avg ? " · среднее" : " · худшая бумага") : nm.charAt(0).toUpperCase() + nm.slice(1); a.papers = b.on ? papers : ""; a.bk = b.on;
+    var bond = a.cls === "Облигации" || a.cls === "Валюта";
+    a.lo = bond ? -30 : -50; a.sc = bond ? [-20, 0, 10, 20, 30] : [-30, 0, 15, 30, 50];
+    var be = a.list.map(function (r) { return S.calc.breakeven(r) || 0; });
+    a.hi = Math.min(150, Math.max(bond ? 40 : 60, Math.ceil((Math.max.apply(null, be) + 12) / 10) * 10));
+    a.list.sort(function (x, y) { return ORD.indexOf(x.type) - ORD.indexOf(y.type) || (x.structure === "cs") - (y.structure === "cs") || S.tenorYears(x) - S.tenorYears(y); });
+    a.terms = a.list.map(function (r) { return r.tenor; }).filter(function (t, i, l) { return l.indexOf(t) === i; }).sort(function (x, y) { return S.tenorYears({ tenor: x }) - S.tenorYears({ tenor: y }); });
+  });
+
+  // ── Состояние: адрес → по умолчанию. Адрес можно отправить клиенту
+  var st = { u: A[Q.get("u")] && keys.indexOf(Q.get("u")) >= 0 ? Q.get("u") : A.SBER ? "SBER" : keys[0], m: 30, n: 1e6, t: "" };
+  if (Q.get("m") != null && isFinite(+Q.get("m"))) st.m = +Q.get("m");
+  if ([1, 5, 30].indexOf(+Q.get("n")) >= 0) st.n = +Q.get("n") * 1e6;
+  function defTerm(a) {
+    if (a.list.length <= 6) return "";
+    var c = {}; a.list.forEach(function (r) { c[r.tenor] = (c[r.tenor] || 0) + 1; });
+    return a.terms.slice().sort(function (x, y) { return c[y] - c[x]; })[0];
+  }
+  st.t = Q.get("t") === "all" ? "" : A[st.u].terms.filter(function (t) { return Q.get("t") && Math.abs(S.tenorYears({ tenor: t }) - +Q.get("t")) < .01; })[0] || defTerm(A[st.u]);
+  function shown() { var a = A[st.u]; return a.list.filter(function (r) { return !st.t || r.tenor === st.t; }); }
+  function clampM() { var a = A[st.u]; st.m = Math.round(Math.max(a.lo, Math.min(a.hi, st.m))); }
+
+  // ── Тексты
+  function num(v, d) { return v.toLocaleString("ru-RU", { maximumFractionDigits: d == null ? 1 : d }).replace(/\s/g, NB); }
+  function rub(v) { var x = Math.abs(v); return x >= 999500 ? num(x / 1e6, 2) + NB + "млн" + NB + "₽" : x < 500 ? "0" + NB + "₽" : num(x / 1000, 1) + NB + "тыс" + NB + "₽"; }
+  function sgn(v) { return v > 499 ? "+" : v < -499 ? "−" : ""; }
+  function pc(v) { return num(Math.abs(v), 2) + "%"; }
+  function say(m) { return m > 0 ? "вырастет на" + NB + m + "%" : m < 0 ? "упадёт на" + NB + Math.abs(m) + "%" : "не" + NB + "изменится"; }
+  function entry(r) { return S.isAtPar(r) || r.type === "protection" ? 100 : Number(r.quote) || 0; }
+  function res(r, m) { return S.calc.pct(r, m) - entry(r); }
+  function title(r) {
+    var n = String(r.name).split(" · ")[0];
+    if (r.type === "protection") n = r.cap != null ? "Защита с потолком" : (r.strike || 100) > 100 ? "Защита, рост от +" + num(r.strike - 100) + "%" : "Защита капитала"; if (r.type === "booster") n = "Бустер"; if (r.type === "revconv") n = "Реверс-конвертибл"; if (r.type === "rcdigital") n = "Условный купон";
+    return n + (r.fxGrowth ? " с" + NB + "курсом" : "") + " · " + String(r.tenor || "").replace(" ", NB);
+  }
+  // Одна строка о том, чем продукт платит: цена входа и точка, с которой он в плюсе
+  function rule(r) {
+    var K = (r.strike || 100) - 100, q = Number(r.quote) || 0, ent = "вход " + rub(q / 100 * st.n);
+    if (r.type === "protection") { var f = r.protectionPct != null ? r.protectionPct : 100;
+      return "участие " + num((r.participation || 0) * 100, 0) + "%" + (K > 0 ? " выше +" + num(K) + "%" : "") + (r.cap != null ? ", рост до +" + num(r.cap) + "%" : "") + ", на погашении не ниже " + (f === 100 ? "номинала" : num(f) + "% номинала"); }
+    if (r.type === "booster") return "рост ×" + num((r.ku || 175) / 100, 2) + " до +" + num((r.strike2 || 110) - 100) + "%, дальше потолок; вниз как актив";
+    if (r.type === "revconv") return "купон платится всегда; " + (K < 0 ? "ниже " + num(100 + K) + "% от старта" : "при падении") + " теряете как актив";
+    if (r.type === "rcdigital") return "купон, если актив не ниже " + (K ? num(100 + K) + "% от старта" : "старта") + "; ниже теряете как актив";
+    if (r.type === "digital") return (r.floorPct ? "" : ent + ", ") + "фиксированная выплата, если актив " + (K > 0 ? "вырос на " + num(K) + "% и больше" : "не ниже старта");
+    var be = S.calc.breakeven(r);
+    if (r.structure === "put") return ent + ", в плюсе при падении больше " + pc(be);
+    return ent + ", в плюсе при росте больше " + pc(be) + (r.strike2 ? ", потолок +" + num(r.strike2 - 100) + "%" : "");
+  }
+  var SELF = { "Облигации": ["Сама облигация", "без учёта купонов"], "Индекс": ["Сам индекс", "без дивидендов"], "Крипто": ["Сама бумага", "без учёта курса"], "Валюта": ["Сама валюта", "без процентов на остаток"], "Товары": ["Сама бумага", "без учёта курса"] };
+  function self(a) { return SELF[a.cls] || ["Сама акция", "без дивидендов"]; }
+
+  // ── График: результат в рублях по ходу актива. Тянется пальцем, мышью и стрелками
+  // На телефоне пилюля ассистента закрывала бы колонку результата — здесь она уходит в меню
+  if (matchMedia("(max-width: 860px)").matches) document.documentElement.classList.add("has-mbar");
+  var svg = $("fsvg"), G = null;
+  function lines() {
+    var a = A[st.u], L = shown().map(function (r) { return { id: r.id, f: function (m) { return res(r, m) / 100 * st.n; }, c: COL[r.type], dash: r.structure === "cs" || r.structure === "put" ? "7 5" : "", dim: !st.t && a.terms.length > 1 && a.list.some(function (x) { return x !== r && x.type === r.type && x.structure === r.structure && S.tenorYears(x) > S.tenorYears(r); }), lb: title(r) }; });
+    if (!a.bk) L.unshift({ id: "self", f: function (m) { return m / 100 * st.n; }, c: "#F2F3F7", dash: "3 6", dim: true, lb: self(a)[0] });
+    return L;
+  }
+  function draw() {
+    var a = A[st.u], W = Math.round(svg.clientWidth) || 600, wide = W > 620, H = wide ? 460 : 270;
+    var P = { l: wide ? 62 : 46, r: wide ? 172 : 12, t: 40, b: 36 }, L = lines(), i, j, lo = 0, hi = 0, N = 160;
+    L.forEach(function (l) { l.v = []; for (i = 0; i <= N; i++) { var y = l.f(a.lo + (a.hi - a.lo) * i / N); l.v.push(y); if (y < lo) lo = y; if (y > hi) hi = y; } });
+    var pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
+    var X = function (m) { return P.l + (m - a.lo) / (a.hi - a.lo) * (W - P.l - P.r); }, Y = function (v) { return H - P.b - (v - lo) / (hi - lo) * (H - P.t - P.b); };
+    G = { X: X, P: P, W: W, a: a };
+    var step = [1, 2, 2.5, 5, 10].map(function (k) { return k * Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))); }).filter(function (s) { return (hi - lo) / s <= 6; })[0];
+    var s = "", x1 = W - P.r, z = Y(0);
+    s += '<rect x="' + P.l + '" y="' + P.t + '" width="' + (x1 - P.l) + '" height="' + (z - P.t) + '" fill="#55C08A" fill-opacity=".055"/><rect x="' + P.l + '" y="' + z + '" width="' + (x1 - P.l) + '" height="' + (H - P.b - z) + '" fill="#E0705A" fill-opacity=".07"/>';
+    for (var v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+      var y0 = Y(v), zero = Math.abs(v) < step / 10;
+      s += '<line x1="' + P.l + '" x2="' + x1 + '" y1="' + y0 + '" y2="' + y0 + '" stroke="#F2F3F7" stroke-opacity="' + (zero ? .5 : .08) + '"/><text x="' + (P.l - 8) + '" y="' + (y0 + 4) + '" text-anchor="end" font-size="12" fill="#F2F3F7" fill-opacity=".6">' + (zero ? "0" : (v > 0 ? "+" : "−") + (Math.abs(v) >= 1e6 ? num(Math.abs(v) / 1e6, 1) + "М" : num(Math.abs(v) / 1000, 0))) + "</text>";
+    }
+    s += '<text x="' + (wide ? P.l - 8 : 0) + '" y="16" ' + (wide ? 'text-anchor="end"' : "") + ' font-size="12" fill="#F2F3F7" fill-opacity=".6">' + (hi >= 1e6 && step >= 1e6 ? "₽" : "тыс ₽") + "</text>";
+    var tk = (a.hi - a.lo) > 160 ? 50 : wide && (a.hi - a.lo) <= 110 ? 10 : 20;
+    for (i = Math.ceil(a.lo / tk) * tk; i <= a.hi; i += tk) if (wide || i + tk > a.hi || X(Math.min(i + tk, a.hi)) - X(i) > 46 || i + 2 * tk <= a.hi) s += '<text x="' + Math.min(X(i), W - 1) + '" y="' + (H - 10) + '" text-anchor="' + (X(i) > W - 24 ? "end" : "middle") + '"' + ' font-size="12" fill="#F2F3F7" fill-opacity=".6">' + (i > 0 ? "+" : i < 0 ? "−" : "") + Math.abs(i) + "%</text>";
+    L.forEach(function (l) {
+      var d = l.v.map(function (y, k) { return (k ? "L" : "M") + X(a.lo + (a.hi - a.lo) * k / N).toFixed(1) + " " + Y(y).toFixed(1); }).join("");
+      s += '<path class="fc-ln" data-id="' + esc(l.id) + '" d="' + d + '" stroke="' + l.c + '"' + (l.dash ? ' stroke-dasharray="' + l.dash + '"' : "") + (l.dim ? ' stroke-opacity=".6"' : "") + "/>";
+    });
+    if (wide) { // подписи у конца линий, разведены по высоте
+      var E = L.map(function (l) { return { l: l, y: Y(l.v[N]) }; }).sort(function (p, q) { return p.y - q.y; });
+      for (i = 1; i < E.length; i++) if (E[i].y - E[i - 1].y < 17) E[i].y = E[i - 1].y + 17;
+      for (i = E.length - 1, j = H - P.b + 6; i >= 0; i--) { if (E[i].y > j) E[i].y = j; j = E[i].y - 17; }
+      E.forEach(function (e) { s += '<text class="fc-lb" data-id="' + esc(e.l.id) + '" x="' + (x1 + 12) + '" y="' + (e.y + 4) + '" font-size="12.5" fill="' + e.l.c + '"' + (e.l.id === "self" ? ' fill-opacity=".75"' : "") + ">" + esc(e.l.lb) + "</text>"; });
+    }
+    s += '<g id="fcur"></g>';
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.style.height = H + "px"; svg.innerHTML = s;
+    G.L = L; G.Y = Y; G.H = H; cur();
+  }
+  function cur() {
+    var x = G.X(st.m), t = (st.m > 0 ? "+" : st.m < 0 ? "−" : "") + Math.abs(st.m) + "%", w = 30 + t.length * 8, bx = Math.max(G.P.l, Math.min(G.W - G.P.r - w, x - w / 2));
+    $("fcur").innerHTML = '<line x1="' + x + '" x2="' + x + '" y1="' + (G.P.t - 6) + '" y2="' + (G.H - G.P.b) + '" stroke="#F2F3F7" stroke-width="1.5"/>' +
+      '<rect x="' + bx + '" y="6" width="' + w + '" height="28" rx="2" fill="#F2F3F7"/><text x="' + (bx + w / 2) + '" y="25" text-anchor="middle" font-size="15" font-weight="600" fill="#191A2F">' + t + "</text>" +
+      '<circle cx="' + x + '" cy="' + (G.H - G.P.b) + '" r="9" fill="#F2F3F7"/><path d="M' + (x - 3) + " " + (G.H - G.P.b - 3) + "l-3 3 3 3M" + (x + 3) + " " + (G.H - G.P.b - 3) + 'l3 3-3 3" fill="none" stroke="#191A2F" stroke-width="1.4"/>' +
+      G.L.map(function (l) { return '<circle class="fc-dot" data-id="' + esc(l.id) + '" cx="' + x + '" cy="' + G.Y(l.f(st.m)) + '" r="5" fill="' + l.c + '" stroke="#191A2F" stroke-width="2"/>'; }).join("");
+    svg.setAttribute("aria-valuemin", G.a.lo); svg.setAttribute("aria-valuemax", G.a.hi); svg.setAttribute("aria-valuenow", st.m); svg.setAttribute("aria-valuetext", G.a.opt + " " + say(st.m));
+  }
+
+  // ── Строки
+  function vals(v) { return '<b class="' + (v > 499 ? "up" : v < -499 ? "dn" : "") + '">' + sgn(v) + rub(v).replace(NB, "<i>") + "</i></b>"; }
+  function rows() {
+    var a = A[st.u], h = "";
+    if (!a.bk) h += '<div class="fr" data-id="self"><span class="ref"><i></i></span><span class="t"><b>' + self(a)[0] + "</b><small>вход " + rub(st.n) + ", " + self(a)[1] + '</small></span><span class="v" data-v="self"></span></div>';
+    h += shown().map(function (r) {
+      var big = Number(r.minNom) > st.n;
+      return '<a class="fr" data-id="' + esc(r.id) + '" href="instrument.html?id=' + encodeURIComponent(r.id) + '">' + PU.glyph(r) + '<span class="t"><b>' + esc(title(r)) + "</b><small>" + esc(rule(r)) + "</small>" +
+        (big ? '<small class="w">доступен от ' + rub(Number(r.minNom)) + " номинала</small>" : "") + '</span><span class="v" data-v="' + esc(r.id) + '"></span></a>';
+    }).join("");
+    $("rows").innerHTML = h; values();
+  }
+  function values() {
+    G.L.forEach(function (l) {
+      var c = $("rows").querySelector('[data-v="' + CSS.escape(l.id) + '"]'); if (!c) return;
+      var v = l.f(st.m), r = S.findInstrument(l.id), back = l.id === "self" ? v + st.n : v + entry(r) / 100 * st.n;
+      c.innerHTML = vals(v) + "<small>вернётся " + rub(back) + "</small>";
+    });
+  }
+
+  // ── Управление
+  function seg(host, items, cur, on) {
+    host.innerHTML = items.map(function (x) { return '<button type="button" data-x="' + esc(x[0]) + '" aria-pressed="' + (String(x[0]) === String(cur)) + '">' + x[1] + "</button>"; }).join("");
+    host.onclick = function (e) { var b = e.target.closest("button"); if (b) on(b.dataset.x); };
+  }
+  function press(host, v) { [].forEach.call(host.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.x) === String(v)); }); }
+  function head() {
+    var a = A[st.u], w = a.name.split(" "), last = w.pop();
+    $("fpk").innerHTML = esc(w.join(" ")) + (w.length ? " " : "") + '<span class="nw">' + esc(last) + '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    $("fmv").innerHTML = say(st.m); $("fmv").className = "fc-mv" + (st.m > 0 ? " up" : st.m < 0 ? " dn" : "");
+    press($("fsc"), st.m); place();
+  }
+  // Список активов лежит поверх названия, но вне заголовка: внутри h1 поисковик и
+  // чтение вслух получали бы все активы подряд
+  function place() {
+    var b = $("fpk").getBoundingClientRect(), o = $("fpk").offsetParent.getBoundingClientRect(), s = $("fu").style;
+    s.left = b.left - o.left + "px"; s.top = b.top - o.top - 4 + "px"; s.width = b.width + "px"; s.height = b.height + 8 + "px";
+  }
+  function setM(m) { m = Math.round(m); if (m === st.m) return; st.m = m; clampM(); head(); cur(); values(); later(); }
+  function full() {
+    var a = A[st.u]; clampM(); $("fu").value = st.u;
+    $("flead").className = "fc-lead" + (a.bk ? " bk" : "");
+    $("flead").textContent = a.bk ? "В корзине " + a.papers + ". Ведите по графику: видно, что к концу срока даст каждый продукт на неё." : "Ведите по графику: видно, что к концу срока даст каждый продукт на этот актив и чем он платит за защиту или плечо.";
+    seg($("fsc"), a.sc.map(function (m) { return [m, (m > 0 ? "+" : m < 0 ? "−" : "") + Math.abs(m) + "%"]; }), st.m, function (v) { glide(+v); });
+    seg($("ft"), [["", "Все"]].concat(a.terms.map(function (t) { return [t, t.replace(" ", NB)]; })), st.t, function (v) { st.t = v; press($("ft"), v); draw(); rows(); later(); });
+    $("ftw").hidden = a.terms.length < 2; if ($("ftw").hidden) $("ftw").style.display = "none"; else $("ftw").style.display = "";
+    var usd = a.list.some(function (r) { return r.currency && r.currency !== "RUB"; }), fx = a.list.some(function (r) { return r.fxGrowth; });
+    $("fnote").textContent = "Результат к концу срока каждого продукта на выбранный номинал, до налогов. Сроки у продуктов разные, котировки индикативны. " +
+      (usd ? "Курс валюты в расчёте не меняется. " : "") + (fx ? "У продукта с переоценкой доход дополнительно умножается на изменение курса, здесь он взят неизменным. " : "") +
+      "Номинал возвращается на погашении, при этом остаётся кредитный риск эмитента. Информация для квалифицированных инвесторов, не является индивидуальной инвестиционной рекомендацией.";
+    head(); draw(); rows(); later();
+  }
+  // Плавный переход к сценарию по кнопке; при «меньше движения» — сразу
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches, run = 0;
+  function glide(to) {
+    cancelAnimationFrame(run); if (still || document.hidden) return setM(to);
+    var from = st.m, t0 = performance.now();
+    (function f(t) { var k = Math.min(1, (t - t0) / 420), e = 1 - Math.pow(1 - k, 3); setM(k < 1 ? from + (to - from) * e : to); if (k < 1) run = requestAnimationFrame(f); })(t0);
+  }
+  var drag = false, intro = false;
+  function at(e) { var b = svg.getBoundingClientRect(); return G.a.lo + ((e.clientX - b.left) * G.W / b.width - G.P.l) / (G.W - G.P.l - G.P.r) * (G.a.hi - G.a.lo); }
+  svg.addEventListener("pointerdown", function (e) { if (e.button) return; cancelAnimationFrame(run); drag = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType !== "touch") setM(at(e)); svg.dataset.x = e.clientX; });
+  svg.addEventListener("pointermove", function (e) { if (!drag) return; if (e.pointerType === "touch" && svg.dataset.x && Math.abs(e.clientX - svg.dataset.x) < 5) return; svg.dataset.x = ""; setM(at(e)); });
+  svg.addEventListener("pointerup", function (e) { if (drag && svg.dataset.x) setM(at(e)); drag = false; });
+  svg.addEventListener("pointercancel", function () { drag = false; });
+  svg.addEventListener("keydown", function (e) {
+    var d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
+    if (e.key === "Home") setM(G.a.lo); else if (e.key === "End") setM(G.a.hi); else if (d) setM(st.m + d); else return; e.preventDefault();
+  });
+  // Строка под мышью подсвечивает свою линию
+  function hl(id) { svg.classList.toggle("fc-hl", !!id); [].forEach.call(svg.querySelectorAll("[data-id]"), function (n) { n.classList.toggle("on", n.dataset.id === id); }); }
+  $("rows").addEventListener("pointerover", function (e) { if (e.pointerType !== "mouse") return; var r = e.target.closest(".fr"); hl(r && r.dataset.id); });
+  $("rows").addEventListener("pointerleave", function () { hl(""); });
+  $("rows").addEventListener("focusin", function (e) { var r = e.target.closest(".fr"); hl(r && r.dataset.id); }); $("rows").addEventListener("focusout", function () { hl(""); });
+
+  var ord = ["Акции РФ", "Облигации", "Индекс", "Акции США", "Товары", "Крипто", "Валюта"], cl = {};
+  keys.forEach(function (k) { var c = A[k].bk ? "Корзины" : A[k].cls; (cl[c] = cl[c] || []).push(k); });
+  $("fu").innerHTML = ord.concat(Object.keys(cl).filter(function (c) { return ord.indexOf(c) < 0; })).filter(function (c) { return cl[c]; }).map(function (c) {
+    return '<optgroup label="' + esc(c === "Товары" ? "Золото" : c) + '">' + cl[c].map(function (k) { return '<option value="' + esc(k) + '">' + esc(A[k].opt) + "</option>"; }).join("") + "</optgroup>"; }).join("");
+  $("fu").addEventListener("change", function () { st.u = this.value; st.t = defTerm(A[st.u]); full(); });
+  seg($("fn"), [[1, "1" + NB + "млн" + NB + "₽"], [5, "5" + NB + "млн" + NB + "₽"], [30, "30" + NB + "млн" + NB + "₽"]], st.n / 1e6, function (v) { st.n = +v * 1e6; press($("fn"), v); draw(); rows(); later(); });
+
+  // ── Адрес, заявка и ссылка клиенту
+  function link(ref) {
+    var p = new URLSearchParams(); p.set("u", st.u); p.set("m", st.m); if (st.t !== defTerm(A[st.u])) p.set("t", st.t ? S.tenorYears({ tenor: st.t }) : "all"); if (st.n !== 1e6) p.set("n", st.n / 1e6); if (ref) p.set("ref", ref);
+    return "forecast.html?" + p.toString();
+  }
+  var tm = 0;
+  function later() { clearTimeout(tm); if (intro) return; tm = setTimeout(function () {
+    try { history.replaceState(history.state, "", link(Q.get("ref") || "")); } catch (e) {}
+    document.title = A[st.u].opt + " " + say(st.m).replace(/\u00a0/g, " ") + " — все продукты рядом · Rumberg";
+    var h = $("fct"); if (h.querySelector(".ct.open") || document.querySelector(".rs.on, .rs.open")) return;
+    if (window.Contact) Contact.attach(h, { title: "Прогноз: " + A[st.u].opt + " " + say(st.m), url: location.href, id: "forecast", label: "Обсудить прогноз", head: "Обсудить прогноз", short: A[st.u].opt + " " + say(st.m) });
+  }, 350); }
+  $("fsend").addEventListener("click", function () {
+    var ref = ""; try { ref = localStorage.getItem("so_card_ref") || localStorage.getItem("so_me") || localStorage.getItem("so_ref") || ""; } catch (e) {}
+    var url = "https://invest.rumberg.ru/" + link(ref), out = $("fst");
+    var txt = A[st.u].opt + " " + say(st.m).replace(/\u00a0/g, " ") + ": что даст каждый продукт";
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) { navigator.share({ title: txt, text: txt, url: url }).catch(function () {}); return; }
+    var c = window.RumSheet ? RumSheet.copy(url) : navigator.clipboard ? navigator.clipboard.writeText(url).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+    // Браузер может промолчать на просьбу о буфере — через секунду показываем ссылку текстом
+    Promise.race([c, new Promise(function (r) { setTimeout(function () { r(false); }, 1200); })]).then(function (done) { out.textContent = done ? "Ссылка скопирована: откроется с этим же прогнозом" : "Скопируйте ссылку: " + url; });
+  });
+
+  var W0 = 0; new ResizeObserver(function () { var w = Math.round(svg.clientWidth); if (w && w !== W0) { W0 = w; draw(); values(); place(); } }).observe(svg);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  full();
+  // Первый заход без прогноза в адресе: линия сама доезжает от нуля — видно, что она двигается.
+  // Ждём ответа на вопрос о квалификации, иначе движение прошло бы за ним. Ноль в адрес не пишем
+  if (Q.get("m") == null && !still && !document.hidden) {
+    var goal = st.m, t1 = Date.now(); intro = true; st.m = 0; full();
+    var iv = setInterval(function () {
+      var gate = document.documentElement.classList.contains("qg-lock") || (window.QualGate && QualGate.need && QualGate.need());
+      if (gate && Date.now() - t1 < 6e4) return;
+      clearInterval(iv); intro = false;
+      if (!drag && st.m === 0) setTimeout(function () { if (st.m === 0) glide(goal); }, 350);
+    }, 250);
+  }
+})();
+</script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=10"></script>
+<script src="nav-about.js?v=12"></script>
+<script src="qualgate.js?v=10"></script>
+<script src="ptr.js?v=3" defer></script>
+<script src="ny.js?v=1" defer></script>
+</body>
+</html>

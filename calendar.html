@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rumberg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Календарь выпусков: погашения и фиксинги · Rumberg</title>
+<meta name="description" content="Когда по структурным облигациям Rumberg фиксируется результат и приходят деньги: даты погашения по месяцам и продукты, которые можно купить взамен.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rumberg">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Календарь выпусков: погашения и фиксинги">
+<meta property="og:description" content="Когда по структурным облигациям Rumberg фиксируется результат и приходят деньги: даты погашения по месяцам и продукты, которые можно купить взамен.">
+<meta property="og:url" content="https://invest.rumberg.ru/calendar.html">
+<link rel="canonical" href="https://invest.rumberg.ru/calendar.html">
+<meta property="og:image" content="https://invest.rumberg.ru/og-cover-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rumberg — структурные продукты">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191A2F">
+<link href="fonts/fonts.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
+<style>
+  :root { --canvas: #191A2F; --card: #22243B; --ink: #F2F3F7; --hushed: rgba(242,243,247,0.68); --faint: rgba(242,243,247,0.56);
+    --border: rgba(255,255,255,0.13); --soft: rgba(255,255,255,0.08); --solar: #F06E08; --up: #55C08A;
+    --f-body: 'Onest', system-ui, sans-serif; --f-mono: 'JetBrains Mono', Consolas, monospace; --display: Montserrat, 'Onest', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--f-body); -webkit-font-smoothing: antialiased; }
+  a { text-decoration: none; color: inherit; } button { font: inherit; color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--solar); color: #191A2F; padding: 10px 16px; border-radius: 0 0 2px 0; font-size: 14px; }
+  .skip:focus { left: 0; }
+
+  .nav { position: sticky; top: 0; z-index: 30; background: rgba(25,26,47,0.82); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--border); }
+  .nav-in { max-width: 1280px; margin: 0 auto; padding: 0 44px; height: 62px; display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-name { font-size: 14.5px; font-weight: 600; }
+  .topnav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
+  .topnav a { color: var(--hushed); transition: color .2s; }
+  .topnav a:hover { color: var(--ink); }
+  .topnav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+  .btn-solar { background: var(--solar); color: #191A2F !important; border-radius: 2px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 7px; transition: background .3s; }
+  .btn-solar:hover { background: var(--solar-l); }
+  .wrap { margin: 0 auto; }
+  .crumbs { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--hushed); padding: 24px 0 18px; }
+  .crumbs .sep { color: var(--faint); } .crumbs .here { color: var(--ink); font-weight: 500; }
+  h2 { margin: 0; font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: -.01em; }
+  .cl-lead { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--hushed); max-width: 640px; }
+
+  /* Линейка: месяц — столбец, точка — погашение. Нажал — список на этом месяце */
+  .yr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 30px; border-bottom: 1px solid var(--border); }
+  .yr button { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 132px; padding: 8px 4px 10px; background: none; border: 0; border-left: 1px solid var(--soft); cursor: pointer; text-align: left; transition: background .15s; }
+  .yr button:hover:not(:disabled) { background: rgba(255,255,255,.04); } .yr button:disabled { cursor: default; }
+  .yr .d { display: flex; flex-wrap: wrap-reverse; gap: 5px; padding: 0 6px; align-content: flex-start; }
+  .yr .d i { width: 11px; height: 11px; border-radius: 50%; background: rgba(242,243,247,.42); }
+  .yr .d i.s { background: var(--solar); }
+  .yr .m { padding: 0 6px; font-size: 13px; color: var(--hushed); white-space: nowrap; }
+  .yr .m b { color: var(--ink); font-weight: 600; } .yr button:disabled .m { color: rgba(242,243,247,.4); }
+  .cl-key { margin: 10px 0 0; font-size: 12.5px; color: var(--faint); } .cl-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--solar); margin: 0 6px 0 0; }
+
+  .cl-g { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; margin-top: 44px; align-items: start; }
+  .mo { scroll-margin-top: 84px; } .mo + .mo { margin-top: 38px; }
+  .mo h2 { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .mo h2 span { font-family: var(--f-body); font-size: 14px; font-weight: 400; color: var(--faint); letter-spacing: 0; margin-left: 8px; }
+  .ev { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--soft); align-items: center; }
+  .ev .dt b { display: block; font-family: var(--f-mono); font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+  .ev .dt small { display: block; white-space: nowrap; margin-top: 6px; font-size: 12.5px; color: var(--faint); }
+  .ev.now .dt b { color: #FFB27A; } .ev.now .dt small { color: var(--ink); }
+  .ev .t a { font-size: 16px; font-weight: 500; line-height: 1.3; } .ev .t a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .ev .t small { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--hushed); }
+  .ev .t .isn { font-family: var(--f-mono); font-size: 12.5px; }
+  .ev .go { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 13px; border: 1px solid var(--border); border-radius: 2px; font-size: 13.5px; white-space: nowrap; transition: border-color .15s; }
+  .ev .go:hover { border-color: rgba(242,243,247,.45); }
+  .cl-more { margin-top: 26px; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 2px; background: none; font-size: 14px; cursor: pointer; } .cl-more:hover { border-color: rgba(242,243,247,.45); }
+
+  .cl-side { position: sticky; top: 86px; }
+  .cl-side p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--hushed); text-wrap: pretty; }
+  .of { display: block; margin-top: 16px; background: var(--card); border: 1px solid var(--soft); border-radius: 2px; overflow: hidden; transition: border-color .15s; } .of:hover { border-color: rgba(242,243,247,.35); }
+  .of img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; background: #1D1F38; }
+  .of div { padding: 13px 16px 15px; } .of b { display: block; font-size: 16px; font-weight: 500; } .of small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--hushed); }
+  .cl-fc { display: flex; justify-content: center; align-items: center; min-height: 46px; margin-top: 16px; background: var(--solar); color: #191A2F; font-weight: 600; font-size: 14.5px; border-radius: 2px; } .cl-fc:hover { background: #F48834; }
+  .cl-note { margin: 44px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--faint); max-width: 900px; text-wrap: pretty; }
+
+  @media (max-width: 1040px) { .cl-g { grid-template-columns: minmax(0, 1fr); gap: 40px; } .cl-side { position: static; } }
+  @media (max-width: 860px) {
+    .crumbs { padding: 12px 0 8px; } .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+    html body .wrap.pg-w { padding-left: 20px; padding-right: 20px; }
+    .yr { grid-auto-columns: 74px; overflow-x: auto; scrollbar-width: none; margin: 22px -20px 0; padding: 0 20px; } .yr::-webkit-scrollbar { display: none; } .yr button { min-height: 92px; }
+    .nav-in { padding-left: 20px; padding-right: 20px; }
+    .cl-g { margin-top: 32px; }
+    .ev { grid-template-columns: 78px minmax(0, 1fr); gap: 4px 14px; align-items: start; } .ev .go { grid-column: 2; justify-self: start; margin-top: 8px; min-height: 44px; white-space: normal; } .ev .t { overflow-wrap: anywhere; } .ev .dt b { font-size: 24px; }
+    .cl-more { width: 100%; }
+  }
+</style>
+<script src="metrika.js?v=10" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержимому</a>
+
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="index.html" aria-label="На главную">
+    <svg width="18" height="18" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 0 L21 13 L34 17 L21 21 L17 34 L13 21 L0 17 L13 13 Z" fill="#F06E08"/></svg>
+    <span class="brand-name">Rumberg</span><span class="brand-tag">Инвестиционные решения</span>
+  </a>
+  <nav class="topnav">
+    <a href="screener.html">Лучшие ставки</a>
+    <a href="ideas.html">Разборы</a>
+    <a href="digest.html">Дайджест</a>
+    <a href="offerings.html">Размещения</a>
+    <a href="placements.html" aria-current="page">Выпуски</a>
+    <a href="about.html">Библиотека</a>
+    <a class="btn-solar" href="board.html">Доска
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </nav>
+</div></header>
+<main class="wrap pg-w" id="content">
+  <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span class="sep">/</span><a href="placements.html">Выпуски</a><span class="sep">/</span><span class="here">Календарь</span></nav>
+  <h1 class="pg-h" id="ch">Календарь выпусков</h1>
+  <p class="cl-lead" id="clead">Когда по выпускам Rumberg фиксируется результат и приходят деньги, а рядом то, что можно купить взамен.</p>
+  <div class="yr" id="yr" role="group" aria-label="Погашения по месяцам"></div>
+  <p class="cl-key" id="ckey"></p>
+  <div class="cl-g">
+    <div><div id="list"></div><button type="button" class="cl-more" id="more" hidden></button></div>
+    <aside class="cl-side" aria-label="Куда переложить">
+      <h2>Куда переложить</h2>
+      <p>Новые выпуски на размещении и продукты на ваш прогноз.</p>
+      <div id="offs"></div>
+      <a class="cl-fc" href="forecast.html">Сравнить под свой прогноз</a>
+    </aside>
+  </div>
+  <p class="cl-note">Показаны выпуски в обращении. Дата погашения плановая, по документам выпуска; деньги приходят на брокерский счёт через депозитарий, срок зачисления зависит от брокера. Промежуточные купоны в календарь не входят. Информация для квалифицированных инвесторов, не является индивидуальной инвестиционной рекомендацией.</p>
+</main>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+  </div>
+</footer>
+<script src="data/instruments.js?v=fx8"></script>
+<script src="data/placements.js?v=1"></script>
+<script src="data/offerings.js?v=srv24"></script>
+<script src="data/harden.js?v=1"></script>
+<script src="data/lib.js?v=ax12"></script>
+<script src="payoff-ui.js?v=4"></script>
+<script>
+// Календарь выпусков: даты — из data/placements.js (их обновляет сервер вместе с Bid),
+// руками ничего не ведётся. Результат выпусков и перформанс активов здесь не показываем.
+(function () {
+  "use strict";
+  var S = window.SITE, PU = window.PayoffUI, esc = S.esc, NB = "\u00a0", $ = function (i) { return document.getElementById(i); };
+  var I = (window.PLACEMENTS_DATA || {}).issues || [], O = (window.OFFERINGS || {}).items || [];
+  var MN = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+  var MG = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  var WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  // Сегодня — по Москве; ?now=2027-01-15 для проверки
+  var now = new URLSearchParams(location.search).get("now");
+  var T = /^\d{4}-\d\d-\d\d$/.test(now || "") ? now : new Date(Date.now() + 108e5).toISOString().slice(0, 10);
+  function D(s) { var p = s.split("-"); return new Date(Date.UTC(+p[0], p[1] - 1, +p[2])); }
+  function diff(s) { return Math.round((D(s) - D(T)) / 864e5); }
+  function dm(s) { var d = D(s); return d.getUTCDate() + NB + MG[d.getUTCMonth()]; }
+  function pl(n, a, b, c) { var x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x > 1 && x < 5 && (y < 12 || y > 14) ? b : c; }
+
+  // Человеческие имена активов — та же таблица, что NICE в placements.html и tabs.js: правишь одну, правь все
+  var NICE = { "Currency Pair CNY/RUB": "Юань", "Currency Pair USD/RUB": "Доллар", "CSI 300 Index": "Индекс CSI 300", "iShares Bitcoin Trust ETF": "Биткоин (фонд IBIT)", "SPDR S&P 500 ETF Trust": "S&P 500", "SPDR Gold Shares (GLD)": "Золото (фонд GLD)", "Global X Uranium ETF": "Уран (фонд URA)", "Index RSP 42 Enregy AI": "Индекс RSP 42 Energy AI", "Index AI RSP 30": "Индекс AI RSP 30", "Idex RSP 31 Space": "Индекс RSP 31 Space", "Rumberg Pre-IPO Index 1": "Индекс Rumberg Pre-IPO", "Rumberg Natural Gas": "Индекс Rumberg Natural Gas", "Румберг Широкий Рынок Д": "Индекс Румберг Широкий рынок", "Денежное обязательство Контрольного лица": "Кредитный риск контрольного лица", "МКПАО \"Хэдхантер\"": "HeadHunter", "Татнефть (ао)": "Татнефть", "Корпоративный центр ИКС 5": "X5", "МосБиржа": "Мосбиржа" };
+  function asset(i) { var b = (i.basket || []).map(function (x) { return NICE[x.n] || x.n; }); return b.length > 3 ? b.slice(0, 3).join(", ") + " и ещё " + (b.length - 3) : b.join(", "); }
+  // Тот же актив на доске: тикер в скобках, ОФЗ — по номеру. Ключ совпадает с адресом «Прогноза»
+  function same(i) {
+    if (!PU || (i.basket || []).length !== 1) return "";
+    var k = String(i.basket[0].t || "").replace(/^DOFZ/, "OFZ").replace(/_/g, ""), l = PU.peers(k); if (!l.length) return "";
+    var n = l.length, nm = { USDRUB: "доллар", CNYRUB: "юань" }[k] || String(l[0].underlying).replace(/\s*\([^)]*\)\s*$/, "").replace(" ", NB);
+    return '<a class="go" href="' + (n > 1 ? "forecast.html?u=" + encodeURIComponent(k) : "instrument.html?id=" + encodeURIComponent(l[0].id)) + '">' + n + " " + pl(n, "продукт", "продукта", "продуктов") + " на " + esc(nm) + ' <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+  }
+
+  var L = I.filter(function (i) { return i.maturity && i.maturity >= T; }).sort(function (a, b) { return a.maturity < b.maturity ? -1 : a.maturity > b.maturity ? 1 : 0; });
+  var by = {}; L.forEach(function (i) { var k = i.maturity.slice(0, 7); (by[k] = by[k] || []).push(i); });
+  function nice(i) { return String(i.serial || i.name).replace(/\s+/g, " ").replace(/^РСП |^RSP |^СФО РСП /, "").replace(/-\s+/g, "-").replace(/-/g, "\u2011"); }
+
+  // Подзаголовок — ближайшее событие словами
+  if (L.length) {
+    var f = L[0], n0 = L.filter(function (i) { return i.maturity === f.maturity; }), dd = diff(f.maturity);
+    var when = dd === 0 ? "Сегодня" : dd === 1 ? "Завтра" : "Ближайшее погашение " + dm(f.maturity) + ":";
+    $("clead").textContent = when + (dd < 2 ? (n0.length > 1 ? " погашаются " : " погашается ") : " ") + n0.map(nice).join(", ") + ". Ниже все даты по " + L.length + " " + pl(L.length, "выпуску", "выпускам", "выпускам") + " в обращении и то, что можно купить взамен.";
+  } else $("clead").textContent = "Сейчас нет выпусков в обращении с датой погашения впереди.";
+
+  // Линейка: 14 месяцев, всё, что дальше, — последним столбцом
+  var y = +T.slice(0, 4), m = +T.slice(5, 7) - 1, cols = [], wide = innerWidth > 860, N = wide ? 13 : 18, lastK = "";
+  for (var c = 0; c < N; c++) { var k = y + "-" + ("0" + (m + 1)).slice(-2); cols.push({ k: k, y: y, m: m, l: by[k] || [] }); lastK = k; if (++m > 11) { m = 0; y++; } }
+  var far = L.filter(function (i) { return i.maturity.slice(0, 7) > lastK; });
+  $("yr").innerHTML = cols.map(function (x, i) {
+    return '<button type="button" data-k="' + x.k + '"' + (x.l.length ? "" : " disabled") + ' aria-label="' + MN[x.m] + " " + x.y + ": " + (x.l.length || "нет") + " " + (x.l.length ? pl(x.l.length, "погашение", "погашения", "погашений") : "погашений") + '"><span class="d">' +
+      x.l.map(function (q) { return "<i" + (diff(q.maturity) <= 30 ? ' class="s"' : "") + "></i>"; }).join("") + '</span><span class="m">' + (x.l.length ? "<b>" + MN[x.m].slice(0, 3) + "</b>" : MN[x.m].slice(0, 3)) + (i === 0 || x.m === 0 ? " " + x.y : "") + "</span></button>";
+  }).join("") + (far.length ? '<button type="button" data-k="' + far[0].maturity.slice(0, 7) + '" aria-label="Позже: ' + far.length + '"><span class="d">' + far.map(function () { return "<i></i>"; }).join("") + '</span><span class="m"><b>Позже</b></span></button>' : "");
+  $("ckey").innerHTML = "<i></i>погашение в ближайшие 30 дней. Каждая точка — один выпуск, нажмите на месяц.";
+
+  // Список: сначала полгода, дальше по кнопке
+  var K = Object.keys(by).sort(), open = Math.max(3, K.filter(function (k) { return D(k + "-01") - D(T) < 184 * 864e5; }).length);
+  function row(i) {
+    var d = D(i.maturity), n = diff(i.maturity), fx = (i.dates || {}).expiry;
+    var res = !fx ? "" : fx <= T ? "результат зафиксирован " + dm(fx) : "результат зафиксируют " + dm(fx) + (fx.slice(0, 4) !== T.slice(0, 4) && fx.slice(0, 4) !== i.maturity.slice(0, 4) ? " " + fx.slice(0, 4) : "");
+    return '<article class="ev' + (n <= 7 ? " now" : "") + '"><div class="dt"><b>' + d.getUTCDate() + "</b><small>" + (n === 0 ? "сегодня" : n === 1 ? "завтра" : n <= 30 ? "через " + n + " " + pl(n, "день", "дня", "дней") : WD[d.getUTCDay()]) + "</small></div>" +
+      '<div class="t"><a href="placements.html#' + esc(i.isin) + '">Погашение ' + esc(nice(i)) + "</a><small>" + esc(asset(i)) + (res ? ", " + res : "") + '</small><small class="isn">' + esc(i.isin) + "</small></div>" + same(i) + "</article>";
+  }
+  function list() {
+    $("list").innerHTML = K.slice(0, open).map(function (k) { return '<section class="mo" id="m' + k + '"><h2>' + MN[+k.slice(5) - 1] + " " + k.slice(0, 4) + "<span>" + by[k].length + " " + pl(by[k].length, "выпуск", "выпуска", "выпусков") + "</span></h2>" + by[k].map(row).join("") + "</section>"; }).join("");
+    var rest = K.slice(open).reduce(function (s, k) { return s + by[k].length; }, 0);
+    $("more").hidden = !rest; $("more").textContent = "Показать ещё " + rest + " " + pl(rest, "выпуск", "выпуска", "выпусков");
+  }
+  list();
+  $("more").addEventListener("click", function () { open = K.length; list(); });
+  $("yr").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || b.disabled) return;
+    if (K.indexOf(b.dataset.k) >= open) { open = K.length; list(); }
+    var s = $("m" + b.dataset.k); if (s) s.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+
+  $("offs").innerHTML = O.filter(function (o) { return o.status === "live" && !o.hidden; }).slice(0, 2).map(function (o) {
+    var im = o.hero && (o.hero.cover || o.hero.poster), pr = o.today && o.today.price ? o.today.price : o.price;
+    return '<a class="of" href="offerings.html#' + esc(o.id) + '">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy" decoding="async">' : "") + "<div><b>" + esc(o.name) + "</b><small>" + esc([o.statusLabel, o.tenor && "срок " + o.tenor, pr && "цена " + String(pr).replace(".", ",") + "% номинала"].filter(Boolean).join(", ")) + "</small></div></a>";
+  }).join("");
+})();
+</script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=10"></script>
+<script src="nav-about.js?v=12"></script>
+<script src="qualgate.js?v=10"></script>
+<script src="ptr.js?v=3" defer></script>
+<script src="ny.js?v=1" defer></script>
+</body>
+</html>

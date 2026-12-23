@@ -66,6 +66,8 @@
 
     var IC = {
       grid: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/>',
+      cal: '<rect x="4.5" y="6" width="15" height="14" rx="2"/><path d="M4.5 10.5h15M8.5 3.5v4M15.5 3.5v4"/>',
+      fan: '<path d="M4 19.5 20 5M4 19.5 20 11.5M4 19.5h16"/>',
       pulse: '<path d="M3.5 12.5h4l2.5-6 4 11 2.5-5h4"/>',
       star: '<path d="M12 3.5l1.9 5.6L19.5 11l-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/>',
       rocket: '<path d="M12 3c3 2 4.5 5.5 4.5 9.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 3z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20h4"/>',
@@ -1491,7 +1493,12 @@
       }
       if (!plReady()) return LAZY.pl === 2 ? '<p class="tg-note">Не удалось загрузить выпуски. Обновите страницу.</p>' : '<p class="tg-wait">Загружаю выпуски…</p>';
       var P = (PLACEMENTS_DATA.issues || []).slice().sort(function (a, b) { return a.issueStart < b.issueStart ? 1 : -1; });
-      return '<ul class="tg-list">' + P.map(plRow).join("") + '</ul><p class="tg-note">' + (anyBid() ? "Bid индикативный. " : "Полоса под строкой — прошедшая часть срока. ") + "Документы КУВ и КИД — в карточке выпуска.</p>";
+      return g([["calendar.html", "Календарь погашений", "cal", "#3FA67A", calSub(P)]]) + '<ul class="tg-list">' + P.map(plRow).join("") + '</ul><p class="tg-note">' + (anyBid() ? "Bid индикативный. " : "Полоса под строкой — прошедшая часть срока. ") + "Документы КУВ и КИД — в карточке выпуска.</p>";
+    }
+    // Подпись входа в календарь — ближайшая дата, а не общее слово
+    function calSub(P) {
+      var f = P.filter(function (x) { return x.maturity >= TODAY; }).sort(function (a, b) { return a.maturity < b.maturity ? -1 : 1; })[0];
+      return !f ? "Даты погашений по месяцам" : f.maturity === TODAY ? "Сегодня погашается " + String(f.serial || f.name) : "Ближайшее " + f.maturity.slice(8, 10) + "." + f.maturity.slice(5, 7);
     }
     function viewIss() {
       // Размещённые грузим сразу при открытии вкладки, а не по второму переключателю: поиск
@@ -1548,6 +1555,7 @@
       var M = window.MORNING || {}, fresh = daysAgo(M.date) <= 3;
       var live = ((window.OFFERINGS || {}).items || []).filter(function (o) { return o.status === "live" || o.status === "upcoming"; });
       var rows = [
+        ["forecast.html", "Сравнить под прогноз", "fan", "#E07B3A", "Один сценарий, все продукты рядом"],
         ["index.html#mkt", "Рынок", "pulse", "#3D6FD8", mktSub(), "mkt"],
         live.length ? ["index.html#iss", "На размещении", "rocket", "#3FA67A", live[0].name + (live.length > 1 ? " и ещё " + (live.length - 1) : ""), "iss"]
                     : ["index.html#iss", "Выпуски", "rocket", "#3FA67A", "Размещённые выпуски и их документы", "iss"],

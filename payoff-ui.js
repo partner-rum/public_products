@@ -319,6 +319,26 @@
     return { stop: end };
   }
 
+  // ── «Прогноз» (forecast.html): ключ актива в адресе и список продуктов на него ──
+  // Автоколл и дисконтная не участвуют: calc.pct у первого отдаёт тело без купонов,
+  // а вторая от хода актива не зависит
+  var FC = ["protection", "revconv", "rcdigital", "booster", "digital", "warrant"];
+  function assetKey(r) {
+    var b = S.basketOf(r);
+    if (b.on) return b.tickers.join("-") + (b.avg ? "-avg" : "");
+    var t = /\(([A-Z0-9.]+)\)\s*$/.exec(r.underlying || "");
+    return t ? t[1] : String(r.underlying || "").replace(/ОФЗ[\s-]*/, "OFZ").replace(/[^A-Za-z0-9]/g, "") || r.id;
+  }
+  function peers(key) {
+    return (S.INSTRUMENTS || []).filter(function (x) { return FC.indexOf(x.type) >= 0 && x.quote != null && assetKey(x) === key; });
+  }
+  // Адрес сравнения для продукта r при ходе актива m; "" — сравнивать не с чем
+  function forecastUrl(r, m) {
+    if (FC.indexOf(r.type) < 0) return "";
+    var k = assetKey(r);
+    return peers(k).length > 1 ? "forecast.html?u=" + encodeURIComponent(k) + (m != null ? "&m=" + Math.round(m) : "") : "";
+  }
+
   // ── Стили модуля ───────────────────────────────────────────────────────────
   var css =
     ".pu-gl{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:2px}" +
@@ -348,5 +368,5 @@
   document.head.appendChild(st);
 
   window.PayoffUI = { FAMC: FAMC, glyph: glyph, glyphFn: glyphFn, typeGlyph: typeGlyph, entry: entry, fromRub: fromRub,
-    hero: hero, geo: geo, zones: zones, scrub: scrub, unscrub: unscrub };
+    hero: hero, geo: geo, zones: zones, scrub: scrub, unscrub: unscrub, FC: FC, assetKey: assetKey, peers: peers, forecastUrl: forecastUrl };
 })();

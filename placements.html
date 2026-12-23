@@ -120,6 +120,9 @@
      факты читались служебным выводом, а на телефоне занимали четыре строки вместо двух */
   .facts { flex-basis: 100%; margin: 6px 0 0; font-size: 13px;
     line-height: 1.6; color: var(--hushed); }
+  .to-cal { display: inline-flex; align-items: center; min-height: 32px; margin-top: 4px; font-size: 14px; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(242,243,247,.35); text-underline-offset: 4px; }
+  .to-cal:hover { text-decoration-color: currentColor; }
+  @media (max-width: 900px) { .to-cal { min-height: 44px; } }
   .facts .dot { opacity: 0.45; margin: 0 7px; }
   .facts .stale { color: var(--loss); }
   .skip-link { position: absolute; left: 10px; top: -60px; z-index: 30; background: var(--solar);
@@ -268,6 +271,7 @@
     <h1 class="pg-h">Размещённые выпуски</h1>
     <span class="count" id="count" role="status" aria-live="polite"></span>
     <p class="facts" id="facts"></p>
+    <a class="to-cal" id="to-cal" href="calendar.html">Календарь погашений ↗</a>
     <span class="sr-only" id="sr-live" aria-live="polite"></span>
   </div>
 
@@ -308,7 +312,7 @@
 <script src="data/placement_docs.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="terms.js?v=1"></script>
-<script src="payoff-ui.js?v=3"></script>
+<script src="payoff-ui.js?v=4"></script>
 <script src="sheet.js?v=1"></script>
 <script src="issue-phone.js?v=1"></script>
 <script src="share.js?v=10"></script>
@@ -860,7 +864,7 @@
 </script>
 <script src="chat.js?v=38"></script>
 <script src="search.js?v=10"></script>
-<script src="nav-about.js?v=11"></script>
+<script src="nav-about.js?v=12"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>

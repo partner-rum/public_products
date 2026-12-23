@@ -42,10 +42,10 @@
     // и в порядке, который ничего не значил. Теперь — те же разделы, что в нижней панели главной,
     // и под ними материалы и Rumberg; всё помещается на один экран
     var TABS = [["Главная", "home", "index.html"], ["Продукты", "prod", "board.html"], ["Рынок", "mkt", "screener.html"], ["Выпуски", "iss", "offerings.html"]];
-    var READ = [["Библиотека", "about.html"], ["Дайджест", "digest.html"], ["Разборы", "ideas.html"], ["Лучшие ставки", "screener.html"], ["Сводка рынка", "svodka.html"], ["Карта продуктов", "map.html"]];
+    var READ = [["Прогноз", "forecast.html"], ["Календарь выпусков", "calendar.html"], ["Библиотека", "about.html"], ["Дайджест", "digest.html"], ["Разборы", "ideas.html"], ["Лучшие ставки", "screener.html"], ["Сводка рынка", "svodka.html"], ["Карта продуктов", "map.html"]];
     var US = [["Сотрудничество", "partners.html"], ["О компании", "company.html"], ["Кабинет партнёра", "me.html"], ["Telegram-группа", TG_URL]];
     // Где мы сейчас: карточка — это «Продукты», размещение и паспорт — «Выпуски»
-    var HERE_TAB = { "instrument.html": "prod", "board.html": "prod", "offerings.html": "iss", "placements.html": "iss", "research.html": "mkt" };
+    var HERE_TAB = { "forecast.html": "prod", "calendar.html": "iss", "instrument.html": "prod", "board.html": "prod", "offerings.html": "iss", "placements.html": "iss", "research.html": "mkt" };
 
     var here = location.pathname.split("/").pop() || "index.html";
 
