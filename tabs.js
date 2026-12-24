@@ -516,6 +516,16 @@
     }
 
     var lastCount = null;
+    // Поиск — общий с шапкой и доской (find.js): слова, синонимы, срок, опечатки. Точного
+    // совпадения нет — показываем ближайшее и говорим об этом, а вопрос отдаём ассистенту
+    var FD = null;
+    function askBtn(f) {
+      return !f ? "" : '<button type="button" class="tg-ask" data-fask="' + esc(Find.question(f)) + '"><i aria-hidden="true">✦</i><span><b>Спросить AI-ассистента</b><small>' + esc(Find.question(f)) + "</small></span></button>";
+    }
+    function pagesOf(f, n) {
+      return !f || !f.pages.length ? "" : '<ul class="tg-list">' + f.pages.slice(0, n).map(function (p) {
+        return '<li><a class="tg-row" href="' + p.href + '"><span class="tg-tx"><span class="tg-nm">' + esc(p.t) + "</span></span></a></li>"; }).join("") + "</ul>";
+    }
     // limit — сколько строк отрисовать сразу. Первый экран «Продуктов» не ждёт все
     // 120 строк: сначала около двух экранов, остальное — в паузе после отрисовки
     // (весь список разом занимал поток ~0,15 с на среднем телефоне)
@@ -523,9 +533,12 @@
       var budget = limit || Infinity, used = 0;
       var q = S.prod.q.trim().toLowerCase();
       var cl = S.prod.cls || "all", pk = S.prod.pick, yr = S.prod.y || "all", ord = S.prod.ord || "type";
+      FD = q.length >= 2 && window.Find ? Find.search(S.prod.q) : null;
+      var fid = null;
+      if (FD) { fid = {}; FD.prod.forEach(function (x, i) { fid[x.r.id] = i + 1; }); }
       var list = INSTR.filter(function (r) {
         return (pk ? pickHit(r, pk) : (S.prod.type === "all" || r.type === S.prod.type) && (cl === "all" || r.cls === cl) && (yr === "all" || yb(r) === yr)) &&
-          (!q || (r.name + " " + r.underlying + " " + r.cls + " " + clsLabel(r.cls)).toLowerCase().indexOf(q) >= 0);
+          (fid ? fid[r.id] : !q || (r.name + " " + r.underlying + " " + r.cls + " " + clsLabel(r.cls)).toLowerCase().indexOf(q) >= 0);
       });
       // Выпуски — по ISIN, серии и названию: клиент присылает ISIN, и набрать его в этом же
       // поиске так же естественно, как «Сбер». Фильтры актива и типа — про продукты доски
@@ -533,11 +546,23 @@
       var plWait = q.length >= 2 && !need("pl", ["data/placements.js"], plReady, issRefresh) && LAZY.pl !== 2;
       lastCount = list.length + iss.n;
       if (!INSTR.length && !iss.n) return '<p class="tg-note">Не удалось загрузить продукты — обновите страницу.</p>';
+      // Похожее — одним списком по близости и с объяснением, без групп по типам
+      if (FD && list.length && !iss.n && (FD.kind === "near" || FD.kind === "relax")) {
+        var nl = list.slice().sort(function (a, b) { return fid[a.id] - fid[b.id]; });
+        return '<p class="tg-fn">' + esc(FD.note) + '</p><ul class="tg-list">' + nl.slice(0, 12).map(prodRow).join("") + "</ul>" +
+          (FD.iss.length ? '<h2 class="tg-cap">Размещённые выпуски</h2><ul class="tg-list">' + FD.iss.slice(0, 3).map(function (x) { return plRow(x.r); }).join("") + "</ul>" : "") + askBtn(FD);
+      }
+      if (!list.length && !iss.n && FD && !plWait) {
+        if (FD.prod.length) return '<p class="tg-fn">По запросу есть ' + FD.prod.length + ", но их скрывают фильтры.</p>" + '<button type="button" class="tg-fbtn" data-fclr>Сбросить фильтры</button>';
+        return (FD.ask ? askBtn(FD) : "") + (FD.note ? '<p class="tg-fn">' + esc(FD.note) + "</p>" : "") + pagesOf(FD, 3) + (FD.ask || FD.kind === "isin" || (FD.pages.length && !FD.note) ? "" : askBtn(FD)) +
+          (FD.pages.length || FD.kind === "isin" ? "" : '<div class="tg-fpop">' + ["Сбербанк", "ОФЗ", "Золото", "S&P 500", "Защита капитала"].map(function (t) { return '<button type="button" data-fq="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>");
+      }
       if (!list.length && !iss.n) {
         if (pk && !q) return '<p class="tg-note">По этим условиям сейчас продуктов нет — каталог обновляется. <a href="#" data-quiz>Изменить ответы</a> или <a href="#" data-unpick>показать все продукты</a>.</p>';
         return plWait ? '<p class="tg-wait">Ищу среди выпусков…</p>' : '<p class="tg-note">Ничего не нашлось. Попробуйте «Сбер», «ОФЗ», «защита» или ISIN выпуска.</p>';
       }
-      var out = "";
+      if (FD) list.sort(function (a, b) { return fid[a.id] - fid[b.id]; });     // сам Сбербанк выше корзин с ним
+      var out = FD && FD.kind === "fix" ? '<p class="tg-fn">' + esc(FD.note) + "</p>" : "";
       if (S.prod.type === "all" && cl === "all" && yr === "all" && ord === "type" && !q && !pk) {
         // Избранное — наверху, раньше продуктов дня: это то, что человек отметил сам
         var fav = favList();
@@ -1461,6 +1486,13 @@
         lastIss = f.n;
         if (f.pl.length) out += '<p class="tg-note">' + (anyBid() ? "Bid индикативный. " : "") + "Документы КУВ и КИД — в карточке выпуска.</p>";
         if (!plReady()) out += LAZY.pl === 2 ? '<p class="tg-note">Не удалось загрузить размещённые выпуски — обновите страницу.</p>' : '<p class="tg-wait">Ищу среди размещённых выпусков…</p>';
+        if (!out && plReady() && window.Find) {
+          // Опечатка, синоним или бумага, на которую выпусков нет, а продукты есть
+          var F = Find.search(q), g = { off: F.off.map(function (x) { return x.r; }), pl: F.iss.map(function (x) { return x.r; }) };
+          lastIss = g.off.length + g.pl.length;
+          return '<p class="tg-fn">' + esc(F.kind === "isin" || (F.kind === "fix" && lastIss) ? F.note : lastIss ? "Ближе всего:" : "Среди выпусков такого нет.") + "</p>" + issGroups(g) +
+            (F.prod.length ? '<button type="button" class="tg-fbtn" data-fany data-pq="' + esc(q) + '">Продукты по этому запросу · ' + F.prod.length + "</button>" : "") + (F.kind === "isin" || lastIss ? "" : askBtn(F));
+        }
         return out || '<p class="tg-note">Ничего не нашлось. ISIN — 12 знаков, начинается с RU. Ещё можно искать по серии («СП-2-90») или активу («ОФЗ 26238», «золото»).</p>';
       }
       if (S.iss.seg === "live") {
@@ -1745,8 +1777,13 @@
       if (amw) { amWhy(amw); return; }
       if (e.target.closest("[data-unpick]")) { e.preventDefault(); S.prod.pick = null; render(true); save(); return; }
       // Продукты на бумагу из сводки: открываем «Продукты» с поиском по ней
+      var fk = e.target.closest("[data-fask]");
+      if (fk) { e.preventDefault(); var ft = fk.getAttribute("data-fask"); if (window.Chat && Chat.ask) { go("ai"); Chat.ask(ft); } return; }
+      var fw = e.target.closest("[data-fq]");
+      if (fw) { e.preventDefault(); S.prod.q = fw.getAttribute("data-fq"); render(); return; }
+      if (e.target.closest("[data-fclr]")) { e.preventDefault(); S.prod.cls = "all"; S.prod.type = "all"; S.prod.pick = null; S.prod.y = "all"; render(); return; }
       var pq = e.target.closest("[data-pq]");
-      if (pq) { e.preventDefault(); S.prod.q = pq.getAttribute("data-pq"); S.prod.cls = pq.getAttribute("data-pc") || "Акции РФ"; S.prod.type = "all"; S.prod.pick = null; S.prod.y = "all"; S.prod.ord = "type"; S.y.prod = 0; go("prod"); return; }
+      if (pq) { e.preventDefault(); S.prod.q = pq.getAttribute("data-pq"); S.prod.cls = pq.getAttribute("data-pc") || (pq.hasAttribute("data-fany") ? "all" : "Акции РФ"); S.prod.type = "all"; S.prod.pick = null; S.prod.y = "all"; S.prod.ord = "type"; S.y.prod = 0; go("prod"); return; }
       var to = e.target.closest("[data-go]");
       if (to) { e.preventDefault(); go(to.getAttribute("data-go")); return; }
       var b = e.target.closest("[data-seg]");

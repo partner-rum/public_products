@@ -1004,6 +1004,15 @@
     .tg-note { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--tg-faint); }
     .tg-note a { color: #F06E08; }
     .tg-more { display: block; margin-top: 12px; height: 44px; line-height: 44px; text-align: center; border-radius: 2px; background: var(--tg-card2); font-size: 14.5px; font-weight: 500; }
+    /* Поиск без тупика (find.js): что показано вместо точного ответа и вопрос ассистенту */
+    .tg-fn { margin: 16px 0 6px; font-size: 14.5px; line-height: 1.45; color: #F2F3F7; text-wrap: pretty; }
+    .tg-ask { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 13px 14px; border: 0; border-radius: 2px; background: #22243B; color: #F2F3F7; font-family: inherit; text-align: left; }
+    .tg-ask i { flex: none; font-style: normal; font-size: 20px; line-height: 1; color: #F06E08; }
+    .tg-ask b { display: block; font-size: 15px; font-weight: 600; }
+    .tg-ask small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: rgba(242,243,247,.66); }
+    .tg-fbtn { min-height: 44px; margin: 8px 0 0; padding: 0 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 2px; background: transparent; color: #F2F3F7; font-family: inherit; font-size: 14px; }
+    .tg-fpop { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+    .tg-fpop button { min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 2px; background: transparent; color: #F2F3F7; font-family: inherit; font-size: 14px; }
     .tg-wait { padding: 28px 0; text-align: center; color: var(--tg-faint); font-size: 14px; }
     /* >>> am */
     /* Утро (12.10.2026): одна тема на экране — карточки листаются вбок (родное прилипание),
@@ -2303,7 +2312,7 @@
 <script src="game-mini.js?v=1"></script>
 <script src="stories.js?v=15"></script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=10"></script>
+<script src="search.js?v=11"></script>
 <script src="nav-about.js?v=12"></script>
 <script src="qualgate.js?v=10"></script>
 <script>
@@ -2717,7 +2726,8 @@
   else setTimeout(start, 1200);
 })();
 </script>
-<script src="tabs.js?v=33"></script>
+<script src="find.js?v=1"></script>
+<script src="tabs.js?v=34"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>
 </body>

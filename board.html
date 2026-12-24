@@ -154,7 +154,15 @@
   .item .r2 { margin-top: 3px; }
   .item .mt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; color: rgba(242,243,247,0.52); }
   .item.active .mt { color: rgba(242,243,247,0.68); }
-  .empty-list { padding: 22px 14px; font-size: 13px; color: var(--faint); }
+  .empty-list { padding: 22px 14px; font-size: 14px; line-height: 1.5; color: var(--hushed); }
+  /* Поиск без тупика (find.js): что показано вместо точного ответа и вопрос ассистенту */
+  .fd-note { margin: 0; padding: 14px 14px 10px; font-size: 14px; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  .fd-ask { display: block; width: calc(100% - 28px); margin: 12px 14px 16px; padding: 12px 14px; border: 0; border-radius: 2px; background: var(--card, #22243B); color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; }
+  .fd-ask:hover { background: #2E3150; }
+  .fd-ask b { display: block; font-size: 14px; font-weight: 600; }
+  .fd-ask span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--hushed); }
+  .fd-reset, .fd-go { display: block; width: fit-content; margin-top: 12px; padding: 9px 13px; border: 1px solid rgba(255,255,255,.18); border-radius: 2px; background: transparent; color: var(--ink); font-family: inherit; font-size: 13.5px; text-decoration: none; cursor: pointer; }
+  .fd-reset:hover, .fd-go:hover { border-color: rgba(255,255,255,.4); }
 
   /* ── Сравнение продуктов ────────────────────────────────────────────────
      Режим: чипс «Сравнить» в фильтрах → в списке появляются галочки, клик по
@@ -584,6 +592,7 @@
 <script src="data/morning.js?v=1"></script>
 <script src="terms.js?v=1"></script>
 <script src="payoff-ui.js?v=4"></script>
+<script src="find.js?v=1"></script>
 <script src="sheet.js?v=1"></script>
 <script src="share.js?v=10"></script>
 <script src="contact.js?v=13"></script>
@@ -1615,48 +1624,17 @@
     return "Участие " + Math.round(r.participation * 100) + "%" + wo + (r.strike > 100 ? " · от +" + S.fmtSmart(r.strike - 100) + "%" : "") + (S.fxGrowth(r) ? " · рост по курсу " + S.fxGrowth(r) : "") + " · " + r.tenor;
   }
 
-  // Поисковый индекс продукта. Раньше искали по name+id+underlying — и агент,
-  // которому клиент сказал «в долларах, года на два», не находил ничего: валюты,
-  // срока и типа в индексе не было (22 продукта из 64 в USD, запрос «USD» → 0).
-  // Добавлены синонимы, которыми люди реально говорят: «доллар», «защита», «два года».
-  const CCY_WORDS = { RUB: "rub руб рубль рублях рублёвый", USD: "usd usd$ доллар долларах долларовый", CNY: "cny юань юанях" };
-  const TYPE_WORDS = {
-    discount: "дисконт дисконтная облигация",
-    protection: "защита капитала защитная",
-    warrant: "варрант call колл спред",
-    booster: "бустер",
-    autocall: "автоколл автокол",
-    revconv: "реверс конвертибл реверс-конвертибл rc купонный купон",
-    // Внутреннее сокращение RC+DC/RC+CS сейлзы печатают чаще полного названия
-    rcdigital: "условный купон условным rc dc rc+dc rc+cs диджитал купон реверс конвертибл купонный",
-    digital: "купонный варрант купон выплата фиксированная диджитал digital бинарный диджитал-варрант цифровой"
-  };
-  const TENOR_WORDS = { "9 месяцев": "9 мес полгода", "1 год": "1 год год годовой", "2 года": "2 года два года",
-                        "3 года": "3 года три года", "5 лет": "5 лет пять лет" };
-  // Активы, записанные латиницей: агент печатает по-русски и не переключает раскладку
-  const RU_ALIAS = {
-    "NVIDIA": "нвидиа энвидиа", "NVDA": "нвидиа", "Bitcoin": "биткоин битка крипта",
-    "IBIT": "биткоин", "Nebius": "небиус", "CSI 300": "китай китайский",
-    "Hang Seng": "гонконг ханг сенг", "S&P 500": "сипи америка сша индекс",
-    "SPY": "сипи", "CNYRUB": "юань юаня китайский", "AMD": "амд", "INTC": "интел",
-    "TSLA": "тесла", "AMZN": "амазон", "GOOGL": "гугл", "GLD": "золото"
-  };
-  function aliasesFor(text) {
-    let out = "";
-    for (const k in RU_ALIAS) if (text.indexOf(k) >= 0) out += " " + RU_ALIAS[k];
-    return out;
+  // Поиск — общий с шапкой и телефоном (find.js): слова, синонимы, срок, опечатки, а если
+  // точного совпадения нет — ближайшее, и note говорит об этом человеку. Считается один раз на запрос
+  let found = null, foundFor = null;
+  function hits() {
+    const t = q.trim();
+    if (t !== foundFor) {
+      foundFor = t; found = null;
+      if (t && window.Find) { const f = Find.search(t); found = { f, ids: new Set(f.prod.map(x => x.r.id)) }; }
+    }
+    return found;
   }
-  const idx = {};
-  S.INSTRUMENTS.forEach(function (r) {
-    const raw = [r.name, r.id, r.underlying, r.cls, r.tenor].join(" ");
-    // Корзину ищут и словом режима: «средняя корзина», «worst-of», «худшая».
-    const bk = S.basketOf(r);
-    const bkWords = !bk.on ? "" : " корзина корзины " + bk.tickers.join(" ") +
-      (bk.avg ? " среднее средняя средней по средней average avg" : " worst-of worst худшая худшей");
-    idx[r.id] = (raw + " " + (CCY_WORDS[r.currency || "RUB"] || "") + " " +
-      (TYPE_WORDS[r.type] || "") + " " + (TENOR_WORDS[r.tenor] || "") +
-      aliasesFor(raw) + bkWords).toLowerCase();
-  });
 
   // Срок в годах — из подписи tenor: «9 месяцев» → 0.75, «2 года» → 2
   function tenorY(r) {
@@ -1672,21 +1650,18 @@
     long: r => tenorY(r) > 3
   };
 
-  // Несколько слов через пробел — И, а не подстрока: «сбер защита» находит
-  // защиту капитала на Сбербанк, а не ноль результатов
-  function qWords() { return q.trim().toLowerCase().split(/\s+/).filter(Boolean); }
   // skip — фильтр, который не учитываем: так считаются числа на чипсах (сколько
   // продуктов будет, если выбрать этот актив или эту форму при остальном выборе)
-  function passes(r, skip, words) {
+  function passes(r, skip, h) {
     return (skip === "type" || type === "all" || famOf(r.type) === type) &&
       (skip === "cls" || cls === "all" || r.cls === cls) &&
       (skip === "tenor" || tenor === "all" || TENOR_TEST[tenor](r)) &&
       (skip === "ccy" || ccy === "all" || (r.currency || "RUB") === ccy) &&
-      (!words.length || words.every(w => idx[r.id].includes(w)));
+      (!h || h.ids.has(r.id));
   }
   function filtered() {
-    const words = qWords();
-    return S.INSTRUMENTS.filter(r => passes(r, null, words));
+    const h = hits();
+    return S.INSTRUMENTS.filter(r => passes(r, null, h));
   }
   function plural(n, one, few, many) {
     const a = n % 10, b = n % 100;
@@ -1792,19 +1767,33 @@
       if (!groups.has(r.underlying)) groups.set(r.underlying, []);
       groups.get(r.underlying).push(r);
     });
-    const sorted = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "ru"));
+    // При поиске выше — то, что ближе к запросу («сбер»: сам Сбербанк, потом корзины с ним)
+    const rk = new Map(), hq = hits();
+    if (hq) hq.f.prod.forEach((x, i) => { if (!rk.has(x.r.underlying)) rk.set(x.r.underlying, i); });
+    const sorted = [...groups.entries()].sort((a, b) => (hq ? rk.get(a[0]) - rk.get(b[0]) : 0) || b[1].length - a[1].length || a[0].localeCompare(b[0], "ru"));
     const searching = q.trim().length > 0;
     // На телефоне группы свёрнуты, но выборку до 12 позиций (фильтр «Купонные
     // варранты», «Бустеры») показываем сразу — тап ради трёх строк лишний
     const small = MOBILE && list.length <= 12;
 
-    document.getElementById("list").innerHTML = dayGroupHTML() + (sorted.length ? sorted.map(([name, items], gi) => {
+    // Показано не ровно то, что набрали, — говорим об этом над списком; пусто — вопрос ассистенту
+    const h = hits(), near = h && h.f.kind !== "exact" && h.f.kind !== "fix";
+    const note = h && h.f.note && list.length ? '<p class="fd-note">' + S.esc(h.f.note) + "</p>" : "";
+    const ask = h && (near || !list.length) ? '<button class="fd-ask" type="button" id="fd-ask"><b>✦ Спросить AI-ассистента</b><span>' + S.esc(Find.question(h.f)) + "</span></button>" : "";
+    const dirty = type !== "all" || cls !== "all" || tenor !== "all" || ccy !== "all";
+    document.getElementById("list").innerHTML = dayGroupHTML() + note + (sorted.length ? sorted.map(([name, items], gi) => {
       const open = searching || small || !closedGroups.has(name);
       const meta = items.length + (open ? "" : " · " + groupRange(items));
       return '<h2 class="gh"><button class="group-h' + (open ? " open" : "") + '" data-g="' + name.replace(/"/g, "&quot;") + '" aria-expanded="' + open + '">' +
           '<span class="chev">▶</span><span class="name">' + name + '</span><span class="gc">' + meta + '</span></button></h2>' +
         '<div class="group-items' + (open ? " open" : "") + '">' + items.map(r => itemHTML(r)).join("") + '</div>';
-    }).join("") : '<div class="empty-list">Ничего не найдено — измените фильтр или запрос.</div>');
+    }).join("") + ask : '<div class="empty-list">' + (h && h.f.prod.length ? "По запросу есть " + h.f.prod.length + ", но их скрывают фильтры."
+        : h ? S.esc(h.f.note || "Среди продуктов такого нет.") : "По этим фильтрам продуктов нет.") +
+        (h && !h.f.prod.length ? '<a class="fd-go" href="' + (h.f.pages[0] ? h.f.pages[0].href + '">' + S.esc(h.f.pages[0].t) : "placements.html?q=" + encodeURIComponent(q.trim()) + '">Искать среди выпусков') + " ↗</a>" : "") +
+        (dirty && (!h || h.f.prod.length) ? '<button class="fd-reset" type="button" id="fd-reset">Сбросить фильтры</button>' : "") + "</div>" + ask);
+    const fa = document.getElementById("fd-ask"), fr = document.getElementById("fd-reset");
+    if (fa) fa.addEventListener("click", () => { if (window.Chat && Chat.ask) Chat.ask(Find.question(h.f)); });
+    if (fr) fr.addEventListener("click", () => { type = cls = tenor = ccy = "all"; render(); });
 
     // «Развернуть всё / Свернуть всё» — при поиске группы раскрыты принудительно
     const names = sorted.map(g => g[0]).concat(showDay() ? ["__day"] : []);
@@ -1862,9 +1851,9 @@
     return c;
   }
   function countBy(skip, test) {
-    const words = qWords();
+    const h = hits();
     let n = 0;
-    S.INSTRUMENTS.forEach(r => { if (passes(r, skip, words) && test(r)) n++; });
+    S.INSTRUMENTS.forEach(r => { if (passes(r, skip, h) && test(r)) n++; });
     return n;
   }
   function fchip(attr, val, on, inner) {
@@ -2064,7 +2053,7 @@
   })();
 </script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=10"></script>
+<script src="search.js?v=11"></script>
 <script src="nav-about.js?v=12"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>

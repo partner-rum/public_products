@@ -99,7 +99,12 @@
   .item .isin { font-family: var(--f-mono); font-size: 11px; color: var(--faint); }
   .item .perf { font-family: var(--f-mono); font-size: 11.5px; font-weight: 600; }
   .item.matured .serial { color: var(--faint); }
-  .empty-list { padding: 22px 14px; font-size: 13px; color: var(--faint); }
+  .empty-list { padding: 22px 14px; font-size: 13.5px; line-height: 1.5; color: var(--hushed); }
+  .fd-go { display: block; padding: 4px 14px 12px; font-size: 14px; color: var(--ink); text-underline-offset: 4px; }
+  .fd-ask { display: block; width: calc(100% - 28px); margin: 6px 14px 16px; padding: 12px 14px; border: 0; border-radius: 2px; background: rgba(255,255,255,.07); color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; }
+  .fd-ask:hover { background: rgba(255,255,255,.11); }
+  .fd-ask b { display: block; font-size: 14px; font-weight: 600; }
+  .fd-ask span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--hushed); }
 
   .panel-wrap { position: sticky; top: 78px; }
   .panel { background: var(--card); border: 1px solid var(--border-soft); border-radius: 2px; padding: 26px 28px; max-height: calc(100dvh - 100px); overflow-y: auto; }
@@ -313,6 +318,7 @@
 <script src="data/harden.js?v=1"></script>
 <script src="terms.js?v=1"></script>
 <script src="payoff-ui.js?v=4"></script>
+<script src="find.js?v=1"></script>
 <script src="sheet.js?v=1"></script>
 <script src="issue-phone.js?v=1"></script>
 <script src="share.js?v=10"></script>
@@ -529,11 +535,19 @@
     const needle = q.trim().toLowerCase(), nk = isinKey(q);
     const byIsin = nk.length >= 4 && /^[a-z0-9]+$/.test(nk) && /\d/.test(nk) && /[a-z]/.test(nk);
     const isinHit = i => byIsin && isinKey(i.isin).includes(nk);
-    return issues.filter(i =>
-      (kind === "all" || i.kind === kind) &&
-      (showMatured || !i.matured || isinHit(i)) &&
+    const base = i => (kind === "all" || i.kind === kind) && (showMatured || !i.matured || isinHit(i));
+    const out = issues.filter(i => base(i) &&
       (!needle || (i.serial + " " + i.isin + " " + assetOf(i) + " " + assetRaw(i)).toLowerCase().includes(needle) || isinHit(i)));
+    // Подстрокой не нашлось — разбираем запрос как в шапке: слова, синонимы, опечатки (find.js)
+    fnd = null;
+    if (needle.length > 1 && !out.length && window.Find) {
+      fnd = Find.search(q);
+      const ids = new Set(fnd.iss.map(x => x.r.isin));
+      return issues.filter(i => base(i) && ids.has(i.isin));
+    }
+    return out;
   }
+  let fnd = null;
 
   // Вторая ссылка placements.html#<ISIN> в уже открытую вкладку меняла адрес,
   // но не паспорт. Это основной сценарий рабочего стола партнёра: у него
@@ -757,14 +771,21 @@
     // удалял — группа схлопывалась и тут же открывалась обратно.
     if (!groupsInited && sorted.length) { openGroups.add(sorted[0][0]); groupsInited = true; }
 
+    const nMat = fnd && !sorted.length && !showMatured ? issues.filter(i => i.matured && fnd.iss.some(x => x.r.isin === i.isin)).length : 0;
     document.getElementById("list").innerHTML = sorted.length ? sorted.map(([name, items], gi) => {
       const open = searching || openGroups.has(name);
       return '<button class="group-h' + (open ? " open" : "") + '" data-g="' + name.replace(/"/g, "&quot;") + '" aria-expanded="' + open + '">' +
           '<span class="chev">▶</span><span class="name">' + name + '</span><span class="gc">' + items.length + '</span></button>' +
         '<div class="group-items' + (open ? " open" : "") + '">' + items.map((i, k) =>
           (rank(i) === 1 && (k === 0 || rank(items[k - 1]) !== 1) ? FLO_CAP : "") + itemHTML(i)).join("") + '</div>';
-    }).join("") : '<div class="empty-list">Ничего не найдено по запросу.' +
-        '<button class="reset-f" id="reset-f" type="button">Сбросить фильтры</button></div>';
+    }).join("") : '<div class="empty-list">' + (fnd && fnd.kind === "isin" ? S.esc(fnd.note) : fnd && fnd.iss.length ? "Среди обращающихся такого нет." : fnd ? "Среди выпусков такого нет." : "По этим фильтрам выпусков нет.") +
+        (nMat ? '<button class="reset-f" id="show-mat" type="button">Показать погашенные · ' + nMat + "</button>" : '<button class="reset-f" id="reset-f" type="button">' + (fnd ? "Очистить поиск" : "Сбросить фильтры") + "</button>") + "</div>" +
+        (fnd && fnd.kind !== "isin" ? '<a class="fd-go" href="board.html?q=' + encodeURIComponent(q.trim()) + '">Искать среди продуктов ↗</a>' : "") +
+        (fnd && fnd.kind !== "isin" ? '<button class="fd-ask" type="button" id="fd-ask"><b>✦ Спросить AI-ассистента</b><span>' + S.esc(Find.question(fnd)) + "</span></button>" : "");
+    const sm = document.getElementById("show-mat");
+    if (sm) sm.addEventListener("click", () => { showMatured = true; kind = "all"; const cb = document.getElementById("show-matured"); if (cb) cb.checked = true; render(); });
+    const fa = document.getElementById("fd-ask");
+    if (fa) fa.addEventListener("click", () => { if (window.Chat && Chat.ask) Chat.ask(Find.question(fnd)); });
 
     // Слева «ничего не найдено», справа — полный паспорт чужого выпуска с Bid,
     // документами и кнопкой «Обсудить»: страница показывала то, чего в списке нет.
@@ -863,7 +884,7 @@
   if (selected && hash) document.getElementById("panel-close").setAttribute("data-back", "{}");
 </script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=10"></script>
+<script src="search.js?v=11"></script>
 <script src="nav-about.js?v=12"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>

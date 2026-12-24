@@ -25,7 +25,7 @@
   var LIMIT = 8;                       // строк в выдаче; больше — уже список, а не подсказка
   var MINQ = 2;                        // короче двух знаков ищет всё подряд
   var loaded = false, loading = null;
-  var items = [], issues = [], offers = [];
+  var last = null;                     // что показано сейчас: из него берётся вопрос ассистенту
 
   // ── Данные ────────────────────────────────────────────────────────────────
   function loadScript(src) {
@@ -45,97 +45,30 @@
     if (!window.SITE_DATA) need.push(loadScript("data/instruments.js"));
     if (!window.PLACEMENTS_DATA) need.push(loadScript("data/placements.js"));
     if (!window.OFFERINGS) need.push(loadScript("data/offerings.js"));
+    if (!window.Find) need.push(loadScript("find.js?v=1"));
     loading = Promise.all(need).then(function () {
-      items = ((window.SITE_DATA || {}).instruments) || [];
-      issues = ((window.PLACEMENTS_DATA || {}).issues) || [];
-      offers = (((window.OFFERINGS || {}).items) || []).filter(function (o) { return !o.hidden; });
       loaded = true;
     });
     return loading;
   }
 
-  // ── Нормализация: регистр и «ё» — иначе «Сбер» не найдёт «сбербанк»,
-  //    а «Северсталь» не найдётся по «северсталь» с ё в другом месте ────────
+  // ── Что нашлось. Разбор запроса, синонимы, опечатки и «ближе всего» — общий модуль find.js;
+  //    здесь только раскладка восьми строк по группам ─────────────────────────
   function norm(s) { return String(s || "").toLowerCase().replace(/ё/g, "е"); }
-
-  // Совпадение внутри поля: в начале ценнее, чем после разделителя, а то —
-  // ценнее, чем в середине слова. 0 — не нашли
-  function hit(field, q) {
-    var h = norm(field), at = h.indexOf(q);
-    if (at < 0) return 0;
-    if (at === 0) return 3;
-    return /[\s·(/,-]/.test(h.charAt(at - 1)) ? 2 : 1;
-  }
-
-  // ISIN копируют из документов, где латиница бывает набрана русскими буквами-двойниками
-  // («RU000А10ВZ51» с кириллическими А и В): двойников приводим к латинице, пробелы убираем.
-  // По ISIN ищем, когда в запросе есть и буквы, и цифры, от четырёх знаков: «26238» —
-  // номер ОФЗ, а не кусок ISIN
-  var LAT = { "а": "a", "в": "b", "е": "e", "к": "k", "м": "m", "н": "h", "о": "o", "р": "p", "с": "c", "т": "t", "у": "y", "х": "x" };
-  function isinKey(s) { return norm(s).replace(/\s+/g, "").replace(/[авекмнорстух]/g, function (c) { return LAT[c]; }); }
-  function hitIsin(isin, q) {
-    var k = isinKey(q);
-    if (k.length < 4 || !/^[a-z0-9]+$/.test(k) || !/\d/.test(k) || !/[a-z]/.test(k)) return 0;
-    var at = isinKey(isin).indexOf(k);
-    return at < 0 ? 0 : at === 0 ? 3 : 1;
-  }
-
-  // Вес поля важнее веса позиции. Иначе по запросу «сбер» наверх выходили
-  // корзины worst-of, где Сбербанк — одна из трёх бумаг, а прямой продукт
-  // «CALL 100 · Сбербанк» падал на пятое место: сейлзу нужно ровно наоборот.
-  // Совпадение в названии × 10, в базовом активе × 4, в остальном × 1.
-  function scoreProduct(r, q) {
-    var nm = hit(r.name, q) * 10;
-    var un = hit(r.underlying, q) * 4;
-    // Корзина worst-of: имя актива есть, но продукт не «про эту бумагу» —
-    // такое совпадение засчитываем как обычное поле, без множителя
-    if (un && /\//.test(String(r.underlying || ""))) un = hit(r.underlying, q);
-    var rest = Math.max(hit(r.cls, q), hit(r.tenor, q), hit(r.id, q));
-    return nm + un + rest;
-  }
-  function scoreIssue(i, q) {
-    var nm = Math.max(hit(i.serial, q), hit(i.name, q)) * 10;
-    var is = hitIsin(i.isin, q) * 6;
-    var bk = (i.basket || []).reduce(function (m, x) { return Math.max(m, hit(x.n, q)); }, 0) * 2;
-    return nm + is + bk;
-  }
-  // Выпуск на размещении: те же веса, что у размещённого; в корзине — имя, полное имя и тикер
-  function scoreOffer(o, q) {
-    var nm = Math.max(hit(o.serial, q), hit(o.name, q)) * 10;
-    var is = hitIsin(o.isin, q) * 6;
-    var bk = (o.basket || []).reduce(function (m, x) { return Math.max(m, hit(x.name, q), hit(x.full, q), hit(x.ticker, q)); }, 0);
-    return nm + is + Math.max(bk, hit(o.reference, q)) * 2;
-  }
-
   function find(q) {
-    q = norm(q).trim();
-    if (q.length < MINQ) return { prod: [], iss: [], off: [], total: 0, prodTotal: 0, issTotal: 0, offTotal: 0 };
-    var prod = [], iss = [], off = [];
-    items.forEach(function (r) {
-      var s = scoreProduct(r, q);
-      if (s > 0) prod.push({ r: r, s: s });
-    });
-    issues.forEach(function (i) {
-      var s = scoreIssue(i, q);
-      if (s > 0) iss.push({ r: i, s: s });
-    });
-    offers.forEach(function (o) {
-      var s = scoreOffer(o, q);
-      if (s > 0) off.push({ r: o, s: s });
-    });
-    prod.sort(function (a, b) { return b.s - a.s; });
-    iss.sort(function (a, b) { return b.s - a.s; });
-    off.sort(function (a, b) { return b.s - a.s; });
-    var total = prod.length + iss.length + off.length;
+    var none = { prod: [], iss: [], off: [], total: 0, prodTotal: 0, issTotal: 0, offTotal: 0, pages: [] };
+    if (norm(q).trim().length < MINQ || !window.Find) return none;
+    var f = Find.search(q), exact = f.kind === "exact" || f.kind === "fix", lim = exact ? LIMIT : 5;
     // Выпусков на размещении — единицы, и это то, что продаётся прямо сейчас: места им — в
     // первую очередь (не больше трёх). Остальные делим, а не отдаём первому: иначе продукты
     // забирали все восемь строк и размещённые выпуски не показывались вообще, хотя нашлись
-    var oTake = Math.min(off.length, 3), room = LIMIT - oTake;
-    var pn = prod.length, inum = iss.length;
+    var oTake = Math.min(f.off.length, 3), room = lim - oTake;
+    var pn = f.prod.length, inum = f.iss.length;
     var pTake = inum ? Math.min(pn, Math.max(room - Math.min(inum, 3), Math.min(5, room))) : Math.min(pn, room);
-    var iTake = Math.min(inum, room - pTake);
-    return { prod: prod.slice(0, pTake), iss: iss.slice(0, iTake), off: off.slice(0, oTake),
-             total: total, prodTotal: pn, issTotal: inum, offTotal: off.length };
+    var iTake = Math.min(inum, Math.max(0, room - pTake));
+    return { prod: f.prod.slice(0, pTake), iss: f.iss.slice(0, iTake), off: f.off.slice(0, oTake),
+             total: pn + inum + f.off.length, prodTotal: pn, issTotal: inum, offTotal: f.off.length,
+             kind: f.kind, note: f.note, ask: f.ask, pages: f.pages.slice(0, exact ? 1 : 3), f: f };
   }
 
   // ── Персональная ссылка: та же механика, что в колонке «Актуальные продукты»
@@ -251,12 +184,13 @@
       panel.innerHTML = '<div class="sf-hint">Название, тикер, базовый актив или ISIN — от двух знаков</div>';
       return;
     }
-    if (!res.total) {
-      panel.innerHTML = '<div class="sf-hint">Ничего не нашлось. ' +
-        'Попробуйте тикер, базовый актив или ISIN выпуска — например «Сбер», «NVDA», «ОФЗ».</div>';
-      return;
-    }
-    var html = "";
+    if (!window.Find) { panel.innerHTML = '<div class="sf-hint">Поиск не загрузился. Обновите страницу или откройте <a href="board.html">все продукты</a>.</div>'; return; }
+    last = res.f;
+    // Человек задал вопрос, а не назвал бумагу («что купить, если рынок упадёт») — ассистент первым
+    var first = res.ask && !res.total, ask = rowAsk(res), html = "";
+    if (first) html += ask;
+    if (res.note) html += '<div class="sf-note">' + esc(res.note) + "</div>";
+    if (!res.total && !res.pages.length && res.kind !== "isin" && !first) html += rowPop();
     if (res.prod.length) {
       html += '<div class="sf-cap">Продукты доски</div>' + res.prod.map(rowProduct).join("");
     }
@@ -281,7 +215,24 @@
     if (res.off && res.offTotal > res.off.length) {
       html += '<a class="sf-all" href="offerings.html">Ещё ' + (res.offTotal - res.off.length) + ' на размещении →</a>';
     }
+    if (res.pages.length) html += (res.total || first ? '<div class="sf-cap">На сайте</div>' : "") + res.pages.map(rowPage).join("");
+    if (!first && (res.note || !res.pages.length) && res.kind !== "exact" && res.kind !== "fix" && res.kind !== "isin") html += ask;
     panel.innerHTML = html;
+  }
+  // Точного ответа нет — вопрос уходит ассистенту одним нажатием, набирать заново не нужно.
+  // На страницах без чата (события, ставки) вместо него — вся доска
+  function rowAsk(res) {
+    if (!window.Chat || !Chat.ask) return '<a class="sf-all" href="board.html">Все продукты ↗</a>';
+    return '<button class="sf-row sf-ask" type="button" role="option" data-ask><svg width="18" height="18" viewBox="0 0 26 26" fill="none" aria-hidden="true">' +
+      '<path d="M13 1.5c1.1 6.8 4.7 10.4 11.5 11.5-6.8 1.1-10.4 4.7-11.5 11.5C11.9 17.7 8.3 14.1 1.5 13 8.3 11.9 11.9 8.3 13 1.5Z" fill="#F06E08"/></svg>' +
+      '<span class="sf-main"><span class="sf-nm">Спросить AI-ассистента</span><span class="sf-sub">' + esc(Find.question(res.f)) + "</span></span></button>";
+  }
+  function rowPop() {
+    return '<div class="sf-pop">' + ["Сбербанк", "ОФЗ", "Золото", "S&P 500", "Защита капитала"].map(function (t) {
+      return '<button type="button" data-q="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>";
+  }
+  function rowPage(p) {
+    return '<div class="sf-row" role="option" data-go="' + esc(p.href) + '"><a class="sf-main" href="' + esc(p.href) + '" tabindex="-1"><span class="sf-nm">' + esc(p.t) + "</span></a></div>";
   }
 
   // ── Сборка ────────────────────────────────────────────────────────────────
@@ -363,6 +314,17 @@
       "  font-size:12.5px;color:#F48834;text-decoration:none;}",
       ".sf-all:hover{background:rgba(255,255,255,.05);}",
       ".sf-hint{padding:14px;font-size:12.5px;line-height:1.5;color:rgba(242,243,247,.55);}",
+      ".sf-hint a{color:#F2F3F7;}",
+      ".sf-note{padding:13px 14px 9px;font-size:13px;line-height:1.45;color:#F2F3F7;text-wrap:pretty;}",
+      ".sf-note + .sf-cap{padding-top:3px;}",
+      ".sf-ask{width:100%;box-sizing:border-box;border:0;border-top:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);",
+      "  font-family:'Onest',system-ui,sans-serif;text-align:left;color:inherit;cursor:pointer;gap:12px;min-height:52px;}",
+      ".sf-ask:hover,.sf-ask.on{background:rgba(255,255,255,.1);}",
+      ".sf-ask svg{flex:none;}.sf-ask .sf-sub{font-family:'Onest',system-ui,sans-serif;font-size:12px;color:rgba(242,243,247,.64);white-space:normal;}",
+      ".sf-pop{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 14px;}",
+      ".sf-pop button{border:1px solid rgba(255,255,255,.16);border-radius:2px;background:transparent;color:#F2F3F7;",
+      "  font-family:'Onest',system-ui,sans-serif;font-size:13px;padding:7px 11px;cursor:pointer;}",
+      ".sf-pop button:hover{background:rgba(255,255,255,.07);}",
       ".sf-said{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100001;",
       "  background:#22243B;border:1px solid rgba(255,255,255,.16);border-radius:2px;",
       "  padding:11px 16px;font-family:'Onest',system-ui,sans-serif;font-size:13px;color:#F2F3F7;",
@@ -402,6 +364,7 @@
       "  .sf-in{height:44px;font-size:16px;}",
       "  .sf-panel{min-width:0;}",
       "  .sf-copy{padding:11px 12px;}",
+      "  .sf-pop button{min-height:44px;font-size:14px;}.sf-note{font-size:14px;}.sf-ask .sf-sub{font-size:13px;}",
       "  .sf-row{padding:9px 10px 9px 14px;}",
       // Срок и условие стоят в конце имени — обрезать их нельзя: две строки вместо многоточия
       "  .sf-nm{white-space:normal;overflow:visible;font-size:14.5px;}.sf-sub{font-family:'Onest',system-ui,sans-serif;font-size:12.5px;}.sf-q{font-size:14px;}",
@@ -509,6 +472,11 @@
       refresh();
     });
 
+    function pick(row) {
+      if (!row.hasAttribute("data-ask")) { location.href = row.getAttribute("data-go"); return; }
+      var t = Find.question(last);
+      hide(); input.value = ""; Chat.ask(t);
+    }
     input.addEventListener("keydown", function (e) {
       var rows = [].slice.call(panel.querySelectorAll(".sf-row"));
       if (e.key === "Escape") { hide(); input.blur(); sbtn.focus(); return; }
@@ -527,10 +495,10 @@
         // Выбранная строка — туда; ничего не выбрано — на доску с этим запросом,
         // чтобы Enter никогда не был «ничего не произошло». Нашлись одни выпуски
         // (набрали ISIN) — к первому из них: на доске выпусков нет, она была бы пустой
-        if (cur >= 0 && rows[cur]) { location.href = rows[cur].getAttribute("data-go"); return; }
+        if (cur >= 0 && rows[cur]) { pick(rows[cur]); return; }
         var q = input.value.trim();
         var res = loaded && q.length >= MINQ ? find(q) : null;
-        if (res && !res.prodTotal && rows.length) { location.href = rows[0].getAttribute("data-go"); return; }
+        if (res && !res.prodTotal && rows.length) { pick(rows[0]); return; }
         if (q.length >= MINQ) location.href = "board.html?q=" + encodeURIComponent(q);
       }
     });
@@ -538,7 +506,10 @@
     panel.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest(".sf-copy") : null;
       if (btn) { e.preventDefault(); e.stopPropagation(); copyLink(btn.getAttribute("data-copy"), btn); return; }
+      var pop = e.target.closest ? e.target.closest("[data-q]") : null;
+      if (pop) { e.stopPropagation(); input.value = pop.getAttribute("data-q"); refresh(); input.focus(); return; }
       var row = e.target.closest ? e.target.closest(".sf-row") : null;
+      if (row && row.hasAttribute("data-ask")) { e.stopPropagation(); pick(row); return; }
       if (row && !e.target.closest(".sf-main")) location.href = row.getAttribute("data-go");
     });
 
