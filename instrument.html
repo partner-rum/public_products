@@ -546,6 +546,8 @@
     <div class="calc" id="calc-mount"></div>
   </div>
 
+  <section class="section" id="fit" aria-label="Кому подойдёт продукт" hidden></section>
+
   <div class="section">
     <h2>Пример расчёта</h2>
     <div class="intro" id="example-intro"></div>
@@ -587,6 +589,7 @@
 <script src="data/lib.js?v=ax12"></script>
 <script src="terms.js?v=1"></script>
 <script src="payoff-ui.js?v=4"></script>
+<script src="fit.js?v=1"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="sheet.js?v=1"></script>
 <script src="contact.js?v=13"></script>
@@ -1379,6 +1382,10 @@
 
   document.getElementById("metrics").innerHTML = content.metrics.map(m =>
     '<div class="metric' + (String(m[1]).replace(/<[^>]*>/g, "").length > 17 || String(m[0]).length > 22 ? " wide" : "") + '"><span class="k">' + m[0] + '</span><span class="v">' + m[1] + '</span></div>').join("");
+
+  // «Кому подойдёт»: тексты и ссылки на соседние продукты — fit.js
+  const fitHTML = window.Fit ? Fit.html(inst) : "";
+  if (fitHTML) { const fh = document.getElementById("fit"); fh.innerHTML = fitHTML; fh.hidden = false; }
 
   document.getElementById("example-intro").textContent = content.exampleIntro;
   document.getElementById("scenarios").innerHTML = content.scenarios.map(s =>
