@@ -368,6 +368,48 @@ window.PLACEMENTS_DATA = {
    "perfPct": -4.8
   },
   {
+   "isin": "RU000A10CRT8",
+   "name": "RSP РСП-1-58",
+   "serial": "РСП-1-58",
+   "secid": "RU000A10CRT8",
+   "issuer": "SFO-RSP",
+   "currency": "RUB",
+   "notional": 1000.0,
+   "regNumber": "6-58-00761-R- 001P",
+   "issueStart": "2026-06-25",
+   "maturity": "2031-07-31",
+   "fx": false,
+   "bid": null,
+   "kind": "participation",
+   "wrapper": null,
+   "basket": [
+    {
+     "t": "RUMPREIPO 1",
+     "n": "Rumberg Pre-IPO Index 1",
+     "w": 1.0,
+     "f0": 85.11,
+     "px": 85.11,
+     "pxTime": "2026-11-25",
+     "perfPct": 0.0
+    }
+   ],
+   "dates": {
+    "initialFixing": "2026-06-25",
+    "expiry": "2031-07-11",
+    "settlement": "2031-07-31"
+   },
+   "payoff": {
+    "optType": "TRACKER",
+    "style": null,
+    "strikePct": null,
+    "strike2Pct": null,
+    "participationPct": null,
+    "protectionPct": 0.0,
+    "units": 6.0
+   },
+   "perfPct": 0.0
+  },
+  {
    "isin": "RU000A10B9X5",
    "name": "RSP СП-1-30-ЦБ-FX-RUB",
    "serial": "СП-1-30-ЦБ-FX-RUB",

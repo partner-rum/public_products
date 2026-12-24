@@ -828,6 +828,9 @@
       if (pr && typeof pr === "object" && pr.barrierPct != null) {
         out.push(["Защита номинала", "до " + num(pr.barrierPct) + "%" + (pr.type ? " (" + pr.type + ")" : "")]);
       }
+    } else if (po.optType === "TRACKER" && po.units) {
+      out.push(["Выплата на погашении", num(po.units) + " × значение индекса"]);
+      out.push(["Защита номинала", "не предусмотрена"]);
     } else {
       if (po.participationPct != null) out.push(["Участие в росте", num(po.participationPct) + "%"]);
       if (po.strikePct != null) out.push(["Страйк", num(po.strikePct) + "%"]);
