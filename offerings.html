@@ -1835,6 +1835,13 @@
   // прежний уже разосланы. Открываем тот же выпуск, select() перепишет якорь.
   var byAlias = D.items.find(o => (o.aliases || []).indexOf(startId) >= 0);
   if (byAlias) startId = byAlias.id;
+  // Выпуск сняли с размещения, а ссылка у клиента: раньше молча открывался список или
+  // первый — чужой — выпуск. Экран снятого выпуска и похожих — на карточке (gone.js).
+  if (startId && !D.items.some(o => o.id === startId) && !document.getElementById(startId)) {
+    var goneRef = new URLSearchParams(location.search).get("ref");
+    location.replace("instrument.html?id=" + encodeURIComponent(startId) + (goneRef ? "&ref=" + encodeURIComponent(goneRef) : ""));
+    return;
+  }
   if (!D.items.some(o => o.id === startId)) startId = null;
   renderList();
   if (startId) select(startId, true);  // true — открыть паспорт-оверлей на мобиле
@@ -1844,7 +1851,7 @@
 })();
 </script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=12"></script>
+<script src="search.js?v=13"></script>
 <script src="nav-about.js?v=13"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>

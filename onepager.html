@@ -570,9 +570,9 @@
           : '<div class="g-k">ссылка устарела</div>' +
             '<h1>Продукт снят с витрины</h1>' +
             '<p>Этого продукта больше нет в каталоге: условия могли измениться, а выпуск — уже разместиться. ' +
-            'Актуальные инструменты с котировками собраны на доске.</p>' +
+            'Что похожего есть сейчас — на странице продукта.</p>' +
             '<div class="g-act">' +
-              '<a href="board.html">Открыть доску</a>' +
+              (qs.get("id") ? '<a href="instrument.html?id=' + encodeURIComponent(qs.get("id")) + '">Что есть вместо него</a>' : '<a href="board.html">Открыть доску</a>') +
               '<a class="alt" href="https://t.me/Rumberb_Sales_Team_bot" target="_blank" rel="noopener">Написать в Telegram</a>' +
             '</div>') +
       '</section>';

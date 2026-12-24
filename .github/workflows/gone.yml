@@ -1,0 +1,55 @@
+name: Архив снятых продуктов
+
+# Продукт или выпуск сняли с витрины, а ссылка уже у клиента: по ней должно открыться, что это
+# было и что есть вместо него, а не «ошибка 404». Каждая правка доски или размещений (админка,
+# бот, руки) запускает make_gone.py, и снятое попадает в data/gone.js.
+# Коммит делается токеном Actions — воркфлоу повторно он не запускает, петли нет.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/instruments.js"
+      - "data/offerings.js"
+      - "make_gone.py"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gone
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # архив собирается из истории
+          filter: blob:none       # файлы истории — только нужные, не 250 МБ
+          ref: main
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Сборка и коммит
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Сервер в эти же минуты публикует ставки и Bid: не прошёл push — собираем заново
+          # поверх свежего main
+          for i in 1 2 3 4; do
+            python make_gone.py
+            git add data/gone.js
+            if git diff --cached --quiet; then echo "Изменений нет."; exit 0; fi
+            git commit -q -m "Авто: архив снятых продуктов"
+            if git push -q origin HEAD:main; then echo "Записано."; exit 0; fi
+            git fetch -q origin main && git reset -q --hard origin/main
+            sleep $((i * 5))
+          done
+          echo "push не прошёл четыре раза"; exit 1

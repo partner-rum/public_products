@@ -200,7 +200,7 @@
   function hayIssue(i) {
     var k = "i:" + i.isin; if (HAY[k]) return HAY[k];
     var un = (i.basket || []).map(function (b) { return b.n; }).join(" ");
-    return (HAY[k] = { nm: words([i.serial, i.name].join(" ")), un: words(un + aliases(un)), rest: [] });
+    return (HAY[k] = { nm: words([(window.GONE_NICK || {})[i.isin], i.serial, i.name].join(" ")), un: words(un + aliases(un)), rest: [] });
   }
   function hayOffer(o) {
     var k = "o:" + o.id; if (HAY[k]) return HAY[k];

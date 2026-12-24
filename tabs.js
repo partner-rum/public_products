@@ -396,7 +396,8 @@
       "SPDR S&P 500 ETF Trust": "S&P 500 (фонд SPY)", "SPDR Gold Shares (GLD)": "Золото (фонд GLD)",
       "Global X Uranium ETF": "Уран (фонд URA)", "Index RSP 42 Enregy AI": "Индекс RSP 42 Energy AI",
       "Index AI RSP 30": "Индекс AI RSP 30", "Rumberg Pre-IPO Index 1": "Индекс Rumberg Pre-IPO",
-      "Rumberg Natural Gas": "Индекс Rumberg Natural Gas", "Денежное обязательство Контрольного лица": "Кредитный риск контрольного лица",
+      "Rumberg Natural Gas": "Индекс Rumberg Natural Gas", "Idex RSP 31 Space": "Космические компании (корзина)", "Index RSP 46 Quant": "Квантовые компании (корзина)",
+      "Index RSP 96 Health": "Медицинские компании (корзина)", "RUMEQB": "Робототехника (индекс RUMEQB)", "Денежное обязательство Контрольного лица": "Кредитный риск контрольного лица",
       "МКПАО \"Хэдхантер\"": "HeadHunter", "Татнефть (ао)": "Татнефть", "Корпоративный центр ИКС 5": "X5", "МосБиржа": "Мосбиржа"
     };
     // q — как набрали. full — ещё и по активам корзины (вкладка «Выпуски»); в «Продуктах» —
@@ -412,7 +413,7 @@
         return hit(o.isin, [o.serial, o.name].concat(full ? [o.reference].concat((o.basket || []).map(function (b) { return [b.name, b.full, b.ticker].join(" "); })) : []));
       });
       var pl = ((window.PLACEMENTS_DATA || {}).issues || []).filter(function (x) {
-        return hit(x.isin, [x.serial, x.name].concat(full ? (x.basket || []).map(function (b) { return b.n + " " + (NICE[b.n] || ""); }) : []));
+        return hit(x.isin, [nickOf(x), x.serial, x.name].concat(full ? (x.basket || []).map(function (b) { return b.n + " " + (NICE[b.n] || ""); }) : []));
       }).sort(function (a, b) { return a.issueStart < b.issueStart ? 1 : -1; });
       return { off: off, pl: pl, n: off.length + pl.length };
     }
@@ -428,6 +429,7 @@
     // полоса маршрута посылки). С 09.10.2026 Bid не публикуется, и колонка состояла из одних
     // прочерков «нет котировки» — теперь там то, что есть у каждого выпуска: сколько осталось
     // до погашения, а под строкой — тонкая полоса прошедшей части срока
+    function nickOf(x) { return (window.GONE_NICK || {})[x.isin] || ""; }   // имя, под которым выпуск продавали
     function plRow(x) {
       var live = x.maturity >= TODAY, bid = live && x.bid != null;
       var fig = bid ? '<span class="tg-fig tg-g"><b>' + fq(x.bid) + "%</b><small>Bid</small></span>"
@@ -439,7 +441,7 @@
         if (isFinite(f)) prog = '<span class="tg-term" aria-hidden="true"><i style="width:' + Math.round(Math.max(0.02, Math.min(1, f)) * 100) + '%"></i></span>';
       }
       var ua = (x.basket || []).map(function (b) { return NICE[b.n] || b.n; }), uas = ua.length > 3 ? ua.slice(0, 3).join(", ") + " и ещё " + (ua.length - 3) : ua.join(", ");
-      return '<li><a class="tg-row" href="placements.html#' + esc(x.isin) + '"><span class="tg-tx"><span class="tg-nm">' + esc(x.name) + '</span><span class="tg-sb"><span class="tg-isn">' + esc(x.isin) + "</span> · " + (live ? "до " + dmy(x.maturity) : "погашен") + (uas ? '<span class="tg-ua">' + esc(uas) + "</span>" : "") + "</span>" + prog + "</span>" + fig + "</a></li>";
+      return '<li><a class="tg-row" href="placements.html#' + esc(x.isin) + '"><span class="tg-tx"><span class="tg-nm">' + esc(nickOf(x) || x.name) + '</span><span class="tg-sb"><span class="tg-isn">' + esc(x.isin) + "</span> · " + (live ? "до " + dmy(x.maturity) : "погашен") + (uas ? '<span class="tg-ua">' + esc(uas) + "</span>" : "") + "</span>" + prog + "</span>" + fig + "</a></li>";
     }
     function anyBid() { return ((window.PLACEMENTS_DATA || {}).issues || []).some(function (x) { return x.bid != null && x.maturity >= TODAY; }); }
     // Жизненный цикл размещения полосой (Dribbble: Packsy — «Варшава ●—◎—○ Париж» с датами на
@@ -544,7 +546,7 @@
       // Выпуски — по ISIN, серии и названию: клиент присылает ISIN, и набрать его в этом же
       // поиске так же естественно, как «Сбер». Фильтры актива и типа — про продукты доски
       var iss = q.length >= 2 ? issFind(S.prod.q, false) : { off: [], pl: [], n: 0 };
-      var plWait = q.length >= 2 && !need("pl", ["data/placements.js"], plReady, issRefresh) && LAZY.pl !== 2;
+      var plWait = q.length >= 2 && !need("pl", ["data/gone.js", "data/placements.js"], plReady, issRefresh) && LAZY.pl !== 2;
       lastCount = list.length + iss.n;
       if (!INSTR.length && !iss.n) return '<p class="tg-note">Не удалось загрузить продукты — обновите страницу.</p>';
       // Похожее — одним списком по близости и с объяснением, без групп по типам
@@ -1536,7 +1538,7 @@
     function viewIss() {
       // Размещённые грузим сразу при открытии вкладки, а не по второму переключателю: поиск
       // ищет в обоих списках, и файл должен быть на месте к первому набранному знаку
-      need("pl", ["data/placements.js"], plReady, issRefresh);
+      need("pl", ["data/gone.js", "data/placements.js"], plReady, issRefresh);
       var on = !!(S.iss.q || "").trim();
       var sub = S.iss.seg === "live"
         ? "Уже на Мосбирже: покупка у вашего брокера по ISIN."

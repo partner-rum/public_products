@@ -592,7 +592,7 @@
 <script src="data/morning.js?v=1"></script>
 <script src="terms.js?v=1"></script>
 <script src="payoff-ui.js?v=4"></script>
-<script src="find.js?v=2"></script>
+<script src="find.js?v=3"></script>
 <script src="sheet.js?v=1"></script>
 <script src="share.js?v=10"></script>
 <script src="contact.js?v=13"></script>
@@ -1953,6 +1953,11 @@
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash) {
     const r = S.INSTRUMENTS.find(x => x.id === hash);
+    // Продукт сняли, а ссылка у клиента — не открываем вместо него первый попавшийся (gone.js)
+    if (!r && !document.getElementById(hash)) {
+      const ref = new URLSearchParams(location.search).get("ref");
+      location.replace("instrument.html?id=" + encodeURIComponent(hash) + (ref ? "&ref=" + encodeURIComponent(ref) : ""));
+    }
     if (r) { selected = hash; closedGroups.delete(r.underlying); if (type !== "all" && r.type !== type) type = "all"; if (cls !== "all" && r.cls !== cls) cls = "all"; }
   }
   // Deep-link на сравнение: ?cmp=ID1,ID2[,ID3] — сейлз отправляет клиенту готовое
@@ -2054,7 +2059,7 @@
   })();
 </script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=12"></script>
+<script src="search.js?v=13"></script>
 <script src="nav-about.js?v=13"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>

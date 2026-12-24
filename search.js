@@ -45,7 +45,8 @@
     if (!window.SITE_DATA) need.push(loadScript("data/instruments.js"));
     if (!window.PLACEMENTS_DATA) need.push(loadScript("data/placements.js"));
     if (!window.OFFERINGS) need.push(loadScript("data/offerings.js"));
-    if (!window.Find) need.push(loadScript("find.js?v=2"));
+    if (!window.GONE_NICK) need.push(loadScript("data/gone.js"));   // имена выпусков, под которыми их знает клиент
+    if (!window.Find) need.push(loadScript("find.js?v=3"));
     loading = Promise.all(need).then(function () {
       loaded = true;
     });
@@ -161,7 +162,7 @@
     var i = x.r;
     return '<div class="sf-row" role="option" data-go="placements.html#' + esc(i.isin) + '">' +
       '<a class="sf-main" href="placements.html#' + esc(i.isin) + '" tabindex="-1">' +
-        '<span class="sf-nm">' + esc(i.serial || i.name) + '</span>' +
+        '<span class="sf-nm">' + esc((window.GONE_NICK || {})[i.isin] || i.serial || i.name) + '</span>' +
         '<span class="sf-sub">' + esc(i.isin) + '</span>' +
       '</a>' +
       (i.bid != null ? '<span class="sf-q sf-bid">' + esc(money(i.bid, "%")) + '</span>' : '') +

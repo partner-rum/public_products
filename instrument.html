@@ -595,6 +595,7 @@
 <script src="contact.js?v=13"></script>
 <script src="share.js?v=10"></script>
 <script src="intro.js?v=8"></script>
+<script src="gone.js?v=1"></script>
 <script>
   const S = window.SITE;
 
@@ -654,7 +655,8 @@
 
   if (!inst) {
     document.title = PREVIEW_STALE ? "Превью устарело — Rumberg" : "Продукт снят с витрины — Rumberg";
-    document.querySelector(".wrap").innerHTML = PREVIEW_STALE
+    const goneHost = document.querySelector(".wrap");
+    const goneHTML = PREVIEW_STALE
       ? '<div class="gone">' +
           '<div class="gone-k">превью устарело</div>' +
           '<h1>Черновик продукта не найден</h1>' +
@@ -676,6 +678,13 @@
           '<a class="btn-solar btn-secondary" href="https://t.me/Rumberb_Sales_Team_bot" target="_blank" rel="noopener">Написать в Telegram</a>' +
         '</div>' +
       '</div>';
+    // Продукт был и его сняли — показываем, что это было и что есть вместо него (gone.js).
+    // Общий экран выше остаётся для битых ссылок, которых не знает и архив.
+    if (PREVIEW_STALE || !window.Gone) goneHost.innerHTML = goneHTML;
+    else {
+      goneHost.innerHTML = '<div style="min-height:60vh"></div>';
+      Gone.show(new URLSearchParams(location.search).get("id"), goneHost, () => { goneHost.innerHTML = goneHTML; });
+    }
   } else {
   const t = S.TYPES[inst.type];
   const U = S.underlyingInfo(inst.underlying);
@@ -1552,7 +1561,7 @@
   }
 </script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=12"></script>
+<script src="search.js?v=13"></script>
 <script src="nav-about.js?v=13"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
