@@ -577,5 +577,51 @@ window.PLACEMENT_DOCS = {
    "name": "Ключевой информационный документ (КИД)",
    "file": "docs/kid-RU000A10B9Y3.pdf"
   }
+ ],
+ "RU000A10BZ51": [
+  {
+   "name": "Ключевые условия выпуска (КУВ)",
+   "file": "docs/kuv-sp-1-46-cb-fx-rub.pdf"
+  },
+  {
+   "name": "Ключевой информационный документ (КИД)",
+   "file": "docs/kid-sp-1-46-cb-fx-rub.pdf"
+  }
+ ],
+ "RU000A10CRW2": [
+  {
+   "name": "Ключевые условия выпуска (КУВ)",
+   "file": "docs/kuv-sp-1-61.pdf"
+  },
+  {
+   "name": "Ключевой информационный документ (КИД)",
+   "file": "docs/kid-sp-1-61.pdf"
+  }
+ ],
+ "RU000A10CVK9": [
+  {
+   "name": "Ключевые условия выпуска (КУВ)",
+   "file": "docs/kuv-sp-2-80-cb-rub.pdf"
+  },
+  {
+   "name": "Ключевой информационный документ (КИД)",
+   "file": "docs/kid-sp-2-80-cb-rub.pdf"
+  }
+ ],
+ "RU000A10DEH9": [
+  {
+   "name": "Ключевые условия выпуска (КУВ)",
+   "file": "docs/kuv-sp-2-82-cb-rub.pdf"
+  }
+ ],
+ "RU000A10F3V8": [
+  {
+   "name": "Ключевые условия выпуска (КУВ)",
+   "file": "docs/kuv-sp-1-96-cb-rub.pdf"
+  },
+  {
+   "name": "Ключевой информационный документ (КИД)",
+   "file": "docs/kid-sp-1-96-cb-rub.pdf"
+  }
  ]
 };
