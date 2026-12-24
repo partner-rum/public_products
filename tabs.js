@@ -68,6 +68,7 @@
       grid: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/>',
       cal: '<rect x="4.5" y="6" width="15" height="14" rx="2"/><path d="M4.5 10.5h15M8.5 3.5v4M15.5 3.5v4"/>',
       fan: '<path d="M4 19.5 20 5M4 19.5 20 11.5M4 19.5h16"/>',
+      dots: '<path d="M4 4v16h16"/><circle cx="9" cy="8" r="1.6"/><circle cx="14" cy="8" r="1.6"/><circle cx="12" cy="14.5" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
       pulse: '<path d="M3.5 12.5h4l2.5-6 4 11 2.5-5h4"/>',
       star: '<path d="M12 3.5l1.9 5.6L19.5 11l-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/>',
       rocket: '<path d="M12 3c3 2 4.5 5.5 4.5 9.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 3z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20h4"/>',
@@ -1588,6 +1589,7 @@
       var live = ((window.OFFERINGS || {}).items || []).filter(function (o) { return o.status === "live" || o.status === "upcoming"; });
       var rows = [
         ["forecast.html", "Сравнить под прогноз", "fan", "#E07B3A", "Один сценарий, все продукты рядом"],
+        ["risk.html", "Карта риска", "dots", "#3D6FD8", "Сколько потеряете, если актив упадёт"],
         ["index.html#mkt", "Рынок", "pulse", "#3D6FD8", mktSub(), "mkt"],
         live.length ? ["index.html#iss", "На размещении", "rocket", "#3FA67A", live[0].name + (live.length > 1 ? " и ещё " + (live.length - 1) : ""), "iss"]
                     : ["index.html#iss", "Выпуски", "rocket", "#3FA67A", "Размещённые выпуски и их документы", "iss"],

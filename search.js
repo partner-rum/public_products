@@ -45,7 +45,7 @@
     if (!window.SITE_DATA) need.push(loadScript("data/instruments.js"));
     if (!window.PLACEMENTS_DATA) need.push(loadScript("data/placements.js"));
     if (!window.OFFERINGS) need.push(loadScript("data/offerings.js"));
-    if (!window.Find) need.push(loadScript("find.js?v=1"));
+    if (!window.Find) need.push(loadScript("find.js?v=2"));
     loading = Promise.all(need).then(function () {
       loaded = true;
     });

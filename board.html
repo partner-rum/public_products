@@ -304,9 +304,9 @@
   /* Обратный сценарий рядом с выбранным (та же строка есть в карточке продукта) */
   .calc-alt { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--hushed); }
   .calc-alt:empty { display: none; }
-  .calc-cmp { display: inline-flex; align-items: center; min-height: 32px; margin-top: 8px; flex-basis: 100%; font-size: 14px; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(242,243,247,.35); text-underline-offset: 4px; }
+  .calc-cmp { display: inline-flex; align-items: center; min-height: 32px; margin: 8px 20px 0 0; flex: 0 0 auto; font-size: 14px; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(242,243,247,.35); text-underline-offset: 4px; }
   .calc-cmp:hover { text-decoration-color: currentColor; }
-  @media (max-width: 860px) { .calc-cmp { min-height: 44px; margin-top: 2px; } }
+  @media (max-width: 860px) { .calc-cmp { min-height: 44px; margin-top: 2px; } .calc-cmp + .calc-cmp { margin-top: -6px; } }
   .calc-alt b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); white-space: nowrap; }
   .calc-alt b.alt-up { color: var(--up); } .calc-alt b.alt-dn { color: var(--loss); }
 
@@ -592,7 +592,7 @@
 <script src="data/morning.js?v=1"></script>
 <script src="terms.js?v=1"></script>
 <script src="payoff-ui.js?v=4"></script>
-<script src="find.js?v=1"></script>
+<script src="find.js?v=2"></script>
 <script src="sheet.js?v=1"></script>
 <script src="share.js?v=10"></script>
 <script src="contact.js?v=13"></script>
@@ -1130,6 +1130,7 @@
           '<div class="calc-o"><div class="v" id="calc-net"></div><div class="k">результат</div></div></div>' +
         '<div class="calc-alt" id="calc-alt"></div>' +
         (window.PayoffUI && PayoffUI.forecastUrl && !/[?&]preview/.test(location.search) && PayoffUI.forecastUrl(inst) ? '<a class="calc-cmp" id="calc-cmp" href="' + S.esc(PayoffUI.forecastUrl(inst)) + '">Сравнить со всеми продуктами на ' + (S.basketOf(inst).on ? "эту корзину" : S.esc(String(inst.underlying).replace(/\s*\([^)]*\)\s*$/, ""))) + ' ↗</a>' : '') +
+        (/[?&]preview/.test(location.search) ? '' : '<a class="calc-cmp" href="risk.html?id=' + encodeURIComponent(inst.id) + '">Показать на карте риска ↗</a>') +
         '<div class="calc-note" id="calc-note"></div>' +
       '</div>';
   }
@@ -2053,8 +2054,8 @@
   })();
 </script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=11"></script>
-<script src="nav-about.js?v=12"></script>
+<script src="search.js?v=12"></script>
+<script src="nav-about.js?v=13"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>

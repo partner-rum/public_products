@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rumberg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта риска: сколько можно потерять · Rumberg</title>
+<meta name="description" content="Все продукты доски на одной карте: срок и потеря в рублях, если актив упадёт. Видно, где вложенное возвращается, а где сгорает весь вход. Котировки индикативны.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rumberg">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Карта риска: сколько можно потерять">
+<meta property="og:description" content="Все продукты доски на одной карте: срок и потеря в рублях, если актив упадёт. Видно, где вложенное возвращается, а где сгорает весь вход. Котировки индикативны.">
+<meta property="og:url" content="https://invest.rumberg.ru/risk.html">
+<link rel="canonical" href="https://invest.rumberg.ru/risk.html">
+<meta property="og:image" content="https://invest.rumberg.ru/og-cover-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rumberg — структурные продукты">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191A2F">
+<link href="fonts/fonts.css?v=2" rel="stylesheet">
+<link href="brand/brand.css?v=3" rel="stylesheet">
+<style>
+  :root { --canvas: #191A2F; --card: #22243B; --ink: #F2F3F7; --hushed: rgba(242,243,247,0.68); --faint: rgba(242,243,247,0.56);
+    --border: rgba(255,255,255,0.13); --soft: rgba(255,255,255,0.08); --solar: #F06E08; --up: #55C08A; --dn: #F0907A;
+    --f-body: 'Onest', system-ui, sans-serif; --f-mono: 'JetBrains Mono', Consolas, monospace; --display: Montserrat, 'Onest', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--f-body); -webkit-font-smoothing: antialiased; }
+  a { text-decoration: none; color: inherit; }
+  button { font: inherit; color: inherit; }
+  a:focus-visible, button:focus-visible, svg:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--solar); color: #191A2F; padding: 10px 16px; border-radius: 0 0 2px 0; font-size: 14px; }
+  .skip:focus { left: 0; }
+
+  .nav { position: sticky; top: 0; z-index: 30; background: rgba(25,26,47,0.82); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--border); }
+  .nav-in { max-width: 1280px; margin: 0 auto; padding: 0 44px; height: 62px; display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-name { font-size: 14.5px; font-weight: 600; }
+  .topnav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
+  .topnav a { color: var(--hushed); transition: color .2s; }
+  .topnav a:hover { color: var(--ink); }
+  .topnav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+  .btn-solar { background: var(--solar); color: #191A2F !important; border-radius: 2px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 7px; transition: background .3s; }
+  .btn-solar:hover { background: var(--solar-l); }
+  .wrap { margin: 0 auto; padding-bottom: 0; }
+  .crumbs { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--hushed); padding: 24px 0 18px; }
+  .crumbs .sep { color: var(--faint); } .crumbs .here { color: var(--ink); font-weight: 500; }
+
+  /* Карта риска: точки, полосы, ползунок */
+  .rk-h .mv { color: var(--dn); white-space: nowrap; font-variant-numeric: tabular-nums; } .rk-h .mv.z { color: inherit; }
+  .rk-lead { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--hushed); max-width: 700px; text-wrap: pretty; }
+
+  .rk-g { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 0 40px; margin-top: 14px; align-items: start; }
+  .rk-m { min-width: 0; }
+
+  /* Ползунок падения: дорожка темнеет туда, где хуже */
+  .rk-s { position: relative; margin-bottom: 18px; padding: 2px 0 26px; }
+  .rk-s input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y; }
+  .rk-s input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(242,243,247,.3), #E0705A); }
+  .rk-s input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(242,243,247,.3), #E0705A); }
+  .rk-s input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border: 0; border-radius: 50%; background: #F2F3F7; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .rk-s input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #F2F3F7; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .rk-s input:focus-visible { outline: none; } .rk-s input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 4px; } .rk-s input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .rk-t { position: absolute; left: 13px; right: 13px; bottom: 0; height: 26px; }
+  .rk-t button { position: absolute; transform: translateX(-50%); min-width: 44px; height: 26px; padding: 0; border: 0; background: none; font: 400 12.5px/1 var(--f-body); color: var(--faint); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .rk-t button:hover, .rk-t button.on { color: var(--ink); } .rk-t button.on { font-weight: 600; }
+  .rk-t button:first-child { transform: none; margin-left: -13px; text-align: left; } .rk-t button:last-child { transform: translateX(-100%); margin-left: 13px; text-align: right; }
+
+  /* Легенда — она же фильтр */
+  .rk-f { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+  .rk-f button, .rk-f .sl { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: 2px; background: none; font-size: 13.5px; color: var(--hushed); cursor: pointer; white-space: nowrap; transition: color .15s, border-color .15s; }
+  .rk-f button:hover, .rk-f .sl:hover { color: var(--ink); }
+  .rk-f button[aria-pressed="true"], .rk-f .sl.on { color: var(--ink); border-color: rgba(242,243,247,.62); background: rgba(255,255,255,.06); }
+  .rk-f i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .rk-f small { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .rk-f .sl { margin-left: auto; } .rk-f select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .rk-f .sl:has(select:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .rk-w { position: relative; }
+  .rk-svg { display: block; width: 100%; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+  .rk-svg text { font-family: var(--f-body); fill: #F2F3F7; }
+  .rk-d { transition: transform .5s cubic-bezier(.22,.9,.28,1), opacity .2s; }
+  .rk-d.off { opacity: .13; }
+  .rk-d circle { transition: r .15s; }
+  .rk-d.sel .rn, .rk-d.hov .rn { opacity: 1; } .rk-d .rn { opacity: 0; }
+  .rk-lb { transition: transform .5s cubic-bezier(.22,.9,.28,1), opacity .2s; }
+  .rk-tip { position: absolute; left: 0; top: 0; z-index: 3; max-width: 270px; padding: 9px 12px; border-radius: 2px; background: #F2F3F7; color: #191A2F; font-size: 13px; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity .12s; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+  .rk-tip.on { opacity: 1; } .rk-tip b { display: block; font-weight: 600; } .rk-tip span { display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Справа: итог по карте или выбранный продукт */
+  .rk-p { position: sticky; top: 86px; min-width: 0; }
+  .rk-p h2 { margin: 0; font: 500 19px/1.3 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+  .rk-sum { margin: 14px 0 0; padding: 0; list-style: none; }
+  .rk-sum button { display: grid; grid-template-columns: 18px 44px minmax(0, 1fr); gap: 10px; align-items: baseline; width: 100%; padding: 13px 0; border: 0; border-top: 1px solid var(--soft); background: none; text-align: left; cursor: pointer; }
+  .rk-sum li:last-child button { border-bottom: 1px solid var(--soft); }
+  .rk-sum button:hover, .rk-sum button[aria-pressed="true"] { background: rgba(255,255,255,.035); }
+  .rk-sum button[aria-pressed="true"] .t { text-decoration: underline; text-underline-offset: 4px; }
+  .rk-sum .n { font: 600 20px/1.2 var(--f-body); font-variant-numeric: tabular-nums; text-align: right; } .rk-sum .t { font-size: 14.5px; line-height: 1.4; } .rk-sum small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--faint); }
+  .rk-sum svg { align-self: center; }
+  .rk-sum button:disabled { cursor: default; opacity: .45; background: none; }
+  .rk-hint { margin: 14px 0 0; font-size: 13px; line-height: 1.55; color: var(--faint); text-wrap: pretty; }
+
+  .rk-back { display: inline-flex; align-items: center; min-height: 32px; margin: -8px 0 8px; padding: 0; border: 0; background: none; font-size: 13.5px; color: var(--hushed); cursor: pointer; } .rk-back:hover { color: var(--ink); }
+  .rk-c .hd { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; align-items: start; } .rk-c .pu-gl { width: 42px; height: 42px; }
+  .rk-c h2 { font-size: 17px; } .rk-c .sb { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--hushed); }
+  .rk-c dl { margin: 16px 0 0; } .rk-c dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 0; border-top: 1px solid var(--soft); }
+  .rk-c dt { font-size: 13.5px; line-height: 1.4; color: var(--hushed); } .rk-c dd { margin: 0; font: 600 15.5px/1.3 var(--f-body); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; } .rk-c dd.tx { font-weight: 500; font-size: 14px; white-space: normal; max-width: 60%; }
+  .rk-c dd.dn { color: var(--dn); } .rk-c dd.up { color: var(--up); }
+  .rk-c .nt { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--soft); font-size: 13.5px; line-height: 1.55; color: var(--hushed); text-wrap: pretty; }
+  .rk-c .ac { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .rk-go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 2px; background: var(--solar); color: #191A2F; font-size: 14px; font-weight: 600; } .rk-go:hover { background: #F48834; }
+  .rk-2 { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--hushed); border-bottom: 0; } .rk-2:hover { color: var(--ink); }
+  .rk-nr { margin: 20px 0 0; } .rk-nr p { margin: 0 0 4px; font-size: 12.5px; color: var(--faint); }
+  .rk-nr button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 0; border: 0; border-top: 1px solid var(--soft); background: none; font-size: 13.5px; line-height: 1.4; text-align: left; cursor: pointer; color: var(--hushed); } .rk-nr button:hover { color: var(--ink); } .rk-nr b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rk-c .st, .rk-c .x { display: none; }
+
+  .rk-l { margin-top: 30px; border-top: 1px solid var(--soft); border-bottom: 1px solid var(--soft); }
+  .rk-l summary { display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: 15px; font-weight: 500; cursor: pointer; list-style: none; } .rk-l summary::-webkit-details-marker { display: none; }
+  .rk-l summary svg { flex: none; transition: transform .2s; } .rk-l[open] summary svg { transform: rotate(180deg); }
+  .rk-l table { width: 100%; border-collapse: collapse; font-size: 14px; } .rk-l th { padding: 8px 12px 8px 0; font-size: 12.5px; font-weight: 400; color: var(--faint); text-align: left; } .rk-l td { padding: 11px 12px 11px 0; border-top: 1px solid var(--soft); vertical-align: top; line-height: 1.4; }
+  .rk-l td small { display: block; color: var(--faint); font-size: 12.5px; } .rk-l td.r, .rk-l th.r { padding-right: 0; text-align: right; } .rk-l td.r { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; } .rk-l td a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rk-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rk-note { margin: 24px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--faint); max-width: 900px; text-wrap: pretty; }
+
+  @media (max-width: 1200px) { .rk-f .sl { margin-left: 0; } }
+  @media (max-width: 1080px) {
+    .rk-g { grid-template-columns: minmax(0, 1fr); }
+    .rk-p { position: static; margin-top: 24px; }
+    /* Выбранный продукт — карточкой снизу, как место на картах */
+    .rk-p.has .rk-c { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); background: #22243B; border-top: 1px solid var(--border); box-shadow: 0 -12px 30px rgba(0,0,0,.4); animation: rk-up .28s cubic-bezier(.22,.9,.28,1); }
+    .rk-p.has .rk-c.still { animation: none; }
+    .rk-c > .rk-back, .rk-c .rk-nr, .rk-c .en { display: none; } .rk-c .hd { padding-right: 48px; } .rk-c h2 { font-size: 16px; }
+    .rk-c dl { margin-top: 10px; } .rk-c dl div { padding: 7px 0; } .rk-c .nt { padding-top: 9px; }
+    .rk-c .ac { margin-top: 12px; flex-wrap: nowrap; align-items: center; } .rk-c .rk-go { flex: 1; } .rk-c .rk-2 { display: none; }
+    .rk-c .st { display: inline-flex; gap: 8px; } .rk-c .st button { width: 48px; height: 44px; border: 1px solid var(--border); border-radius: 2px; background: none; cursor: pointer; display: grid; place-items: center; }
+    .rk-c .x { display: grid; place-items: center; position: absolute; right: 10px; top: 8px; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+  }
+  @keyframes rk-up { from { transform: translateY(40px); opacity: .3; } }
+  @media (max-width: 860px) {
+    .crumbs { padding: 12px 0 8px; } .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+    html body .wrap.pg-w { padding-left: 20px; padding-right: 20px; } .nav-in { padding-left: 20px; padding-right: 20px; }
+    .rk-lead { font-size: 14px; margin-top: 8px; } .rk-lead .xl { display: none; } .rk-g { margin-top: 4px; } .rk-s { margin-bottom: 10px; }
+    .rk-t button { height: 30px; } .rk-s { padding-bottom: 30px; } .rk-t { height: 30px; }
+    .rk-f { flex-wrap: nowrap; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px; scrollbar-width: none; } .rk-f::-webkit-scrollbar { display: none; } .rk-f button, .rk-f .sl { min-height: 44px; flex: none; } .rk-f .sl { order: -1; margin-left: 0; }
+    .rk-l th:nth-child(2), .rk-l td:nth-child(2) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rk-d, .rk-lb, .rk-d circle { transition: none; } .rk-p.has .rk-c { animation: none; } }
+</style>
+<script src="metrika.js?v=10" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержимому</a>
+
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="index.html" aria-label="На главную">
+    <svg width="18" height="18" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 0 L21 13 L34 17 L21 21 L17 34 L13 21 L0 17 L13 13 Z" fill="#F06E08"/></svg>
+    <span class="brand-name">Rumberg</span><span class="brand-tag">Инвестиционные решения</span>
+  </a>
+  <nav class="topnav">
+    <a href="screener.html">Лучшие ставки</a>
+    <a href="ideas.html">Разборы</a>
+    <a href="digest.html">Дайджест</a>
+    <a href="offerings.html">Размещения</a>
+    <a href="placements.html">Выпуски</a>
+    <a href="about.html">Библиотека</a>
+    <a class="btn-solar" href="board.html">Доска
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </nav>
+</div></header>
+<main class="wrap pg-w" id="content">
+  <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span class="sep">/</span><a href="board.html">Продукты</a><span class="sep">/</span><span class="here">Карта риска</span></nav>
+  <h1 class="pg-h rk-h" id="rh">Если актив <span class="mv">упадёт на 30%</span></h1>
+  <p class="rk-lead">Точка — это продукт. Чем ниже, тем больше потеря, чем правее, тем длиннее срок.<span class="xl"> Ведите ползунок и нажимайте на точки.</span></p>
+  <div class="rk-f" id="rf" role="group" aria-label="Какие продукты показать"></div>
+
+  <div class="rk-g">
+    <section class="rk-m" aria-label="Карта продуктов по сроку и потере">
+      <div class="rk-s"><input type="range" id="rs" min="0" max="60" step="5" value="30" aria-label="На сколько процентов падает актив"><div class="rk-t" id="rt"></div></div>
+      <div class="rk-w" id="rw"><svg class="rk-svg" id="rsvg" tabindex="0" role="group" aria-label="Карта продуктов. Стрелки выбирают точку, Enter открывает продукт. Те же данные есть списком под картой."></svg><div class="rk-tip" id="rtip" aria-hidden="true"></div></div>
+    </section>
+    <aside class="rk-p" id="rp" aria-label="Итог по карте"></aside>
+    <p class="rk-sr" id="rst" role="status"></p>
+  </div>
+
+  <details class="rk-l" id="rl"><summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="rlt">Те же продукты списком</span></summary><div id="rlb"></div></details>
+  <p class="rk-note" id="rn">Потеря посчитана на погашении, на 1 млн ₽ номинала, до налогов: сколько заплатили минус сколько вернулось. Котировки индикативны. У автоколлов купоны не учтены: они зависят от уровня актива на датах наблюдения. У продуктов на корзину падает её худшая бумага или средний уровень, смотря по условиям. Курс валюты в расчёте не меняется. У всех продуктов остаётся кредитный риск эмитента. Информация для квалифицированных инвесторов, не является индивидуальной инвестиционной рекомендацией.</p>
+</main>
+<footer class="rb-foot">
+  <div class="rb-foot-in">
+    <a class="rb-foot-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a>
+    <nav aria-label="Продукты"><p class="rb-t">Продукты</p><ul><li><a href="board.html">Текущие продукты</a></li><li><a href="offerings.html">На размещении</a></li><li><a href="placements.html">Размещённые выпуски</a></li><li><a href="screener.html">Лучшие ставки</a></li></ul></nav>
+    <nav aria-label="Материалы"><p class="rb-t">Материалы</p><ul><li><a href="about.html">Библиотека</a></li><li><a href="digest.html">Дайджест</a></li><li><a href="ideas.html">Разборы</a></li><li><a href="research.html">Утро на рынках</a></li><li><a href="svodka.html">Сводка рынка</a></li></ul></nav>
+    <nav aria-label="Rumberg"><p class="rb-t">Rumberg</p><ul><li><a href="partners.html">Сотрудничество</a></li><li><a href="company.html">О компании</a></li><li><a href="events.html">События</a></li><li><a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener">Telegram-группа</a></li></ul></nav>
+  </div>
+</footer>
+<script src="data/instruments.js?v=fx8"></script>
+<script src="data/harden.js?v=1"></script>
+<script src="data/lib.js?v=ax12"></script>
+<script src="payoff-ui.js?v=4"></script>
+<script>
+// Карта риска: все продукты доски по сроку и по потере при заданном падении актива.
+// Своей математики нет: выплата — SITE.calc.pct (та же, что на карточке и в «Прогнозе»).
+// Потеря в рублях на 1 млн ₽ номинала, а не в процентах от вложенного: в процентах 75
+// варрантов легли бы в одну точку «100%», и не было бы видно, что их потеря ограничена входом.
+(function () {
+  "use strict";
+  var S = window.SITE, PU = window.PayoffUI, $ = function (i) { return document.getElementById(i); }, esc = S.esc, NB = "\u00a0";
+  var ALL = ((window.SITE_DATA || {}).instruments || []).filter(function (r) { return PU.FAMC[r.type] && Number(r.quote) > 0 && S.tenorYears(r) > 0; });
+  var Q = new URLSearchParams(location.search), MAXD = 60, LMAX = 0;
+
+  // ── Группы легенды: семейства сайта, цвета общие (PayoffUI.FAMC)
+  var GR = [["protection", "Защита капитала"], ["warrant", "Варранты"], ["autocall", "Автоколлы"], ["revconv", "Конвертиблы"], ["booster", "Бустеры"], ["discount", "Дисконтные"]];
+  function grp(r) { return r.type === "digital" ? "warrant" : r.type === "rcdigital" ? "revconv" : r.type; }
+  function cls(r) { return r.cls === "Товары" ? "Золото" : r.cls || "Другое"; }
+
+  // ── Колонки сроков: граница — верхняя, подпись собирается из того, что в колонку попало
+  var COLS = [0.99, 1.01, 2.01, 3.01, 99].map(function (hi, i, a) {
+    var L = ALL.filter(function (r) { var y = S.tenorYears(r); return y <= hi && y > (i ? a[i - 1] : 0); });
+    var ys = L.map(function (r) { return S.tenorYears(r); }), lo = Math.min.apply(null, ys), up = Math.max.apply(null, ys);
+    var yr = function (y) { return y === 1 ? "1 год" : num(y, 1) + (y > 4 ? " лет" : " года"); };
+    return { L: L, n: L.length, t: hi < 1 ? "до года" : lo === up ? yr(up) : num(lo, 1) + "–" + yr(up) };
+  }).filter(function (c) { return c.n; });
+
+  // ── Расчёт. Состояние точки: plus — больше вложенного, zero — вложенное, part — потеряна
+  // часть, all — весь вход, co — от рынка не зависит (дисконтная: риск — дефолт компании)
+  function ent(r) { return S.isAtPar(r) || r.type === "protection" ? 100 : Number(r.quote); }
+  function calc(r, d) {
+    if (r.type === "discount") return { s: "co", loss: 0, pay: 100 };
+    var p = S.calc.pct(r, -d), v = Math.round((ent(r) - p) * 100) / 100;
+    return { s: v < -0.25 ? "plus" : v <= 0.25 ? "zero" : p < 0.01 ? "all" : "part", loss: v * 10, pay: p };
+  }
+
+  // Низ шкалы — самая большая возможная потеря на доске: премии бывают и выше 80% номинала
+  ALL.forEach(function (r) { LMAX = Math.max(LMAX, calc(r, MAXD).loss, calc(r, 0).loss); }); LMAX = Math.ceil(LMAX / 100) * 100;
+
+  var st = { d: 30, t: "", c: "", g: "", id: "" };
+  if (Q.get("d") != null && isFinite(+Q.get("d"))) st.d = Math.max(0, Math.min(MAXD, Math.round(+Q.get("d") / 5) * 5));
+  if (GR.some(function (g) { return g[0] === Q.get("t"); })) st.t = Q.get("t");
+  if (ALL.some(function (r) { return cls(r) === Q.get("c"); })) st.c = Q.get("c");
+  if (ALL.some(function (r) { return r.id === Q.get("id"); })) st.id = Q.get("id");
+  var N = ALL.map(function (r) { return { r: r, id: r.id, g: grp(r), c: PU.FAMC[r.type] }; }), BY = {};
+  N.forEach(function (n) { BY[n.id] = n; });
+  function lit(n) { return (!st.t || n.g === st.t) && (!st.c || cls(n.r) === st.c) && (!st.g || n.v.s === st.g); }
+
+  // ── Тексты
+  function num(v, d) { return v.toLocaleString("ru-RU", { maximumFractionDigits: d == null ? 1 : d }).replace(/\s/g, NB); }
+  function rub(k) { return k >= 999.5 ? num(k / 1000, 2) + NB + "млн" + NB + "₽" : num(k, 1) + NB + "тыс" + NB + "₽"; }   // k — тысячи рублей
+  function pl(n, a, b, c) { var x = n % 100, y = n % 10; return x > 10 && x < 20 ? c : y === 1 ? a : y > 1 && y < 5 ? b : c; }
+  function say(d) { return d ? "упадёт на" + NB + d + "%" : "не" + NB + "изменится"; }
+  function lossTx(n) { var v = n.v; return v.s === "co" ? "не зависит от рынка" : v.s === "plus" ? "в плюсе" : v.s === "zero" ? "0" + NB + "₽" : "−" + rub(v.loss); }
+  function tipTx(n) { var v = n.v; return v.s === "co" ? "Риск — дефолт компании" : v.s === "plus" ? "В плюсе: вернётся " + rub(v.pay * 10) + " при входе " + rub(ent(n.r) * 10) : v.s === "zero" ? "Вложенное возвращается" : "−" + rub(v.loss) + (v.s === "all" ? ", это весь вход" : ""); }
+  function name(r) { return String(r.name || "").replace(/ · /g, NB + "· "); }
+  function sub(r) { var b = S.basketOf(r); return b.on ? String(r.underlying).split(/\s*\/\s*/).join(", ") : ""; }
+  function worst(r) {
+    if (r.type === "protection") return ["0" + NB + "₽, пока платит эмитент", 1];
+    if (r.type === "discount") return ["всё вложенное, при дефолте компании", 1];
+    if (S.isAtPar(r)) return ["весь номинал", 1];
+    return [rub(ent(r) * 10), 0];
+  }
+  function note(n) {
+    var r = n.r, b = S.basketOf(r), A = b.on ? b.nom : "актив", K = r.strike || 100, v = n.v;
+    if (r.type === "protection") return "Номинал возвращается на погашении при любом падении. Кредитный риск эмитента остаётся.";
+    if (r.type === "discount") return "Падение рынка на выплату не влияет. Номинал возвращается, если компания (" + r.underlying + ") платит по своим долгам.";
+    if (r.type === "autocall") { var p = r.protectionPct || 65; return v.s === "zero" ? "Номинал возвращается, пока " + A + " не ниже " + p + "% от старта. Купоны здесь не учтены: они зависят от дат наблюдения." : (b.on ? b.Nom : "Актив") + " ниже " + p + "% от старта: номинал уменьшается вместе с " + (b.on ? "ней" : "ним") + "."; }
+    if (r.type === "booster") return st.d ? "Ниже старта потеря растёт вместе с падением, один к одному." : "Без роста возвращается номинал. Ниже старта потеря растёт вместе с падением, один к одному.";
+    if (r.type === "revconv") return "Купон платится всегда и покрывает первые проценты падения. Дальше потеря растёт вместе с падением.";
+    if (r.type === "rcdigital") return v.s === "plus" ? "Купон платится, если актив не ниже " + (K === 100 ? "старта" : K + "% от старта") + ". Ниже купона нет, а номинал уменьшается." : "Актив ниже " + (K === 100 ? "старта" : K + "%") + ": купона нет, номинал уменьшается вместе с ним.";
+    if (r.structure === "put") return v.s === "all" ? "Пут зарабатывает на падении. Без него сгорает премия, больше неё потерять нельзя." : v.s === "part" ? "Пут зарабатывает на падении, но такого падения не хватает, чтобы окупить вход." : "Пут зарабатывает на падении: чем оно глубже, тем больше выплата.";
+    return "Нужен рост. Без него сгорает вход, и больше него потерять нельзя, как бы глубоко ни упал" + (b.on ? "а " + (b.avg ? "корзина" : "худшая бумага") : " актив") + ".";
+  }
+
+  // ── Геометрия карты
+  var svg = $("rsvg"), G = null, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function geo() {
+    var W = Math.round(svg.clientWidth) || 800, wide = W > 640, r = wide ? 6 : 4.8, sp = 2 * r + (wide ? 3 : 1.8);
+    var gl = wide ? 128 : 36, top = 30, cap = wide ? 0 : 18, pad = wide ? 12 : 7;
+    var ws = COLS.map(function (c) { return Math.max(wide ? .8 : .98, Math.min(1.7, .55 + c.n / 50)); }), sum = ws.reduce(function (a, b) { return a + b; }, 0), x = gl;
+    var cols = COLS.map(function (c, i) { var w = (W - gl) * ws[i] / sum, o = { x0: x, x1: x + w, cx: x + w / 2, t: c.t, per: Math.max(1, Math.floor((w - 10) / sp)) }; x += w; return o; });
+    N.forEach(function (n) { n.k = COLS.findIndex(function (c) { return c.L.indexOf(n.r) >= 0; }); });
+    // Высота полос постоянна при любом положении ползунка — иначе карта прыгала бы под рукой
+    function rows(f) { var m = 1, d; for (d = 0; d <= MAXD; d += 5) cols.forEach(function (c, i) { var q = N.filter(function (n) { return n.k === i && f === calc(n.r, d).s; }).length; m = Math.max(m, Math.ceil(q / c.per)); }); return m; }
+    var hp = rows("plus") * sp + 2 * pad + cap, hz = rows("zero") * sp + 2 * pad + cap, hc = rows("co") * sp + 2 * pad + cap, hl = wide ? 420 : 300;
+    var yp = top, yz = yp + hp, yl = yz + hz, yb = yl + hl + 2 * r + 10, yc = yb + 12, H = yc + hc;
+    return { W: W, wide: wide, r: r, sp: sp, gl: gl, cap: cap, cols: cols, yp: yp, yz: yz, yl: yl, yb: yb, yc: yc, H: H, hp: hp, hz: hz, hc: hc,
+      Y: function (k) { return yl + r + 5 + hl * k / LMAX; } };
+  }
+  function frame() {
+    var g = G, s = "", v, B = [["plus", "В плюсе", g.yp, g.hp, "#55C08A", .07], ["zero", "Вложенное возвращается", g.yz, g.hz, "#F2F3F7", .055], ["co", "Другой риск: дефолт компании", g.yc, g.hc, "#5E9B82", .1]];
+    s += '<defs><linearGradient id="rkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0705A" stop-opacity=".04"/><stop offset="1" stop-color="#E0705A" stop-opacity=".2"/></linearGradient></defs>';
+    s += '<rect x="' + g.gl + '" y="' + g.yl + '" width="' + (g.W - g.gl) + '" height="' + (g.yb - g.yl) + '" fill="url(#rkg)"/>';
+    B.forEach(function (b) {
+      s += '<rect x="' + (g.wide ? g.gl : 0) + '" y="' + b[2] + '" width="' + (g.W - (g.wide ? g.gl : 0)) + '" height="' + (b[3] - 1) + '" fill="' + b[4] + '" fill-opacity="' + b[5] + '"/>';
+      if (!g.wide) s += '<text x="8" y="' + (b[2] + 14) + '" font-size="11.5" fill-opacity=".72">' + b[1] + "</text>";
+      else { var w = b[0] === "plus" ? ["В плюсе"] : b[0] === "zero" ? ["Вложенное", "возвращается"] : ["Другой риск:", "дефолт компании"], y = b[2] + b[3] / 2 + 4.5 - (w.length - 1) * 8.5;
+        w.forEach(function (t, i) { s += '<text x="' + (g.gl - 14) + '" y="' + (y + i * 17) + '" text-anchor="end" font-size="13" fill-opacity=".82">' + t + "</text>"; }); }
+    });
+    for (v = 200; v <= LMAX; v += 200) s += '<line x1="' + g.gl + '" x2="' + g.W + '" y1="' + g.Y(v) + '" y2="' + g.Y(v) + '" stroke="#F2F3F7" stroke-opacity=".09"/><text x="' + (g.gl - (g.wide ? 14 : 6)) + '" y="' + (g.Y(v) + 4) + '" text-anchor="end" font-size="' + (g.wide ? 12.5 : 11.5) + '" fill-opacity=".6">−' + v + (g.wide ? NB + "тыс" + NB + "₽" : "") + "</text>";
+    if (!g.wide) s += '<text x="0" y="' + (g.yl + 16) + '" font-size="11" fill-opacity=".6">тыс' + NB + "₽</text>";
+    g.cols.forEach(function (c, i) {
+      s += '<text x="' + c.cx + '" y="' + (g.wide ? 16 : 17) + '" text-anchor="middle" font-size="' + (g.wide ? 13.5 : 11.5) + '" font-weight="500" fill-opacity=".9">' + c.t.replace(/ /g, NB) + "</text>";
+      if (i) s += '<line x1="' + c.x0 + '" x2="' + c.x0 + '" y1="' + g.yp + '" y2="' + g.yb + '" stroke="#F2F3F7" stroke-opacity=".07"/><line x1="' + c.x0 + '" x2="' + c.x0 + '" y1="' + g.yc + '" y2="' + (g.H - 1) + '" stroke="#F2F3F7" stroke-opacity=".07"/>';
+    });
+    s += '<g id="rkl"></g><g id="rkd">' + N.map(function (n) { return '<g class="rk-d" data-id="' + esc(n.id) + '"><circle class="rn" r="' + (g.r + 4) + '" fill="none" stroke="#F2F3F7" stroke-width="2"/><circle class="b" r="' + g.r + '"/></g>'; }).join("") + "</g>";
+    svg.setAttribute("viewBox", "0 0 " + g.W + " " + g.H); svg.style.height = g.H + "px"; svg.innerHTML = s;
+    N.forEach(function (n, i) { n.el = $("rkd").children[i]; n.b = n.el.lastChild; });
+  }
+  // Точки одного срока: полосы — рядами по центру, шкала — «роем»: на своей высоте, а если
+  // место занято — рядом. Высоту двигаем только когда ряд заполнен целиком
+  function lay() {
+    var g = G, o = { protection: 0, autocall: 1, revconv: 2, booster: 3, warrant: 4, discount: 5 };
+    N.forEach(function (n) { n.v = calc(n.r, st.d); });
+    g.cols.forEach(function (c, k) {
+      var L = N.filter(function (n) { return n.k === k; }).sort(function (a, b) { return o[a.g] - o[b.g] || cls(a.r).localeCompare(cls(b.r)) || (a.id < b.id ? -1 : 1); });
+      [["plus", g.yp, g.hp], ["zero", g.yz, g.hz], ["co", g.yc, g.hc]].forEach(function (b) {
+        var q = L.filter(function (n) { return n.v.s === b[0]; }), rw = Math.ceil(q.length / c.per), per = Math.ceil(q.length / (rw || 1)), my = b[1] + (g.cap + b[2]) / 2 - .5;
+        q.forEach(function (n, i) { var y = Math.floor(i / per), m = Math.min(per, q.length - y * per); n.x = c.cx + (i % per - (m - 1) / 2) * g.sp; n.y = my + (y - (rw - 1) / 2) * g.sp; });
+      });
+      var P = [], half = (c.x1 - c.x0) / 2 - g.r - 3, W = L.filter(function (n) { return n.v.s === "part" || n.v.s === "all"; }).sort(function (a, b) { return a.v.loss - b.v.loss; });
+      function free(x, y) { return P.every(function (p) { var a = p.x - x, b = p.y - y; return a * a + b * b >= g.sp * g.sp - .5; }); }
+      W.forEach(function (n) {
+        if (P.indexOf(n) >= 0) return;
+        var y0 = g.Y(n.v.loss), dy, dx, j, done, row = W.filter(function (m) { return m.v.loss === n.v.loss; }), rx = function (i) { return c.cx + (i - (row.length - 1) / 2) * g.sp; };
+        if (row.length > 1 && (row.length - 1) / 2 * g.sp <= half + 1 && row.every(function (m, i) { return free(rx(i), y0); })) { row.forEach(function (m, i) { m.x = rx(i); m.y = y0; P.push(m); }); return; }
+        for (dy = 0; dy < 60 && !done; dy = dy > 0 ? -dy : -dy + 1) for (j = 0; j * g.sp / 4 <= half && !done; j++) for (dx = j; dx >= -j; dx -= 2 * j || 1) {
+          var x = c.cx + dx * g.sp / 4, y = y0 + dy;
+          if (y < g.yl + g.r + 2) continue;
+          if (free(x, y)) { n.x = x; n.y = y; P.push(n); done = 1; break; }
+        }
+        if (!done) { n.x = c.cx; n.y = y0; P.push(n); }
+      });
+    });
+  }
+  function paint() {
+    var g = G;
+    lay();
+    N.forEach(function (n) {
+      var full = n.v.s !== "all", on = lit(n);
+      n.el.style.transform = "translate(" + n.x.toFixed(1) + "px," + n.y.toFixed(1) + "px)";
+      n.el.setAttribute("class", "rk-d" + (on ? "" : " off") + (n.id === st.id ? " sel" : "") + (hov === n ? " hov" : ""));
+      n.b.setAttribute("r", full ? g.r : g.r - 1); n.b.setAttribute("fill", full ? n.c : "#191A2F"); n.b.setAttribute("stroke", full ? "none" : n.c); n.b.setAttribute("stroke-width", full ? 0 : 2);
+    });
+    if (st.id && BY[st.id]) $("rkd").appendChild(BY[st.id].el);
+    labels();
+  }
+  // Малые семейства подписаны прямо на карте: четыре точки по цвету не узнать
+  function labels() {
+    var h = "", g = G;
+    if (g.wide) ["booster", "revconv", "autocall"].forEach(function (t) {
+      g.cols.forEach(function (c, k) {
+        var q = N.filter(function (n) { return n.g === t && n.k === k && (n.v.s === "part" || n.v.s === "all"); }); if (!q.length) return;
+        var xs = q.map(function (n) { return n.x; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y = q.reduce(function (a, n) { return a + n.y; }, 0) / q.length;
+        var tx = { booster: "Бустеры", revconv: q[0].r.type === "rcdigital" ? "Условный купон" : "Конвертибл", autocall: "Автоколлы" }[t], w = tx.length * 7.4;
+        // Место без точек: снизу, сверху, справа, слева. Свободного нет — подписи не будет
+        var at = [[(x0 + x1 - w) / 2, y + 24], [(x0 + x1 - w) / 2, y - 14], [x1 + 13, y + 4], [x0 - 13 - w, y + 4]].filter(function (p) {
+          return p[0] > g.gl + 2 && p[0] + w < g.W && p[1] > g.yl + 16 && p[1] < g.yb - 4 && !N.some(function (n) { return n.x > p[0] - g.r - 2 && n.x < p[0] + w + g.r + 2 && n.y > p[1] - 11 - g.r && n.y < p[1] + 3 + g.r; }); })[0];
+        if (at) h += '<text class="rk-lb" x="' + at[0] + '" y="' + at[1] + '" font-size="12.5" fill-opacity="' + (q.some(lit) ? .8 : .2) + '" stroke="#191A2F" stroke-opacity=".55" stroke-width="3" paint-order="stroke">' + tx + "</text>";
+      });
+    });
+    $("rkl").innerHTML = h;
+  }
+
+  // ── Панель: итог по карте или выбранный продукт
+  var SUM = [["plus", "в плюсе", 1], ["zero", "возвращают вложенное", 1], ["part", "теряют часть", 1], ["all", "теряют весь вход", 0], ["co", "от рынка не зависят, риск в компании", 1]];
+  function mark(full) { var c = "#F2F3F7"; return '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="' + (full ? 6 : 5) + '" fill="' + (full ? c : "none") + '" stroke="' + c + '" stroke-width="' + (full ? 0 : 2) + '"/></svg>'; }
+  function panel() {
+    var p = $("rp"), n = BY[st.id], T = N.filter(function (n) { return (!st.t || n.g === st.t) && (!st.c || cls(n.r) === st.c); });
+    p.className = "rk-p" + (n ? " has" : "");
+    var h = "";
+    if (!n || matchMedia("(max-width: 1080px)").matches) {
+      h += "<div><h2>" + (st.d ? "При падении на" + NB + st.d + "%" : "Если актив стоит на месте") + '</h2><ul class="rk-sum">' + SUM.map(function (s) {
+        var q = T.filter(function (n) { return n.v.s === s[0]; }), sm = "", L = q.map(function (n) { return n.v.loss; });
+        if (q.length && (s[0] === "part" || s[0] === "all")) { var a = Math.min.apply(null, L), b = Math.max.apply(null, L); sm = "<small>" + (b - a < 1 ? rub(b) : "от " + rub(a) + " до " + rub(b)) + "</small>"; }
+        return '<li><button type="button" data-g="' + s[0] + '" aria-pressed="' + (st.g === s[0]) + '"' + (q.length ? "" : " disabled") + ">" + mark(s[2]) + '<span class="n">' + q.length + '</span><span class="t">' + s[1] + sm + "</span></button></li>";
+      }).join("") + '</ul><p class="rk-hint">Суммы на 1' + NB + "млн" + NB + "₽ номинала. У варранта потеря не больше цены входа, поэтому при падении он стоит на месте. Бустер и конвертибл уходят вниз вместе с активом.</p></div>";
+    }
+    if (n) {
+      var r = n.r, v = n.v, w = worst(r), min = Number(r.minNom) || 0, fu = PU.peers(PU.assetKey(r)).length > 1 ? PU.forecastUrl(r, -st.d) : "";
+      var nr = N.filter(function (x) { return x !== n && lit(x); }).sort(function (a, b) { return Math.hypot(a.x - n.x, a.y - n.y) - Math.hypot(b.x - n.x, b.y - n.y); }).slice(0, 3);
+      h += '<div class="rk-c' + (p.dataset.id ? " still" : "") + '"><button type="button" class="rk-back" data-x="1">‹ Итог по карте</button><button type="button" class="x" data-x="1" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
+        '<div class="hd">' + PU.glyph(r) + "<div><h2>" + esc(name(r)) + "</h2>" + (sub(r) ? '<p class="sb">' + esc(sub(r)) + "</p>" : "") + "</div></div><dl>" +
+        "<div><dt>" + (v.s === "co" ? "Падение рынка" : st.d ? "Потеря при −" + st.d + "%" : "Потеря без роста") + '</dt><dd class="' + (v.s === "plus" ? "up" : v.loss > 2.5 ? "dn" : "") + (v.s === "co" ? " tx" : "") + '">' + (v.s === "co" ? "не влияет" : v.s === "plus" ? "в плюсе" : lossTx(n)) + "</dd></div>" +
+        "<div><dt>Больше всего можно потерять</dt><dd" + (w[1] ? ' class="tx"' : "") + ">" + w[0] + "</dd></div>" +
+        '<div class="en"><dt>Вход на 1' + NB + "млн" + NB + "₽ номинала</dt><dd>" + rub(ent(r) * 10) + "</dd></div></dl>" +
+        '<p class="nt">' + esc(note(n)) + (min > 1e6 ? " Доступен от " + rub(min / 1000) + " номинала." : "") + "</p>" +
+        '<div class="ac"><a class="rk-go" href="instrument.html?id=' + encodeURIComponent(r.id) + '">Открыть продукт</a><span class="st"><button type="button" data-s="-1" aria-label="Предыдущая точка"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-s="1" aria-label="Следующая точка"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>' +
+        (fu ? '<a class="rk-2" href="' + esc(fu) + '">Проверить рост ↗</a>' : "") + "</div>" +
+        (nr.length ? '<div class="rk-nr"><p>Рядом на карте</p>' + nr.map(function (x) { return '<button type="button" data-id="' + esc(x.id) + '"><span>' + esc(name(x.r)) + "</span><b>" + lossTx(x) + "</b></button>"; }).join("") + "</div>" : "") + "</div>";
+    }
+    p.innerHTML = h; p.dataset.id = st.id;
+  }
+
+  function list() {
+    var L = N.filter(lit).sort(function (a, b) { return (a.v.s === "co") - (b.v.s === "co") || a.v.loss - b.v.loss || S.tenorYears(a.r) - S.tenorYears(b.r); });
+    $("rlt").textContent = "Те же продукты списком · " + L.length;
+    if (!$("rl").open) return;
+    $("rlb").innerHTML = '<table><thead><tr><th>Продукт</th><th>Срок</th><th class="r">' + (st.d ? "Потеря при −" + st.d + "%" : "Потеря без роста") + "</th></tr></thead><tbody>" + L.map(function (n) {
+      return '<tr><td><a href="instrument.html?id=' + encodeURIComponent(n.id) + '">' + esc(name(n.r)) + "</a>" + (sub(n.r) ? "<small>" + esc(sub(n.r)) + "</small>" : "") + "</td><td>" + esc(String(n.r.tenor).replace(" ", NB)) + '</td><td class="r">' + (n.v.s === "co" ? "дефолт<br>компании" : lossTx(n)) + (n.v.s === "all" ? "<small>весь вход</small>" : "") + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  // ── Управление
+  function head() {
+    $("rh").innerHTML = "Если актив " + '<span class="mv' + (st.d ? "" : " z") + '">' + say(st.d) + "</span>";
+    $("rs").value = st.d; $("rs").setAttribute("aria-valuetext", "актив " + say(st.d));
+    [].forEach.call($("rt").children, function (b) { b.classList.toggle("on", +b.dataset.d === st.d); });
+  }
+  function legend() {
+    var cs = []; ALL.forEach(function (r) { if (cs.indexOf(cls(r)) < 0) cs.push(cls(r)); });
+    var ord = ["Акции РФ", "Акции США", "Облигации", "Индекс", "Золото", "Крипто", "Валюта"]; cs.sort(function (a, b) { return (ord.indexOf(a) + 1 || 99) - (ord.indexOf(b) + 1 || 99); });
+    $("rf").innerHTML = GR.map(function (g) { var q = N.filter(function (n) { return n.g === g[0]; }).length; return q ? '<button type="button" data-t="' + g[0] + '" aria-pressed="' + (st.t === g[0]) + '"><i style="background:' + PU.FAMC[g[0]] + '"></i>' + g[1] + " <small>" + q + "</small></button>" : ""; }).join("") +
+      '<label class="sl' + (st.c ? " on" : "") + '"><span>' + esc(st.c || "Все активы") + '</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><select aria-label="Активы"><option value="">Все активы</option>' + cs.map(function (c) { return '<option' + (c === st.c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>";
+  }
+  function all() { head(); paint(); if (BY[st.id] && !lit(BY[st.id])) { st.id = ""; paint(); } panel(); list(); addr(); }
+  var tm = 0, intro = false;
+  function addr() {
+    clearTimeout(tm); if (intro) return;
+    tm = setTimeout(function () {
+      var p = new URLSearchParams(); if (st.d !== 30) p.set("d", st.d); if (st.t) p.set("t", st.t); if (st.c) p.set("c", st.c); if (st.id) p.set("id", st.id); if (Q.get("ref")) p.set("ref", Q.get("ref"));
+      try { history.replaceState(history.state, "", location.pathname + (p.toString() ? "?" + p : "")); } catch (e) {}
+    }, 300);
+  }
+  function setD(d) { if (d === st.d) return; st.d = d; if (st.g) st.g = ""; all(); }
+  function pick(n) {
+    st.id = n ? n.id : ""; hover(null); paint(); panel(); addr(); seen(n);
+    $("rst").textContent = n ? n.r.name + ". " + tipTx(n) : "";
+  }
+  // На телефоне карточка снизу не должна закрывать выбранную точку
+  function seen(n) {
+    if (!n || !matchMedia("(max-width: 1080px)").matches) return;
+    var y = svg.getBoundingClientRect().top + n.y, lim = innerHeight - $("rp").querySelector(".rk-c").offsetHeight - 40;
+    if (y > lim || y < 90) scrollBy({ top: y - Math.max(120, lim), behavior: still ? "auto" : "smooth" });
+  }
+  function order() { return N.filter(lit).sort(function (a, b) { return a.k - b.k || a.y - b.y || a.x - b.x; }); }
+  function step(k) { var L = order(), i = L.indexOf(BY[st.id]); if (!L.length) return; pick(L[(i < 0 ? (k > 0 ? 0 : L.length - 1) : i + k + L.length) % L.length]); }
+
+  var hov = null;
+  function near(e, max) {
+    var b = svg.getBoundingClientRect(), x = (e.clientX - b.left) * G.W / b.width, y = (e.clientY - b.top) * G.H / b.height, best = null, m = max;
+    N.forEach(function (n) { if (!lit(n)) return; var d = Math.hypot(n.x - x, n.y - y); if (d < m) { m = d; best = n; } });
+    return best;
+  }
+  function hover(n) {
+    if (hov === n) return; if (hov) hov.el.classList.remove("hov"); hov = n; var t = $("rtip");
+    t.classList.toggle("on", !!n); if (!n) return;
+    n.el.classList.add("hov"); t.innerHTML = "<b>" + esc(name(n.r)) + "</b>" + (sub(n.r) ? "<span>" + esc(sub(n.r)) + "</span>" : "") + "<span>" + tipTx(n) + "</span>";
+    var w = t.offsetWidth, h = t.offsetHeight, x = Math.max(0, Math.min(G.W - w, n.x - w / 2)), y = n.y - h - 14; if (y < 0) y = n.y + 16;
+    t.style.transform = "translate(" + x + "px," + y + "px)";
+  }
+  svg.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") hover(near(e, 18)); });
+  svg.addEventListener("pointerleave", function () { hover(null); });
+  svg.addEventListener("click", function (e) { pick(near(e, matchMedia("(pointer: coarse)").matches ? 30 : 18)); });
+  svg.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") step(1); else if (e.key === "ArrowLeft" || e.key === "ArrowUp") step(-1);
+    else if (e.key === "Enter" && st.id) location.href = "instrument.html?id=" + encodeURIComponent(st.id); else if (e.key === "Escape" && st.id) pick(null); else return; e.preventDefault();
+  });
+  $("rs").addEventListener("input", function () { stop(); setD(+this.value); });
+  $("rt").innerHTML = [0, 10, 20, 30, 40, 50, 60].map(function (d) { return '<button type="button" tabindex="-1" data-d="' + d + '" style="left:' + d / MAXD * 100 + '%">' + (d ? "−" + d + "%" : "0%") + "</button>"; }).join("");
+  $("rt").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { stop(); setD(+b.dataset.d); } });
+  $("rf").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st.t = st.t === b.dataset.t ? "" : b.dataset.t; st.g = ""; legend(); all(); });
+  $("rf").addEventListener("change", function (e) { st.c = e.target.value; st.g = ""; legend(); all(); });
+  $("rp").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.x) pick(null); else if (b.dataset.s) step(+b.dataset.s); else if (b.dataset.id) pick(BY[b.dataset.id]); else if (b.dataset.g) { st.g = st.g === b.dataset.g ? "" : b.dataset.g; paint(); panel(); list(); }
+  });
+  $("rl").addEventListener("toggle", list);
+
+  if (matchMedia("(max-width: 860px)").matches) document.documentElement.classList.add("has-mbar");
+  var W0 = 0; new ResizeObserver(function () { var w = Math.round(svg.clientWidth); if (w && w !== W0) { W0 = w; G = geo(); frame(); paint(); panel(); } }).observe(svg);
+  G = geo(); W0 = G.W; frame(); legend();
+
+  // Первый заход: актив падает от нуля до 30% — видно, кто стоит, а кто тонет.
+  // Ждём ответа на вопрос о квалификации, иначе движение прошло бы за ним
+  var iv = 0, iv2 = 0;
+  function stop() { clearInterval(iv); clearInterval(iv2); intro = false; }
+  if (Q.get("d") == null && !st.id && !still && !document.hidden) {
+    intro = true; st.d = 0; all(); var t1 = Date.now();
+    iv = setInterval(function () {
+      if (window.QualGate && QualGate.need && QualGate.need() && Date.now() - t1 < 6e4 || document.documentElement.classList.contains("qg-lock")) return;
+      clearInterval(iv); setTimeout(function () { if (!intro) return; iv2 = setInterval(function () { if (st.d >= 25) { clearInterval(iv2); intro = false; } setD(Math.min(30, st.d + 5)); }, 190); }, 500);
+    }, 250);
+  } else {
+    all();
+    // Пришли с карточки продукта: точка сразу на виду
+    if (BY[st.id]) setTimeout(function () { seen(BY[st.id]); }, 350);
+  }
+  window.RiskMap = { state: st, calc: calc, nodes: N };
+})();
+</script>
+<script src="chat.js?v=38"></script>
+<script src="search.js?v=12"></script>
+<script src="nav-about.js?v=13"></script>
+<script src="qualgate.js?v=10"></script>
+<script src="ptr.js?v=3" defer></script>
+<script src="ny.js?v=1" defer></script>
+</body>
+</html>
