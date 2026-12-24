@@ -1489,9 +1489,9 @@
         if (!plReady()) out += LAZY.pl === 2 ? '<p class="tg-note">Не удалось загрузить размещённые выпуски — обновите страницу.</p>' : '<p class="tg-wait">Ищу среди размещённых выпусков…</p>';
         if (!out && plReady() && window.Find) {
           // Опечатка, синоним или бумага, на которую выпусков нет, а продукты есть
-          var F = Find.search(q), g = { off: F.off.map(function (x) { return x.r; }), pl: F.iss.map(function (x) { return x.r; }) };
-          lastIss = g.off.length + g.pl.length;
-          return '<p class="tg-fn">' + esc(F.kind === "isin" || (F.kind === "fix" && lastIss) ? F.note : lastIss ? "Ближе всего:" : "Среди выпусков такого нет.") + "</p>" + issGroups(g) +
+          var F = Find.search(q), close = { off: F.off.map(function (x) { return x.r; }), pl: F.iss.map(function (x) { return x.r; }) };
+          lastIss = close.off.length + close.pl.length;
+          return '<p class="tg-fn">' + esc(F.kind === "isin" || (F.kind === "fix" && lastIss) ? F.note : lastIss ? "Ближе всего:" : "Среди выпусков такого нет.") + "</p>" + issGroups(close) +
             (F.prod.length ? '<button type="button" class="tg-fbtn" data-fany data-pq="' + esc(q) + '">Продукты по этому запросу · ' + F.prod.length + "</button>" : "") + (F.kind === "isin" || lastIss ? "" : askBtn(F));
         }
         return out || '<p class="tg-note">Ничего не нашлось. ISIN — 12 знаков, начинается с RU. Ещё можно искать по серии («СП-2-90») или активу («ОФЗ 26238», «золото»).</p>';
