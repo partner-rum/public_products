@@ -71,6 +71,210 @@ window.PLACEMENTS_DATA = {
    "src": "sales"
   },
   {
+   "isin": "RU000A10DEH9",
+   "name": "СФО РСП СП-2-82-ЦБ-RUB",
+   "serial": "СФО РСП СП-2-82-ЦБ-RUB",
+   "secid": "RU000A10DEH9",
+   "issuer": "SFO-RSP",
+   "currency": "RUB",
+   "notional": 1000.0,
+   "regNumber": "6-16-00761-R-002P",
+   "issueStart": "2026-12-09",
+   "maturity": "2027-06-21",
+   "fx": false,
+   "bid": 6.75,
+   "kind": "participation",
+   "wrapper": null,
+   "basket": [
+    {
+     "t": "VTBR",
+     "n": "ВТБ",
+     "w": 1.0,
+     "f0": 53.83,
+     "px": 52.28,
+     "pxTime": "2026-12-24",
+     "perfPct": -2.9
+    }
+   ],
+   "dates": {
+    "initialFixing": "2026-12-11",
+    "expiry": "2027-06-11",
+    "settlement": "2027-06-21"
+   },
+   "payoff": {
+    "optType": "CALL",
+    "style": "EUROPEAN",
+    "strikePct": 107.0,
+    "strike2Pct": null,
+    "participationPct": 100.0,
+    "protectionPct": 0.0
+   },
+   "perfPct": -2.9
+  },
+  {
+   "isin": "RU000A10F3V8",
+   "name": "РСП СП-1-96-ЦБ-RUB",
+   "serial": "РСП СП-1-96-ЦБ-RUB",
+   "secid": "RU000A10F3V8",
+   "issuer": "SFO-RSP",
+   "currency": "RUB",
+   "notional": 1000.0,
+   "regNumber": "6-67-00761-R-001P",
+   "issueStart": "2026-12-08",
+   "maturity": "2029-12-13",
+   "fx": true,
+   "bid": 23.25,
+   "kind": "participation",
+   "wrapper": null,
+   "basket": [
+    {
+     "t": "Index_RSP_96_Health",
+     "n": "Index RSP 96 Health",
+     "w": 1.0,
+     "f0": null,
+     "px": 100.0,
+     "pxTime": "2026-12-07"
+    }
+   ],
+   "dates": {
+    "initialFixing": "2026-12-30",
+    "expiry": "2029-11-05",
+    "settlement": "2029-12-13"
+   },
+   "payoff": {
+    "optType": "CALL_SPREAD",
+    "style": "EUROPEAN",
+    "strikePct": 100.0,
+    "strike2Pct": 200.0,
+    "participationPct": 100.0,
+    "protectionPct": 0.0
+   },
+   "perfPct": null
+  },
+  {
+   "isin": "RU000A10CRW2",
+   "name": "РСП СП-1-61",
+   "serial": "РСП СП-1-61",
+   "secid": "RU000A10CRW2",
+   "issuer": "SFO-RSP",
+   "currency": "RUB",
+   "notional": 1000.0,
+   "regNumber": "6-61-00761-R-001P",
+   "issueStart": "2026-12-02",
+   "maturity": "2029-12-19",
+   "fx": true,
+   "bid": 25.25,
+   "kind": "participation",
+   "wrapper": null,
+   "basket": [
+    {
+     "t": "RUMEQB",
+     "n": "RUMEQB",
+     "w": 1.0,
+     "f0": 100.0,
+     "px": 100.0,
+     "pxTime": "2026-11-09",
+     "perfPct": 0.0
+    }
+   ],
+   "dates": {
+    "initialFixing": "2026-12-10",
+    "expiry": "2029-11-09",
+    "settlement": "2029-12-19"
+   },
+   "payoff": {
+    "optType": "CALL_SPREAD",
+    "style": "EUROPEAN",
+    "strikePct": 100.0,
+    "strike2Pct": 200.0,
+    "participationPct": 100.0,
+    "protectionPct": 0.0
+   },
+   "perfPct": 0.0
+  },
+  {
+   "isin": "RU000A10BZ51",
+   "name": "РСП СП-1-46-ЦБ-FX-RUB",
+   "serial": "РСП СП-1-46-ЦБ-FX-RUB",
+   "secid": "RU000A10BZ51",
+   "issuer": "SFO-RSP",
+   "currency": "RUB",
+   "notional": 1000.0,
+   "regNumber": "6-46-00761-R-001P",
+   "issueStart": "2026-10-28",
+   "maturity": "2029-12-13",
+   "fx": true,
+   "bid": 24.75,
+   "kind": "participation",
+   "wrapper": null,
+   "basket": [
+    {
+     "t": "Index_RSP_46_Quant",
+     "n": "Index RSP 46 Quant",
+     "w": 1.0,
+     "f0": 100.0,
+     "px": 100.0,
+     "pxTime": "2026-10-05",
+     "perfPct": 0.0
+    }
+   ],
+   "dates": {
+    "initialFixing": "2026-11-05",
+    "expiry": "2029-11-05",
+    "settlement": "2029-12-13"
+   },
+   "payoff": {
+    "optType": "CALL_SPREAD",
+    "style": "EUROPEAN",
+    "strikePct": 100.0,
+    "strike2Pct": 200.0,
+    "participationPct": 100.0,
+    "protectionPct": 0.0
+   },
+   "perfPct": 0.0
+  },
+  {
+   "isin": "RU000A10CVK9",
+   "name": "СФО РСП СП-2-80-ЦБ-RUB",
+   "serial": "СФО РСП СП-2-80-ЦБ-RUB",
+   "secid": "RU000A10CVK9",
+   "issuer": "SFO-RSP",
+   "currency": "RUB",
+   "notional": 1000.0,
+   "regNumber": "6-14-00761-R-002P",
+   "issueStart": "2026-10-27",
+   "maturity": "2028-11-08",
+   "fx": false,
+   "bid": 6.0,
+   "kind": "participation",
+   "wrapper": null,
+   "basket": [
+    {
+     "t": "DOFZ26238",
+     "n": "ОФЗ 26238",
+     "w": 1.0,
+     "f0": 52.218,
+     "px": 49.544,
+     "pxTime": "2026-12-24",
+     "perfPct": -5.1
+    }
+   ],
+   "dates": {
+    "initialFixing": "2026-10-29",
+    "expiry": "2028-10-25",
+    "settlement": "2028-11-08"
+   },
+   "payoff": {
+    "optType": "CALL",
+    "style": "EUROPEAN",
+    "strikePct": 100.0,
+    "strike2Pct": null,
+    "participationPct": 100.0,
+    "protectionPct": 0.0
+   },
+   "perfPct": -5.1
+  },
+  {
    "isin": "RU000A10B9Y3",
    "name": "СФО РСП СП-1-31-ЦБ-FX-RUB",
    "serial": "СФО РСП СП-1-31-ЦБ-FX-RUB",
@@ -122,7 +326,7 @@ window.PLACEMENTS_DATA = {
    "regNumber": "6-04-00761-R-002P",
    "issueStart": "2026-09-10",
    "maturity": "2028-10-18",
-   "fx": false,
+   "fx": true,
    "bid": 1.5,
    "kind": "participation",
    "wrapper": null,
@@ -857,7 +1061,7 @@ window.PLACEMENTS_DATA = {
    "regNumber": "6-03-00761-R-002P",
    "issueStart": "2025-11-27",
    "maturity": "2026-12-23",
-   "fx": false,
+   "fx": true,
    "bid": null,
    "kind": "participation",
    "wrapper": null,
@@ -980,7 +1184,7 @@ window.PLACEMENTS_DATA = {
    "regNumber": "6-02-00761-R-002P",
    "issueStart": "2025-11-20",
    "maturity": "2026-12-17",
-   "fx": false,
+   "fx": true,
    "bid": null,
    "kind": "participation",
    "wrapper": null,
