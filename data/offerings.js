@@ -3,7 +3,7 @@
 // оставаться СТРОГИМ JSON (двойные кавычки, без комментариев внутри). Новый выпуск = объект
 // в НАЧАЛО items[]. status: "upcoming" | "live". Материалы кладём в docs/.
 window.OFFERINGS = {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "items": [
   {
    "id": "sp-1-63",
@@ -44,9 +44,9 @@ window.OFFERINGS = {
    ],
    "today": {
     "price": 100,
-    "volume": 22941,
-    "date": "2026-12-24",
-    "time": "11:24"
+    "volume": 6911,
+    "date": "2026-12-25",
+    "time": "10:40"
    },
    "accent": "#8E7CC3",
    "payoff": "track",
