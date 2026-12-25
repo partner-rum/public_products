@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-25 10:32",
+  "updated": "2026-12-25 13:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -19,7 +19,7 @@ window.RATES = {
       "id": "RUSFAR",
       "term": "овернайт",
       "days": 1,
-      "rate": 13.76
+      "rate": 13.77
     },
     {
       "id": "RUSFAR1W",
@@ -31,19 +31,19 @@ window.RATES = {
       "id": "RUSFAR2W",
       "term": "2 недели",
       "days": 14,
-      "rate": 14.01
+      "rate": 14.02
     },
     {
       "id": "RUSFAR1M",
       "term": "1 месяц",
       "days": 30,
-      "rate": 14.02
+      "rate": 14.01
     },
     {
       "id": "RUSFAR3M",
       "term": "3 месяца",
       "days": 90,
-      "rate": 14.26
+      "rate": 14.25
     }
   ],
   "funds": [
@@ -52,49 +52,49 @@ window.RATES = {
       "name": "БКС Денежный рынок",
       "price": 14.922,
       "ter": 0.2,
-      "rate": 13.56
+      "rate": 13.57
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.95,
+      "price": 137.8,
       "ter": 0.2,
-      "rate": 13.56
+      "rate": 13.57
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
       "price": 2.1676,
       "ter": 0.29,
-      "rate": 13.47
+      "rate": 13.48
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
       "price": 20.1635,
       "ter": 0.3,
-      "rate": 13.46
+      "rate": 13.47
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.904,
+      "price": 162.906,
       "ter": 0.3,
-      "rate": 13.46
+      "rate": 13.47
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 184.41,
+      "price": 184.42,
       "ter": 0.69,
-      "rate": 13.07
+      "rate": 13.08
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 170.4,
+      "price": 170.41,
       "ter": 1.15,
-      "rate": 12.61
+      "rate": 12.62
     }
   ],
   "ofz": [
@@ -103,21 +103,21 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.11,
-      "rate": 11.74
+      "rate": 11.95
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.78,
-      "rate": 13.29
+      "rate": 13.28
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.07,
-      "rate": 13.54
+      "rate": 13.49
     },
     {
       "id": "SU26236RMFS8",
@@ -801,6 +801,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "Россельхозбанк",
+      "name": "Социальный",
+      "rate": 14.1,
+      "kind": "deposit",
+      "termMonths": 12,
+      "daysFrom": 365,
+      "daysTo": 365,
+      "minAmount": 1,
+      "url": "https://finuslugi.ru/vklady/rosselhozbank_socialnyj",
+      "promo": false,
+      "floating": false,
+      "refill": true,
+      "capitalization": true,
+      "feature": null
+    },
+    {
       "bank": "Солид Банк",
       "name": "Детский",
       "rate": 14.0,
@@ -990,22 +1006,6 @@ window.RATES = {
       "floating": false,
       "refill": false,
       "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "Россельхозбанк",
-      "name": "Социальный",
-      "rate": 13.8,
-      "kind": "deposit",
-      "termMonths": 12,
-      "daysFrom": 365,
-      "daysTo": 365,
-      "minAmount": 1,
-      "url": "https://finuslugi.ru/vklady/rosselhozbank_socialnyj",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
       "feature": null
     },
     {
