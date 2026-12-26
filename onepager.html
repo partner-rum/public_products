@@ -11,6 +11,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
 <script>
+  /* Расчёт AI-ассистента по ссылке открывается карточкой: живой график, своя сумма, «Обсудить».
+     Лист остаётся за кнопкой PDF (print=1) и сборкой файла на телефоне (pdfgen=1). */
+  if (/[?&]pq=/.test(location.search) && !/[?&](print|pdfgen|debug)=/.test(location.search))
+    location.replace("instrument.html" + location.search);
+</script>
+<script>
   /* ПРИНУДИТЕЛЬНЫЙ VIEWPORT 972 УБРАН 28.08.2026.
      Он вписывал слайд 960px в экран телефона целиком — масштаб выходил 0,39,
      и основной текст листа превращался в 4pt, подписи плиток в 3,5pt. Заодно
@@ -298,8 +304,17 @@
     .bk-row { flex-wrap: wrap; }
     /* .c-row — двухколоночный ряд слайда; без него колонки остаются рядом
        и ряд уезжает за экран на 53px (замер на 375) */
-    .c-body, .c-row, .col, .col.between { display: block; }
-    .c-row > * { width: auto !important; max-width: 100%; }
+    .c-body { display: block; }
+    .c-row, .col, .col.between { display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; }
+    .c-row > * { width: auto !important; max-width: 100%; min-width: 0; }
+    .c-row > .col + .col { margin-top: 8px; }
+    .callout { padding: 16px; }
+    .callout .under { margin-top: 14px; padding-top: 14px; }
+    .under .expl { -webkit-line-clamp: none; }
+    .param { padding: 10px 12px; }
+    .scen { gap: 8px; }
+    .scard { padding: 11px 12px; }
+    .example { margin-top: 4px; }
     #deck svg { max-width: 100%; height: auto; }
     .params { grid-template-columns: 1fr 1fr; }
     .t-blocks { display: none; }    /* декоративные прямоугольники титула */
@@ -308,7 +323,12 @@
     .param .k, .lbl, .c-badge, .scard .sd, .scard .sr-sub { font-size: 11px; }
     .t-title { font-size: 26px; } .c-title { font-size: 20px; } .d-title { font-size: 20px; }
     /* логотип не сжимается, дисклеймер шапки не упирается в подпись типа */
-    .t-top { gap: 16px; margin-bottom: 22px; }
+    .t-top { flex-direction: column; gap: 14px; margin-bottom: 26px; }
+    .t-top .qual { text-align: left; }
+    .t-meta { margin-top: 16px; }
+    .c-head, .slide.basketed .c-head { padding: 4px 0 0; }
+    .c-body, .slide.basketed .c-body { padding: 18px 0 0; }
+    .c-foot, .slide.basketed .c-foot { padding: 16px 0 0; }
     .t-brand .rb-logo { height: 28px; width: auto; }
     .sheet-foot .sf-s { font-size: 12px; }
     /* Оставшиеся печатные 9–10,5px: подпись котировки, пояснения, дата листа */
@@ -332,7 +352,8 @@
 <div id="deck"></div>
 
 <script src="data/instruments.js?v=fx8"></script>
-<script src="data/lib.js?v=ax12"></script>
+<script src="data/lib.js?v=ax13"></script>
+<script src="pq.js?v=1"></script>
 <script src="data/offerings.js?v=srv24"></script>
 <script src="sheet.js?v=1"></script>
 <script src="share.js?v=10"></script>
@@ -416,117 +437,16 @@
   const PREVIEW = offering ? null : readPreview();
 
   // ── Лист под расчёт AI-ассистента (?pq=<id>) ────────────────────────────────
-  // Чат кладёт каждый удачный расчёт CALL/PUT в хранилище воркера и даёт ссылку
-  // onepager.html?pq=<id>. Цифры берутся ТОЛЬКО оттуда, а не из адреса: параметры
-  // в адресе позволили бы напечатать официальный лист Rumberg с любой ценой.
-  const PQ = offering ? "" : (qs.get("pq") || "");
-  const PQ_OK = /^[a-z0-9]{16}$/.test(PQ);
-  const PQ_API = (location.hostname === "invest.rumberg.ru" ? "/api" : "https://so-leads.ruslan-sabirov.workers.dev") + "/pq";
-  const clean = (v) => String(v == null ? "" : v).replace(/[<>&"']/g, "").slice(0, 120);
-  function pqItem(r) {
-    if (r && r.type === "protection") return pqProt(r);
-    if (r && r.type === "autocall") return pqAuto(r);
-    if (r && r.type === "discount") return pqDisc(r);
-    if (r && r.type === "revconv") return pqRc(r);
-    if (!r || r.type !== "warrant" || (r.structure !== "call" && r.structure !== "put" && r.structure !== "cs")) return null;
-    const q = Number(r.quote), k = Number(r.strike);
-    if (!(q > 0 && q < 100) || !(k >= 20 && k <= 300)) return null;
-    // Колл-спред из чата (30.11.2026): потолок K₂ выше страйка, котировка меньше наибольшей выплаты K₂ − K
-    const k2 = r.structure === "cs" ? Number(r.strike2) : null;
-    if (r.structure === "cs" && !(k2 >= k + 5 && k2 <= 400 && q < k2 - k)) return null;
-    // Колл на корзину (чат, 18.11.2026): бумаги, режим и веса — в те же поля, что у корзин доски, лист
-    // описывает их общим S.basketOf («среднее по корзине» / «худшая из корзины»).
-    const bk = Array.isArray(r.basket) ? r.basket.map(clean).filter((t) => /^[A-Z0-9._-]{1,12}$/.test(t)) : [];
-    if (bk.length > 1) {
-      if (bk.length > 5 || r.structure !== "call") return null;   // колл-спреда на корзину чат не считает
-      const avg = r.basketMode === "avg";
-      let bw = null;
-      if (avg && Array.isArray(r.basketW) && r.basketW.length === bk.length) {
-        const ws = r.basketW.map(Number), sum = ws.reduce((x, y) => x + y, 0);
-        if (ws.every((x) => isFinite(x) && x >= 0) && Math.abs(sum - 100) < 0.6) bw = ws;
-      }
-      return { id: "chat-" + PQ, type: "warrant", structure: "call", name: clean(r.name), underlying: clean(r.underlying),
-        basket: bk, basketMode: avg ? "avg" : "wo", basketW: bw, currency: clean(r.currency) || "RUB", strike: k, strike2: null,
-        spot: 100, tenor: clean(r.tenor), quote: q, minNom: 1000000, chat: true, at: Number(r.at) || 0, code: clean(r.code) };
-    }
-    // Актив — по названию из каталога витрины, если тикер там есть: у прайсера свои
-    // имена («ЛУКОЙЛ»), а описание компании на листе ищется по имени витрины («Лукойл (LKOH)»).
-    let und = clean(r.underlying), name = clean(r.name);
-    const tk = clean(r.ticker);
-    if (tk && !r.isBond) {
-      const L = (window.SITE_DATA && (SITE_DATA.instruments || SITE_DATA.items)) || [];
-      const hit = L.find((x) => x && typeof x.underlying === "string" && x.underlying.indexOf("/") < 0 &&
-        x.underlying.endsWith("(" + tk + ")"));
-      if (hit) {
-        und = hit.underlying;
-        const parts = name.split(" · ");
-        if (parts.length === 3) { parts[1] = und.replace(/\s*\([^)]*\)\s*$/, ""); name = parts.join(" · "); }
-      }
-    }
-    return { id: "chat-" + PQ, type: "warrant", structure: r.structure, name: name,
-      underlying: und, currency: clean(r.currency) || "RUB", strike: k, strike2: k2,
-      spot: 100, tenor: clean(r.tenor), quote: q, minNom: 1000000, chat: true, at: Number(r.at) || 0, code: clean(r.code) };
-  }
-
-  // Защита капитала из чата: цена, участие, защита, страйк и потолок — из записи расчёта.
-  function pqProt(r) {
-    const part = Number(r.participation), floor = Number(r.protectionPct), k = Number(r.strike);
-    const cap = r.cap == null ? null : Number(r.cap), q = Number(r.quote);
-    if (!(part > 0 && part <= 10) || !(floor >= 70 && floor <= 100) || !(k >= 80 && k <= 150)) return null;
-    if (!(q > 0 && q <= 200)) return null;
-    if (cap != null && !(cap > 0 && cap <= 200)) return null;
-    return { id: "chat-" + PQ, type: "protection", name: clean(r.name), underlying: clean(r.underlying),
-      currency: clean(r.currency) || "RUB", strike: k, spot: 100, participation: part, protectionPct: floor,
-      cap: cap, tenor: clean(r.tenor), quote: q, minNom: 1000000, chat: true, at: Number(r.at) || 0, code: clean(r.code) };
-  }
-
-  // Дисконтная облигация из чата (18.11.2026): цена покупки, компания и срок — из записи расчёта;
-  // лист рисуется тем же шаблоном, что дисконтные облигации доски.
-  function pqDisc(r) {
-    const q = Number(r.quote);
-    if (!(q > 0 && q < 100)) return null;
-    // описание компании — у дисконтной облигации доски на ту же компанию
-    const und = clean(r.underlying);
-    const L = (window.SITE_DATA && (SITE_DATA.instruments || SITE_DATA.items)) || [];
-    const hit = L.find((x) => x && x.type === "discount" && x.underlying === und && x.about);
-    return { id: "chat-" + PQ, type: "discount", name: clean(r.name), underlying: und, currency: "RUB", about: hit ? hit.about : "",
-      tenor: clean(r.tenor), quote: q, minNom: 1000000, chat: true, at: Number(r.at) || 0, code: clean(r.code) };
-  }
-
-  // Реверс-конвертибл из чата (23.11.2026): купон, страйк, цена входа и срок — из записи расчёта. Купон в чате
-  // платится один раз, на погашении (cpnAtEnd); years — срок числом, подпись tenor — месяцами или годами.
-  function pqRc(r) {
-    const cpn = Number(r.couponPa), K = Number(r.strike), yrs = Number(r.years) || 0;
-    const price = r.price == null ? 100 : Number(r.price);
-    if (!(cpn > 0 && cpn <= 60) || !(K >= 50 && K <= 110) || !(yrs > 0 && yrs <= 6) || !(price >= 70 && price <= 110)) return null;
-    return { id: "chat-" + PQ, type: "revconv", name: clean(r.name), underlying: clean(r.underlying), currency: "RUB",
-      strike: K, couponPa: cpn, price: price, cpnAtEnd: r.cpnAtEnd === true, years: yrs, tenor: clean(r.tenor), quote: cpn,
-      minNom: 1000000, chat: true, at: Number(r.at) || 0, code: clean(r.code) };
-  }
-
-  // Автоколл из чата: купон, барьеры, частота, период без отзыва и бумаги — из записи расчёта.
-  // Одна бумага — basket не передаём: лист описывает её как базовый актив, а не как корзину.
-  function pqAuto(r) {
-    const cpn = Number(r.couponPa), B = Number(r.protectionPct), CB = Number(r.couponBarrier), AC = Number(r.callBarrier);
-    const per = Number(r.obsPerYear), nc = Number(r.nonCall) || 0, yrs = Number(r.years) || 0;
-    const bk = Array.isArray(r.basket) ? r.basket.map(clean).filter((t) => /^[A-Z0-9.-]{1,12}$/.test(t)) : [];
-    if (!(cpn > 0 && cpn <= 60) || !(B >= 40 && B <= 100) || !(CB >= 40 && CB <= 100) || !(AC >= 80 && AC <= 130)) return null;
-    if ([1, 2, 4, 12].indexOf(per) < 0 || !(nc >= 0 && nc <= 60) || !(yrs >= 0 && yrs <= 6)) return null;
-    if (!bk.length || bk.length > 5) return null;
-    const price = r.price == null ? 100 : Number(r.price);   // цена входа, % номинала (режим «купон → цена»)
-    if (!(price >= 70 && price <= 110)) return null;
-    return { id: "chat-" + PQ, type: "autocall", name: clean(r.name), underlying: clean(r.underlying), price: price,
-      basket: bk.length > 1 ? bk : null, currency: clean(r.currency) || "RUB", couponPa: cpn, couponBarrier: CB,
-      callBarrier: AC, protectionPct: B, nonCall: Math.round(nc), obsPerYear: per, memory: r.memory === true ? true : r.memory === false ? false : null,
-      years: yrs || null, tenor: clean(r.tenor), quote: cpn, minNom: 1000000, chat: true, at: Number(r.at) || 0, code: clean(r.code) };
-  }
+  // Запись читает и разбирает pq.js — один на лист и карточку. Цифры берутся только
+  // из хранилища воркера, а не из адреса.
+  const PQ_ID = offering ? "" : (window.PQ ? PQ.id : "");
 
   function boot(CHAT) {
   // Продукта с таким id нет (снят с витрины, битая ссылка, пустой ?id) — печатаем
   // экран-заглушку вместо чужого продукта: findInstrument теперь возвращает null.
   const found = offering ? null : (CHAT || PREVIEW || S.findInstrument(qs.get("id")));
   // Ссылка на расчёт, которого в хранилище нет (прошло 30 дней, опечатка в адресе).
-  const PQ_STALE = !!PQ && !CHAT;
+  const PQ_STALE = !!PQ_ID && !CHAT;
   // Открыли превью, а черновика в хранилище уже нет (прошло полчаса, другой браузер).
   // Общий текст «продукт снят с витрины» сбивал бы с толку — говорим, что случилось.
   const PREVIEW_STALE = qs.get("preview") === "1" && !PREVIEW && !offering;
@@ -598,8 +518,8 @@
     inst = found;
     nom = inst.minNom; q = inst.quote; name = S.displayName(inst);
     isForeign = S.isFxSensitive(inst.underlying);
-    backHref = inst.chat ? "board.html" : "board.html#" + encodeURIComponent(inst.id);
-    backText = inst.chat ? "← К доске" : "← К инструменту";
+    backHref = inst.chat ? PQ.card() : "board.html#" + encodeURIComponent(inst.id);
+    backText = inst.chat ? "← К расчёту" : "← К инструменту";
   }
   const U = S.underlyingInfo(inst.underlying);
 
@@ -631,7 +551,7 @@
   document.title = "One-pager — " + name;
   { const bl = document.getElementById("back-link"); bl.href = backHref; bl.textContent = backText;
     if (window.matchMedia("(max-width: 760px)").matches) {
-      bl.textContent = backText.replace(/^← К (\S)/, function (m, c) { return c.toUpperCase(); }).replace("Инструменту", "Продукт").replace("Размещению", "Выпуск").replace("Доске", "Продукты");
+      bl.textContent = backText.replace(/^← К (\S)/, function (m, c) { return c.toUpperCase(); }).replace("Инструменту", "Продукт").replace("Размещению", "Выпуск").replace("Расчёту", "Расчёт").replace("Доске", "Продукты");
       if (inst.id && !inst.chat && !offering) bl.href = "instrument.html?id=" + encodeURIComponent(inst.id);
       // Пришли с карточки — это шаг назад, а не ещё одна её копия в истории
       bl.addEventListener("click", function (e) {
@@ -655,12 +575,31 @@
       return (inst.about ? inst.about + " " : "") + "Выплата зависит не от рыночных цен, а от кредитного качества " +
         "компании: если по ней не случится кредитного события, на погашении — 100% номинала.";
     }
-    return S.underlyingLong(inst.underlying) || (U && U.desc) ||
-      (inst.underlying + " — базовый актив, от динамики которого зависит выплата по продукту.");
+    return S.underlyingLong(inst.underlying) || (U && U.desc) || "";
+  }
+  // Описания актива в справочнике нет (у большинства) — на его месте главный риск продукта:
+  // раньше там стояла фраза «X — базовый актив, от динамики которого зависит выплата».
+  // У автоколла и реверс-конвертиблов этот блок и так про риск, у корзины — про корзину.
+  function riskOf() {
+    const cr = " Отдельно действует кредитный риск эмитента облигации.", K = inst.strike || 100, a = inst.underlying;
+    const lv = K === 100 ? "уровня покупки" : S.fmtSmart(K) + "% начального уровня";
+    if (inst.type === "warrant" && inst.structure === "put") return ["актив не упал", "Если " + a + " на дату расчёта окажется не ниже " + lv + ", выплаты нет и премия теряется целиком: вернуть её часть нельзя." + cr];
+    if (inst.type === "warrant") return ["актив не вырос", "Если " + a + " на дату расчёта окажется не выше " + lv + ", выплаты нет и премия теряется целиком: вернуть её часть нельзя." + cr];
+    if (inst.type === "digital") return ["порог не взят", "Если " + a + " на дату расчёта окажется хотя бы немного ниже " + lv + ", " + (inst.floorPct ? "выплаты сверх " + S.fmtSmart(inst.floorPct) + "% номинала нет." : "выплаты нет и премия теряется целиком.") + cr];
+    if (inst.type === "booster") return ["падение актива", "Снижение " + a + " уменьшает выплату один к одному: при падении на 30% вернётся 70% номинала. Выше потолка рост выплату не увеличивает." + cr];
+    if (inst.type === "protection") {
+      const f = inst.protectionPct != null ? inst.protectionPct : 100;
+      return [f >= 100 ? "продажа до погашения" : "падение актива", (f >= 100 ? "Защита действует на погашении: при продаже раньше срока цена может быть ниже номинала. Если " + a + " не вырастет, вернётся номинал без дохода."
+        : "При падении " + a + " вернётся не меньше " + S.fmtSmart(f) + "% номинала: остальные " + S.fmtSmart(100 - f) + "% под риском. Защита действует только на погашении.") + " Кредитный риск эмитента облигации защита не покрывает."];
+    }
+    return null;
   }
 
   // ── Диаграммы выплат ──
-  const CW = 420, CH = 124, PAD = 16;
+  // Телефон: кадр у́же и выше, чтобы подписи шли в натуральный кегль, а не в 7px. В PDF с
+  // телефона это не попадает: файл собирает служебная копия листа шириной 1000px
+  const NARROW = !PDFGEN && window.matchMedia("screen and (max-width: 760px)").matches;
+  const CW = NARROW ? 320 : 420, CH = NARROW ? 150 : 124, PAD = 16;
   const MONO = 'font-family="JetBrains Mono, monospace"';
   // Подписи графика — ЧИТАЕМЫЙ оранжевый (--or-text, 4,58:1 на белом), а не
   // фирменный #F06E08: он на белом даёт около 3:1 при кегле 9,4px, и этим цветом
@@ -724,7 +663,8 @@
       '<rect x="' + (x(K) - 4) + '" y="' + (y(0) - 4) + '" width="8" height="8" transform="rotate(45 ' + x(K) + ' ' + y(0) + ')" fill="' + C.line + '"/>' +
       '<text x="' + x(K) + '" y="' + (y(0) + 15) + '" text-anchor="middle" fill="' + C.lab2 + '" font-size="10" ' + MONO + '>K ' + S.fmtSmart(K) + '</text>' +
       '<circle cx="' + x(sBe) + '" cy="' + y(q) + '" r="4" fill="' + C.or + '"/>' +
-      '<text x="' + (x(sBe) + (beLeft ? 7 : -7)) + '" y="' + (y(q) + 14) + '"' + (beLeft ? '' : ' text-anchor="end"') + ' fill="' + C.or + '" font-size="10" ' + MONO + '>б/у ' + S.fmtSmart(sBe) + '</text>' +
+      // слева от края кадра места нет: подпись вправо и НАД пунктиром, под ним идёт сама линия выплаты
+      '<text x="' + (x(sBe) + (beLeft ? 7 : -7)) + '" y="' + (y(q) + (beLeft ? -6 : 14)) + '"' + (beLeft ? '' : ' text-anchor="end"') + ' fill="' + C.or + '" font-size="10" ' + MONO + '>б/у ' + S.fmtSmart(sBe) + '</text>' +
       '</svg>';
   }
   function chDigital() {
@@ -833,7 +773,7 @@
       '<path d="' + line + '" fill="none" stroke="' + C.line + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
       '<rect x="' + (x(0) - 4) + '" y="' + (y(100) - 4) + '" width="8" height="8" transform="rotate(45 ' + x(0) + ' ' + y(100) + ')" fill="' + C.line + '"/>' +
       '<text x="' + x(0) + '" y="' + (y(100) + 14) + '" text-anchor="middle" fill="' + C.lab2 + '" font-size="10" ' + MONO + '>S₀</text>' +
-      '<text x="' + x(-18) + '" y="' + (y(pay(-18)) - 8) + '" text-anchor="middle" fill="' + C.lab + '" font-size="10" ' + MONO + '>падение 1:1</text>' +
+      '<text x="' + x(-18) + '" y="' + (y(pay(-18)) - (NARROW ? 19 : 8)) + '" text-anchor="middle" fill="' + C.lab + '" font-size="10" ' + MONO + '>падение 1:1</text>' +
       '<text x="' + x((K2 - 100) + 3) + '" y="' + (y(capPay) + 13) + '" fill="' + C.or + '" font-size="10" ' + MONO + '>×' + Math.round(ku * 100) + '%</text>';
     return svg + '</svg>';
   }
@@ -957,7 +897,8 @@
     // AC-BIGTECH). Схема из трёх барьеров при 102px не теряет ничего.
     const HH = CH - 34;
     const prot = inst.protectionPct || 65, cpn = inst.couponBarrier || prot, call = inst.callBarrier || 120;
-    const lo = Math.min(prot - 25, 35), hi = Math.max(call + 12, 132);
+    // на телефоне кадр у́же — участку ниже барьера нужно больше места под подпись
+    const lo = Math.min(prot - (NARROW ? 38 : 25), 35), hi = Math.max(call + 12, 132);
     const yMin = Math.max(0, lo - 8), yMax = 118;
     const x = v => PAD + ((v - lo) / (hi - lo)) * (CW - PAD * 2);
     const y = v => HH - PAD - ((v - yMin) / (yMax - yMin)) * (HH - PAD * 2);
@@ -976,11 +917,13 @@
     const protW = protLbl.length * 10 * 0.62 + 7;
     const nextV = cpn !== prot && cpn > prot ? cpn : call;
     const protRight = x(nextV) - x(prot) > protW + 8;
+    // Купонный барьер вплотную к защите: его подпись не помещается сверху рядом с «защита N%» — уходит вниз, к оси
+    const cpnLbl = "купон " + S.fmtSmart(cpn) + "%", cpnLow = !protRight && x(cpn) - 5 - cpnLbl.length * 6.2 < x(prot) - 3;
     return '<svg viewBox="0 0 ' + CW + ' ' + HH + '" width="100%" style="display:block">' +
       '<line x1="' + PAD + '" y1="' + y(100) + '" x2="' + (CW - PAD) + '" y2="' + y(100) + '" stroke="' + C.axis + '" stroke-width="1" stroke-dasharray="4 4"/>' +
       '<text x="' + (CW - PAD) + '" y="' + (y(100) + 13) + '" text-anchor="end" fill="' + C.lab2 + '" font-size="10" ' + MONO + '>номинал 100%</text>' +
       vline(call, C.or, "автоотзыв " + S.fmtSmart(call) + "%", "end") +
-      (cpn !== prot ? vline(cpn, C.lab, "купон " + S.fmtSmart(cpn) + "%", "end") : "") +
+      (cpn !== prot ? vline(cpn, C.lab, cpnLow ? "" : cpnLbl, "end") + (cpnLow ? '<text x="' + (x(cpn) + 5) + '" y="' + (y(yMin) - 3) + '" fill="' + C.lab + '" font-size="10" ' + MONO + '>' + cpnLbl + '</text>' : "") : "") +
       '<path d="' + line + '" fill="none" stroke="' + C.line + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
       '<circle cx="' + x(prot) + '" cy="' + y(100) + '" r="3.2" fill="' + C.line + '"/>' +
       '<text x="' + (x(prot) + (protRight ? 7 : -7)) + '" y="' + (protRight ? y(100) + 15 : y(100) - 6) + '" text-anchor="' + (protRight ? "start" : "end") + '" fill="' + C.lab2 + '" font-size="10" ' + MONO + '>' + protLbl + '</text>' +
@@ -1346,11 +1289,11 @@
     if (floor >= 100 && cap == null && FXW) subtitle = "Возврат 100% номинала в рублях при любом падении и участие в росте " + uName + " с пересчётом по курсу " + FXW.gen + ".";
     else if (floor >= 100 && cap == null) subtitle = "Возврат 100% номинала при любом падении и участие в росте " + uName + " без потолка.";
     else if (floor >= 100) subtitle = "Полная защита номинала и участие в росте " + uName + " — с потолком выплаты " + capPay + "%.";
-    else if (cap == null) subtitle = "Гарантированный минимум " + S.fmtSmart(floor) + "% номинала и участие в росте " + uName + " без потолка.";
-    else subtitle = "Гарантированный минимум " + S.fmtSmart(floor) + "% номинала и участие в росте " + uName + " с потолком " + capPay + "%.";
+    else if (cap == null) subtitle = "Возврат не меньше " + S.fmtSmart(floor) + "% номинала и участие в росте " + uName + " без потолка.";
+    else subtitle = "Возврат не меньше " + S.fmtSmart(floor) + "% номинала и участие в росте " + uName + " с потолком " + capPay + "%.";
 
     chartCap = "Выплата в % от номинала. " +
-      (floor >= 100 ? "Ниже S₀ — не меньше 100%." : "Гарантированный минимум — " + S.fmtSmart(floor) + "% (макс. убыток " + S.fmtSmart(100 - floor) + "%).") +
+      (floor >= 100 ? "Ниже S₀ — не меньше 100%." : "Минимум на погашении — " + S.fmtSmart(floor) + "% (макс. убыток " + S.fmtSmart(100 - floor) + "%).") +
       " Выше " + (protOff > 0 ? "страйка " + S.fmtSmart(protK) + "%" : "S₀") + " — " + partPct + "% роста" + (cap != null ? " до потолка " + capPay + "%." : ", без потолка.");
 
     explainer = "Облигация возвращает " + (floor >= 100 ? "100% номинала на погашении, как бы ни двигался актив" : "не менее " + S.fmtSmart(floor) + "% номинала (риск ограничен " + S.fmtSmart(100 - floor) + "%)") +
@@ -1410,6 +1353,8 @@
       return '<span class="bk-chip"><b>' + tk + (BK.weights ? " " + S.fmtSmart(BK.weights[i]) + "%" : "") + '</b>' +
         (bkNamed ? '<i>' + bkNames[i] + '</i>' : '') + '</span>';
     }).join("") + '</div></div>';
+  const riskB = c.underLabel || c.underDesc || isWO || underDesc() ? null : riskOf();
+  if (riskB) { c.underLabel = "Главный риск · " + riskB[0]; c.underDesc = riskB[1]; }
   const howHTML =
     '<div class="callout"><div class="lbl">Как устроен продукт</div><div class="expl">' + c.explainer + '</div>' +
       '<div class="under"><div class="lbl">' + (c.underLabel || ((isWO ? 'О корзине · ' : 'О базовом активе · ') + inst.underlying)) + '</div>' +
@@ -1527,7 +1472,7 @@
       const prodUrl = offering
         ? new URL("offerings", location.href).href
         : inst.chat
-        ? new URL("onepager.html?pq=" + PQ, location.href).href
+        ? new URL(PQ.card(), location.href).href
         : new URL("instrument?id=" + encodeURIComponent(inst.id), location.href).href;
       const params = [["Цена входа", S.fmt2(q) + "% ном."]].concat((c.params || []).map(p => [p[0], p[1]]));
       Share.attach(shHost, { url: prodUrl, title: name, name: name, pitch: c.subtitle, params: params });
@@ -1661,15 +1606,9 @@
     document.head.appendChild(s);
   }
 
-  if (PQ) {
-    if (!PQ_OK) boot(null);
-    else {
-      document.getElementById("deck").innerHTML = '<section class="slide gone-slide"><div class="g-k">загружаем расчёт…</div></section>';
-      fetch(PQ_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: PQ }) })
-        .then((r) => r.ok ? r.json() : null)
-        .then((d) => boot(d && d.ok ? pqItem(d.item) : null))
-        .catch(() => boot(null));
-    }
+  if (PQ_ID) {
+    document.getElementById("deck").innerHTML = '<section class="slide gone-slide"><div class="g-k">загружаем расчёт…</div></section>';
+    PQ.load().then((x) => boot(x.item));
   } else boot(null);
 
 </script>

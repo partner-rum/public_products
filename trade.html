@@ -416,7 +416,7 @@
             <span class="v nw"><input class="num" id="f-price-ex" type="text" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="по стакану"><span class="u">% номинала</span></span></label>
           <label class="r" for="f-qty-ex"><span class="k">Объём</span>
             <span class="v nw"><input class="num" id="f-qty-ex" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="сколько бумаг"><span class="u">бумаг</span></span></label>
-          <div class="r" id="ex-sum" hidden><span class="k">Сумма сделки</span><span class="v" aria-live="polite"><b id="ex-sum-v"></b><span class="hint" id="ex-sum-h"></span></span></div>
+          <div class="r" id="ex-sum" hidden><span class="k">Сумма сделки</span><span class="v" aria-live="polite"><b id="ex-sum-v"></b><span class="hint" id="ex-sum-h"></span><span class="hint warn" id="ex-sum-low" hidden></span></span></div>
         </div>
         <div class="ord-act">
           <button type="button" class="btn-line" data-copy="ex">
@@ -685,6 +685,12 @@
       $("ex1-d").textContent = "Заявки на покупку — в биржевом стакане. Ориентир по цене подскажет менеджер.";
     }
   }
+  // Порог входа приходит словами сейлза («от 1 млн ₽») — достаём из них рубли; не поняли — молчим
+  function minRub(it) {
+    var m = /(\d[\d\s]*(?:[.,]\d+)?)\s*(млрд|млн|тыс)?/.exec(String(it.min || "").replace(/\u00a0/g, " "));
+    if (!m || /\$|USD|€|EUR|¥|CNY|шт|бумаг|лот/i.test(it.min)) return 0;
+    return Number(m[1].replace(/\s/g, "").replace(",", ".")) * ({ "млрд": 1e9, "млн": 1e6, "тыс": 1e3 }[m[2]] || 1) || 0;
+  }
   // Сумма по введённому объёму: цена из поля, пока оно пустое — цена с витрины
   function sumRow() {
     var r = $("ex-sum"), it = issue();
@@ -693,6 +699,10 @@
     if (!it || !(it.nominal > 0) || !(n > 0) || !(p > 0)) { r.hidden = true; return; }
     $("ex-sum-v").textContent = "≈ " + normQty(String(Math.round(n * it.nominal * p / 100))).replace(/ /g, "\u00a0") + "\u00a0₽";
     $("ex-sum-h").textContent = (own > 0 ? "" : "по цене с витрины, ") + "без комиссии брокера";
+    // Меньше порога входа из карточки выпуска: говорим сразу и подсказываем, сколько бумаг нужно
+    var one = it.nominal * p / 100, need = side === "buy" ? minRub(it) : 0, low = $("ex-sum-low");
+    low.hidden = !(need > 0 && n * one < need);
+    if (!low.hidden) low.textContent = "Меньше порога входа (" + it.min + "): по этой цене нужно от " + normQty(String(Math.ceil(need / one))).replace(/ /g, "\u00a0") + "\u00a0шт.";
     r.hidden = false;
   }
   // Цена и объём на сегодня, которые сейлз ставит в карточке размещения: только при покупке
@@ -963,7 +973,7 @@
 </script>
 <script src="sheet.js?v=1"></script>
 <script src="contact.js?v=13"></script>
-<script src="chat.js?v=38"></script>
+<script src="chat.js?v=39"></script>
 <script src="search.js?v=14"></script>
 <script src="nav-about.js?v=14"></script>
 <script>

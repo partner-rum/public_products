@@ -203,6 +203,9 @@
     ".ca-msg.a a.ca-op:hover{background:#FFE4CF;border-color:#F06E08;}" +
     ".ca-msg.a a.ca-op:focus-visible{outline:2px solid #F06E08;outline-offset:2px;}" +
     ".ca-msg.a a.ca-op svg{width:15px;height:15px;flex:none;}" +
+    ".ca-msg.a .ca-ops{display:flex;flex-wrap:wrap;gap:8px;}" +
+    ".ca-msg.a a.ca-op2{background:transparent;border-color:rgba(20,22,28,.28);color:#14161C;}" +
+    ".ca-msg.a a.ca-op2:hover{background:rgba(20,22,28,.06);border-color:rgba(20,22,28,.5);}" +
     /* — подсказки-вопросы — */
     ".ca-sug{display:flex;flex-direction:column;gap:8px;align-items:flex-start;}" +
     ".ca-sug button{border:1px solid rgba(34,36,59,.14);background:#F8F9FB;color:rgba(34,36,59,.86);border-radius:2px;padding:10px 12px;min-height:44px;font-family:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;text-align:left;transition:border-color .15s,color .15s,background .15s;}" +
@@ -315,12 +318,15 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   /* ИИ любит markdown-жирный — рендерим **…** как <b>, остальное экранируем */
   // Ссылка на one-pager под расчётом цены — единственная ссылка, которую ответ может
-  // превратить в кнопку: адрес строго onepager.html?pq=<id расчёта>, иначе текст как есть.
+  // превратить в кнопки: адрес строго onepager.html?pq=<id расчёта>, иначе текст как есть.
+  // Кнопок две: карточка расчёта (график, своя сумма, «Обсудить») и тот же расчёт листом PDF.
   var ICON_DOC = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>';
+  var ICON_CARD = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 15h6l9-10M14 5h5v5"/></svg>';
   function fmt(s) {
     return esc(s).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
-      .replace(/\[([^\]\n]{1,60})\]\((onepager\.html\?pq=[a-z0-9]{16})\)/g,
-        '<a class="ca-op" href="$2" target="_blank" rel="noopener">' + ICON_DOC + '$1</a>');
+      .replace(/\[([^\]\n]{1,60})\]\(onepager\.html\?pq=([a-z0-9]{16})\)/g,
+        '<span class="ca-ops"><a class="ca-op" href="instrument.html?pq=$2" target="_blank" rel="noopener">' + ICON_CARD + 'Открыть карточку</a>' +
+        '<a class="ca-op ca-op2" data-pdf href="onepager.html?pq=$2&print=1" target="_blank" rel="noopener" aria-label="One-pager для клиента, PDF">' + ICON_DOC + 'PDF</a></span>');
   }
 
   // ── Телефон, пустой чат (Dribbble: Document Scanner и AI Assistant от Nixtio) ─────────
@@ -1051,7 +1057,7 @@
     els.send.addEventListener("click", send);
     els.log.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("a.ca-op");
-      if (a) goal("chat_onepager");
+      if (a) goal(a.hasAttribute("data-pdf") ? "chat_onepager" : "chat_card");
       var c = e.target.closest && e.target.closest("[data-pp]");
       if (c) ppClick(c);
       var o = e.target.closest && e.target.closest("[data-ppv]");

@@ -42,7 +42,7 @@
     var rg = S.calc.move(r);
     if (!rg) return '<path d="M8 29.5C16 28.5 25 22 34 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path d="M7 13H35" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="2 3"/>';
-    return shapePaths(function (m) { return S.calc.pct(r, m); }, rg.min, rg.max, S.isAtPar(r) ? 100 : Number(r.quote) || 0, null);
+    return shapePaths(function (m) { return S.calc.pct(r, m); }, rg.min, rg.max, S.entryPct(r), null);
   }
   // Значок по своей функции выплаты (выпуски на placements.html: у них другая схема данных).
   // o: { f, lo, hi, cost?, dot?, type — семейство для цвета, title? }
@@ -84,7 +84,7 @@
   function entry(r) {
     var nom = Number(r.minNom);
     if (!(nom > 0)) return 0;
-    var pct = r.type === "warrant" || r.type === "digital" || r.type === "discount" ? Number(r.quote) : 100;
+    var pct = r.type === "warrant" || r.type === "digital" || r.type === "discount" ? Number(r.quote) : Number(r.price) > 0 ? Number(r.price) : 100;
     return pct > 0 ? nom * pct / 100 : 0;
   }
   function fromRub(v) {
@@ -116,6 +116,7 @@
     var base = r.type === "warrant" ? 0 : r.type === "digital" ? (r.floorPct || 0) : 100;
     var lo = Infinity, hi = -Infinity;
     for (var i = 0; i <= 240; i++) { var v = S.calc.pct(r, rg.min + (rg.max - rg.min) * i / 240); if (v < lo) lo = v; if (v > hi) hi = v; }
+    if (r.type === "revconv") lo = Math.min(lo, S.PAYOFF.revconv(100 + rg.min, r.strike || 100));   // как в payoffChart
     var pad = Math.max(6, (hi - lo) * 0.14);
     var yMin = Math.max(0, Math.min(lo, base) - pad), yMax = hi + pad * (o.headroom || 1.6);
     var L = o.padL != null ? o.padL : 58, R = o.padR != null ? o.padR : 26, T = o.padT != null ? o.padT : 20, B = o.padB != null ? o.padB : 48;
@@ -125,7 +126,7 @@
       move: function (px) { return rg.min + ((px - L) / (W - L - R)) * (rg.max - rg.min); },
       y: function (v) { return H - B - ((v - yMin) / (yMax - yMin)) * (H - T - B); } };
   }
-  function entryPct(r) { return S.isAtPar(r) ? 100 : (r.quote || 0); }
+  function entryPct(r) { return S.entryPct(r); }
 
   // ── Зоны дохода и убытка ───────────────────────────────────────────────────
   // Между линией выплаты и ценой входа: выше — доход (зелёная заливка), ниже —

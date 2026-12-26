@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Инструмент</title>
+<script>if (/[?&]pq=/.test(location.search)) document.documentElement.classList.add("pq-wait");</script>
 <meta name="description" content="Карточка инструмента: котировка, диаграмма выплат, пример расчёта и условия.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rumberg">
@@ -164,7 +165,8 @@
   .gone h1 { margin: 14px 0 0; }
   .gone p { margin: 14px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--hushed); text-wrap: pretty; }
   .gone-act { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
-  .gone-act a { padding: 10px 17px; font-size: 13.5px; font-weight: 500; }
+  .gone-act a, .gone-act button { min-height: 44px; padding: 10px 17px; font-family: inherit; font-size: 13.5px; font-weight: 500; }
+  .gone-act button { border: 0; cursor: pointer; }
 
   @media (max-width: 900px) {
     .wrap { padding: 0 20px 48px; }
@@ -389,6 +391,21 @@
         от старта к рабочему сценарию, суммы под графиком докручиваются.
      Раскладка — только компьютер (≥761px). Телефон прежний, кроме главной цифры. */
   ::selection { background: rgba(240,110,8,.38); color: #fff; }
+  /* Расчёт AI-ассистента (?pq=): ожидание и строка «когда и чем посчитано» */
+  .pq-wait .wrap > * { display: none; }
+  .pq-wait .wrap::before { content: "Загружаем расчёт…"; display: block; padding: 34vh 0 40vh; text-align: center; color: var(--hushed); font-size: 15px; }
+  .pq-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 14px; font-size: 14px; line-height: 1.45; color: var(--hushed); }
+  .pq-note b { font-weight: 500; color: var(--ink); }
+  .pq-note .pq-old { color: #E9C49B; font-weight: 500; }
+  .pq-note .pq-c { font-family: var(--f-mono); font-size: 13px; white-space: nowrap; }
+  .pq-note button { flex: none; min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; text-decoration: underline;
+    text-decoration-color: rgba(242,243,247,.4); text-underline-offset: 4px; cursor: pointer; }
+  .pq-note button:hover { text-decoration-color: currentColor; }
+  @media (max-width: 760px) {
+    html.pq-fail header.nav { display: block; }   /* расчёта нет — нет и верхней панели карточки */
+    .pq-note { margin-top: 8px; font-size: 13.5px; gap: 0 14px; }
+    .pq-note button { min-height: 44px; }
+  }
   @media (min-width: 761px) {
     .wrap { padding-bottom: 120px; }                       /* под строку ассистента */
     .crumbs { padding: 22px 0 20px; }
@@ -590,11 +607,12 @@
 </footer>
 
 <script src="data/instruments.js?v=fx8"></script>
-<script src="data/lib.js?v=ax12"></script>
+<script src="data/lib.js?v=ax13"></script>
 <script src="terms.js?v=1"></script>
-<script src="payoff-ui.js?v=4"></script>
-<script src="fit.js?v=1"></script>
+<script src="payoff-ui.js?v=5"></script>
+<script src="fit.js?v=2"></script>
 <script src="data/harden.js?v=1"></script>
+<script src="pq.js?v=1"></script>
 <script src="sheet.js?v=1"></script>
 <script src="contact.js?v=13"></script>
 <script src="share.js?v=10"></script>
@@ -625,7 +643,11 @@
   }
   const PREVIEW = readPreview();
 
-  const inst = PREVIEW || S.findInstrument(new URLSearchParams(location.search).get("id"));
+  // ?pq=<id> — расчёт AI-ассистента (pq.js): та же карточка, но продукта нет в каталоге.
+  // CHAT — разобранная запись, WHY — почему её нет: "gone" (прошло 30 дней), "net", "bad".
+  function boot(CHAT, WHY) {
+  document.documentElement.classList.remove("pq-wait");
+  const inst = CHAT || (WHY ? null : PREVIEW || S.findInstrument(new URLSearchParams(location.search).get("id")));
 
   // Продукта с таким id в каталоге нет — показываем честный экран и НЕ рендерим
   // карточку. Раньше findInstrument молча возвращал первый инструмент каталога:
@@ -644,7 +666,7 @@
   // странице один, поэтому в <head> его больше нет. Тот же адрес карточки стоит
   // canonical-ом у шеллов p/<id>.html (make_product_pages.py и productShell в воркере).
   (function () {
-    if (inst && !PREVIEW) {
+    if (inst && !PREVIEW && !CHAT) {   // расчёт из чата — разовая ссылка, в поиск не идёт
       const l = document.createElement("link");
       l.rel = "canonical";
       l.href = "https://invest.rumberg.ru/instrument.html?id=" + encodeURIComponent(inst.id);
@@ -658,9 +680,24 @@
   })();
 
   if (!inst) {
-    document.title = PREVIEW_STALE ? "Превью устарело — Rumberg" : "Продукт снят с витрины — Rumberg";
+    document.title = WHY === "net" ? "Расчёт не загрузился — Rumberg" : WHY ? "Расчёт недоступен — Rumberg"
+      : PREVIEW_STALE ? "Превью устарело — Rumberg" : "Продукт снят с витрины — Rumberg";
     const goneHost = document.querySelector(".wrap");
-    const goneHTML = PREVIEW_STALE
+    const goneHTML = WHY
+      ? '<div class="gone">' +
+          (WHY === "net"
+            ? '<div class="gone-k">нет ответа</div><h1>Расчёт не загрузился</h1>' +
+              '<p>Проверьте связь и попробуйте ещё раз: сам расчёт никуда не делся.</p>'
+            : '<div class="gone-k">расчёт недоступен</div><h1>' + (WHY === "bad" ? "Ссылка скопирована не целиком" : "Этот расчёт больше не хранится") + '</h1>' +
+              '<p>' + (WHY === "bad" ? "Откройте её ещё раз из сообщения или посчитайте цену заново" : "Расчёты AI-ассистента живут 30 дней: за это время рынок уходит далеко от прежней цены. Посчитайте заново") +
+              '&nbsp;— это занимает несколько секунд, под ответом появится новая ссылка.</p>') +
+          '<div class="gone-act">' +
+            (WHY === "net" ? '<button type="button" class="btn-solar" id="pq-again">Попробовать ещё раз</button>'
+              : '<button type="button" class="btn-solar" id="pq-chat">Посчитать в чате</button>') +
+            '<a class="btn-solar btn-secondary" href="board.html">Открыть доску</a>' +
+          '</div>' +
+        '</div>'
+      : PREVIEW_STALE
       ? '<div class="gone">' +
           '<div class="gone-k">превью устарело</div>' +
           '<h1>Черновик продукта не найден</h1>' +
@@ -684,7 +721,14 @@
       '</div>';
     // Продукт был и его сняли — показываем, что это было и что есть вместо него (gone.js).
     // Общий экран выше остаётся для битых ссылок, которых не знает и архив.
-    if (PREVIEW_STALE || !window.Gone) goneHost.innerHTML = goneHTML;
+    if (WHY) {
+      document.documentElement.classList.add("pq-fail");
+      goneHost.innerHTML = goneHTML;
+      const again = document.getElementById("pq-again"), toChat = document.getElementById("pq-chat");
+      if (again) again.addEventListener("click", () => location.reload());
+      if (toChat) toChat.addEventListener("click", () => { if (window.Chat) Chat.open(); });
+    }
+    else if (PREVIEW_STALE || !window.Gone) goneHost.innerHTML = goneHTML;
     else {
       goneHost.innerHTML = '<div style="min-height:60vh"></div>';
       Gone.show(new URLSearchParams(location.search).get("id"), goneHost, () => { goneHost.innerHTML = goneHTML; });
@@ -800,6 +844,7 @@
   const woMetric = (what) => ["Корзина", inst.underlying + " · " + what + " " + BK.byShort +
     (BK.avg ? " · " + BK.weightsText : "")];
 
+  const perTxt = (n) => n === 12 ? "ежемесячно" : n === 4 ? "ежеквартально" : n === 2 ? "раз в полгода" : n === 1 ? "раз в год" : n + " раза в год";
   if (inst.type === "warrant" && inst.structure === "put") {
     // PUT — варрант на ПАДЕНИЕ: выплата max(K − S; 0), риск ограничен премией.
     const K = inst.strike || 100;
@@ -975,52 +1020,60 @@
     const prot = inst.protectionPct || 65, cpnB = inst.couponBarrier || prot, call = inst.callBarrier || 120;
     const per = inst.obsPerYear || 4, nonCall = inst.nonCall || 0;
     const cpnPer = cpnPa / per, cpnRub = nom * cpnPer / 100;
-    const yrs = parseFloat(String(inst.tenor).replace(",", ".")) || 3;
+    const yrs = S.tenorYears(inst) || 3;
     const holdRub = nom * (1 + cpnPa / 100 * yrs);
     const downLvl = Math.max(10, prot - 20), downRub = nom * downLvl / 100;
-    const obsTxt = per === 4 ? "ежеквартально" : per + " раза в год";
+    const obsTxt = perTxt(per);
+    // Одна бумага (расчёт чата) — без корзины и worst-of; цена входа бывает не номиналом
+    const w1 = isWO ? "худшая бумага" : "актив", px = S.entryPct(inst), buyRub = nom * px / 100;
+    const signed = (v) => (v >= 0 ? "+" : "−") + S.fmtInt(Math.abs(v)) + " ₽";
+    const mem = inst.memory === true || inst.memory === false ? inst.memory : null;
     content = {
-      badge: "автоколл · worst-of",
-      subtitle: "Автоколл · корзина " + inst.underlying + " · условный купон " + S.fmt2(cpnPa) + "% годовых",
-      explainer: "Автоколл — облигация с условным купоном на корзину из " + (inst.basket ? inst.basket.length : 3) + " акций по принципу worst-of: все условия считаются по худшей бумаге корзины. " +
-        "На каждую дату наблюдения (" + obsTxt + ") проверяются два уровня. Если худшая бумага не ниже " + S.fmtSmart(cpnB) + "% начального уровня — начисляется купон " + S.fmt2(cpnPer) + "% номинала за период. " +
-        "Если все бумаги не ниже " + S.fmtSmart(call) + "% — выпуск гасится досрочно: инвестор получает номинал и купон." +
+      badge: isWO ? "автоколл · worst-of" : "автоколл",
+      subtitle: "Автоколл · " + (isWO ? "корзина " : "") + inst.underlying + " · условный купон " + S.fmt2(cpnPa) + "% годовых" + (inst.chat ? " · срок " + inst.tenor : ""),
+      explainer: "Автоколл — облигация с условным купоном на " + (isWO ? "корзину из " + inst.basket.length + " акций по принципу worst-of: все условия считаются по худшей бумаге корзины. " : inst.underlying + ". ") +
+        "На каждую дату наблюдения (" + obsTxt + ") проверяются два уровня. Если " + w1 + " не ниже " + S.fmtSmart(cpnB) + "% начального уровня — начисляется купон " + S.fmt2(cpnPer) + "% номинала за период. " +
+        "Если " + (isWO ? "все бумаги" : "актив") + " не ниже " + S.fmtSmart(call) + "% — выпуск гасится досрочно: инвестор получает номинал и купон." +
         (nonCall ? " " + S.nonCallText(nonCall) + " досрочный отзыв невозможен." : "") +
-        " На погашении номинал возвращается полностью, пока худшая бумага не ниже " + S.fmtSmart(prot) + "%; ниже этого уровня выплата считается по её перформансу — возможна потеря части или всей суммы." +
+        (mem === true ? " Пропущенный купон не сгорает: он выплачивается на той дате, где условие снова выполнено." : mem === false ? " Пропущенный купон не возвращается." : "") +
+        " На погашении номинал возвращается полностью, пока " + w1 + " не ниже " + S.fmtSmart(prot) + "%; ниже этого уровня выплата считается по " + (isWO ? "её" : "его") + " перформансу — возможна потеря части или всей суммы." +
         (inst.settle && inst.settle !== inst.currency ? " Экономика продукта считается в " + inst.currency + ", денежные расчёты идут в рублях." : ""),
       payoff: chartPayoff,
-      payoffCaption: "Возврат номинала на погашении в % от него; по горизонтали — уровень худшей бумаги корзины в % от начального. Купоны здесь не показаны: они начисляются отдельно на датах наблюдения.",
+      payoffCaption: "Возврат номинала на погашении в % от него; по горизонтали — уровень " + (isWO ? "худшей бумаги корзины" : "базового актива") + " в % от начального. Купоны здесь не показаны: они начисляются отдельно на датах наблюдения.",
       metrics: [
         ["Купон", S.fmt2(cpnPa) + "% годовых · индикативно"],
         ["Купонный барьер", S.fmtSmart(cpnB) + "%"],
         ["Барьер автоотзыва", S.fmtSmart(call) + "%"],
         ["Защита на погашении", S.fmtSmart(prot) + "%"],
-        ["Наблюдения", obsTxt.charAt(0).toUpperCase() + obsTxt.slice(1)],
+        ["Наблюдения", obsTxt.charAt(0).toUpperCase() + obsTxt.slice(1)]
+      ].concat(px !== 100 ? [["Цена входа", S.fmt2(px) + "% номинала"]] : [], mem != null ? [["Память купона", mem ? "Есть" : "Нет"]] : [], [
         ["Срок", inst.tenor],
         ["Валюта", S.ccyLabel(inst)],
         ["Мин. номинал", S.fmtInt(nom) + " ₽"]
-      ],
-      exampleIntro: "Вход по номиналу " + S.fmtInt(nom) + " ₽ (100%) · купон " + S.fmt2(cpnPer) + "% за период = " + S.fmtInt(cpnRub) + " ₽",
+      ]),
+      exampleIntro: (px !== 100 ? "Номинал " + S.fmtInt(nom) + " ₽ · покупка по " + S.fmt2(px) + "% = " + S.fmtInt(buyRub) + " ₽" : "Вход по номиналу " + S.fmtInt(nom) + " ₽ (100%)") +
+        " · купон " + S.fmt2(cpnPer) + "% за период = " + S.fmtInt(cpnRub) + " ₽",
       scenarios: [
-        ["Автоотзыв: все бумаги выше " + S.fmtSmart(call) + "%", "Досрочное погашение — номинал и купон", "+" + S.fmtInt(cpnRub) + " ₽ за период", "var(--up)"],
-        ["Корзина выше " + S.fmtSmart(cpnB) + "% весь срок", "Купоны за " + inst.tenor + " и номинал: " + S.fmtInt(holdRub) + " ₽", "+" + S.fmtInt(holdRub - nom) + " ₽", "var(--up)"],
-        ["Худшая бумага ниже " + S.fmtSmart(cpnB) + "% на дату наблюдения", "Купон за этот период не начисляется", "0 ₽", "rgba(242,243,247,0.60)"],
-        ["На погашении худшая бумага на " + downLvl + "%", "Выплата по перформансу: " + S.fmtInt(downRub) + " ₽", "−" + S.fmtInt(nom - downRub) + " ₽", "var(--loss)"]
+        ["Автоотзыв: " + (isWO ? "все бумаги" : "актив") + " выше " + S.fmtSmart(call) + "%", "Досрочное погашение — номинал и купон", px !== 100 ? signed(nom + cpnRub - buyRub) + " за один период" : "+" + S.fmtInt(cpnRub) + " ₽ за период", nom + cpnRub >= buyRub ? "var(--up)" : "var(--loss)"],
+        [(isWO ? "Корзина" : "Актив") + " выше " + S.fmtSmart(cpnB) + "% весь срок", "Купоны за " + inst.tenor + " и номинал: " + S.fmtInt(holdRub) + " ₽", signed(holdRub - buyRub), holdRub >= buyRub ? "var(--up)" : "var(--loss)"],
+        [(isWO ? "Худшая бумага" : "Актив") + " ниже " + S.fmtSmart(cpnB) + "% на дату наблюдения", mem === true ? "Купон за этот период откладывается до даты, где условие выполнено" : "Купон за этот период не начисляется", "0 ₽", "rgba(242,243,247,0.60)"],
+        ["На погашении " + w1 + " на " + downLvl + "%", "Выплата по перформансу: " + S.fmtInt(downRub) + " ₽", signed(downRub - buyRub), "var(--loss)"]
       ],
-      facts: [
-        ["Принцип", "Worst-of — все условия по худшей бумаге корзины"],
-        ["Купон", "Условный: " + S.fmt2(cpnPa) + "% годовых при worst-of ≥ " + S.fmtSmart(cpnB) + "%"],
-        ["Автоотзыв", "При worst-of ≥ " + S.fmtSmart(call) + "% на дату наблюдения" + (nonCall ? ", начиная с " + (nonCall + 1) + "-й" : "")],
+      facts: (isWO ? [["Принцип", "Worst-of — все условия по худшей бумаге корзины"]] : []).concat([
+        ["Купон", "Условный: " + S.fmt2(cpnPa) + "% годовых при " + (isWO ? "worst-of" : "активе") + " ≥ " + S.fmtSmart(cpnB) + "%"],
+        ["Автоотзыв", "При " + (isWO ? "worst-of" : "активе") + " ≥ " + S.fmtSmart(call) + "% на дату наблюдения" + (nonCall ? ", начиная с " + (nonCall + 1) + "-й" : "")],
         ["Защита", S.fmtSmart(prot) + "% номинала на погашении (европейский барьер)"],
-        ["Риск", "Ниже барьера — выплата по перформансу худшей бумаги"],
+        ["Риск", "Ниже барьера — выплата по перформансу " + (isWO ? "худшей бумаги" : "актива")],
         ["Мин. номинал", S.fmtInt(nom) + " ₽"]
-      ]
+      ])
     };
   } else if (inst.type === "revconv") {
     const cpnPa = inst.couponPa != null ? inst.couponPa : inst.quote;
-    const K = inst.strike || 100, per = inst.obsPerYear || 4;
-    const cpnPer = cpnPa / per, cpnRub = nom * cpnPer / 100;
+    // Расчёт из чата: купон платится один раз, на погашении (cpnAtEnd), цена входа бывает не номиналом
+    const atEnd = inst.cpnAtEnd === true, px = S.entryPct(inst), buyRub = nom * px / 100;
     const yrs = S.tenorYears(inst) || 1;
+    const K = inst.strike || 100, per = inst.obsPerYear || 4;
+    const cpnPer = atEnd ? cpnPa * yrs : cpnPa / per, cpnRub = nom * cpnPer / 100;
     const cpnAll = nom * cpnPa / 100 * yrs;
     const holdRub = nom + cpnAll;
     const be = S.revconvBreakeven(inst);
@@ -1029,36 +1082,38 @@
     const downLvl = Math.max(10, Math.round((be != null && be > 0 ? be : K - 30) - 15));
     const bodyPct = S.PAYOFF.revconv(downLvl, K);
     const downRub = nom * bodyPct / 100 + cpnAll;
-    const obsTxt = per === 12 ? "ежемесячно" : per === 4 ? "ежеквартально" : per === 2 ? "раз в полгода" : per + " раза в год";
+    const obsTxt = perTxt(per);
+    const cpW = atEnd ? "купон" : "купоны", signed = (v) => (v >= 0 ? "+" : "−") + S.fmtInt(Math.abs(v)) + " ₽";
     content = {
       badge: "реверс-конвертибл" + woBadge,
       subtitle: "Реверс-конвертибл · " + inst.underlying + " · купон " + S.fmt2(cpnPa) + "% годовых · страйк " + S.fmtSmart(K) + "%",
-      explainer: "Купон " + S.fmt2(cpnPa) + "% годовых выплачивается " + obsTxt + " и не зависит от того, где стоит " + uNom +
+      explainer: "Купон " + S.fmt2(cpnPa) + "% годовых выплачивается " + (atEnd ? "один раз, на погашении," : obsTxt) + " и не зависит от того, где стоит " + uNom +
         " — это плата за принятый по нему риск. На погашении, если " + uNom + " не ниже страйка " + S.fmtSmart(K) +
         "% начального уровня, возвращается 100% номинала; в росте выше страйка выпуск не участвует. Ниже страйка тело считается по перформансу ОТ СТРАЙКА: " +
         "падение до " + S.fmtSmart(K / 2) + "% даст половину номинала." +
         (K < 100 ? " Страйк ниже старта даёт запас " + S.fmtSmart(100 - K) + " п.п.: пока актив не потерял столько, тело не трогается." : "") +
         " Расчёт денежный — бумаги не поставляются, но экономически это то же самое, как если бы актив был куплен по страйку и остался в портфеле." +
-        (be != null && be > 0 ? " Купоны за весь срок покрывают просадку тела примерно до уровня " + S.fmtSmart(be) + "%." : ""),
+        (be != null && be > 0 ? (atEnd ? " Купон покрывает" : " Купоны за весь срок покрывают") + " просадку тела примерно до уровня " + S.fmtSmart(be) + "%." : ""),
       payoff: chartPayoff,
-      payoffCaption: "Полная выплата за срок в % от номинала: тело плюс купоны; по горизонтали — " + uAxis + " в % от начального. " +
-        "Пунктир — тело без купонов, зазор между линиями и есть купон" +
-        (be != null && be > 0 ? "; точка б/у — уровень, ниже которого купоны перестают покрывать просадку тела." : "."),
+      payoffCaption: "Полная выплата за срок в % от номинала: тело плюс " + cpW + "; по горизонтали — " + uAxis + " в % от начального. " +
+        "Пунктир — тело без " + (atEnd ? "купона" : "купонов") + ", зазор между линиями и есть купон" +
+        (be != null && be > 0 ? "; точка б/у — уровень, ниже которого " + (atEnd ? "купон перестаёт" : "купоны перестают") + " покрывать просадку тела." : "."),
       metrics: [
         ["Купон", S.fmt2(cpnPa) + "% годовых · индикативно"],
-        ["Выплаты купона", obsTxt.charAt(0).toUpperCase() + obsTxt.slice(1)],
+        atEnd ? ["Выплата купона", "Одна, на погашении: " + S.fmt2(cpnPer) + "% номинала"] : ["Выплаты купона", obsTxt.charAt(0).toUpperCase() + obsTxt.slice(1)],
         ["Страйк", S.fmtSmart(K) + "% начального уровня"],
         ["Тело на погашении", "100% при активе не ниже страйка"],
         ["Срок", inst.tenor]
-      ].concat(isWO ? [woMetric("условия")] : [], [["Мин. номинал", S.fmtInt(nom) + " ₽"]]),
-      exampleIntro: "Вход по номиналу " + S.fmtInt(nom) + " ₽ (100%) · купон " + S.fmt2(cpnPer) + "% за период = " + S.fmtInt(cpnRub) + " ₽",
+      ].concat(px !== 100 ? [["Цена входа", S.fmt2(px) + "% номинала"]] : [], isWO ? [woMetric("условия")] : [], [["Мин. номинал", S.fmtInt(nom) + " ₽"]]),
+      exampleIntro: (px !== 100 ? "Номинал " + S.fmtInt(nom) + " ₽ · покупка по " + S.fmt2(px) + "% = " + S.fmtInt(buyRub) + " ₽" : "Вход по номиналу " + S.fmtInt(nom) + " ₽ (100%)") +
+        " · купон " + S.fmt2(cpnPer) + "% " + (atEnd ? "за срок" : "за период") + " = " + S.fmtInt(cpnRub) + " ₽",
       scenarios: [
         [(isWO ? BK.Nom : inst.underlying) + " на " + S.fmtSmart(K) + "% и выше",
-          "Номинал и купоны за " + inst.tenor + ": " + S.fmtInt(holdRub) + " ₽", "+" + S.fmtInt(cpnAll) + " ₽", "var(--up)"],
-        [uGrew + " на 40%", "Тело всё равно 100% — рост не участвует: " + S.fmtInt(holdRub) + " ₽", "+" + S.fmtInt(cpnAll) + " ₽", "var(--up)"],
+          "Номинал и " + cpW + " за " + inst.tenor + ": " + S.fmtInt(holdRub) + " ₽", signed(holdRub - buyRub), "var(--up)"],
+        [uGrew + " на 40%", "Тело всё равно 100% — рост не участвует: " + S.fmtInt(holdRub) + " ₽", signed(holdRub - buyRub), "var(--up)"],
         ["На погашении " + (isWO ? BK.short : "актив") + " на " + downLvl + "%",
-          "Тело " + S.fmt1(bodyPct) + "% плюс купоны: " + S.fmtInt(downRub) + " ₽",
-          (downRub >= nom ? "+" : "−") + S.fmtInt(Math.abs(downRub - nom)) + " ₽", downRub >= nom ? "var(--up)" : "var(--loss)"]
+          "Тело " + S.fmt1(bodyPct) + "% плюс " + cpW + ": " + S.fmtInt(downRub) + " ₽",
+          signed(downRub - buyRub), downRub >= buyRub ? "var(--up)" : "var(--loss)"]
       ],
       facts: (isWO ? [woFact] : []).concat([
         ["Купон", "Безусловный: " + S.fmt2(cpnPa) + "% годовых при любом уровне актива"],
@@ -1160,6 +1215,9 @@
     const upPct = protOff + 20;
     const payoutUp = nom * S.calc.pct(inst, upPct) / 100;   // calc.pct учитывает страйк
     const partS = Math.round(inst.participation * 100) + "%";
+    // Защита ниже номинала и потолок роста — у доски их нет, у расчётов чата бывают
+    const flr = inst.protectionPct != null ? inst.protectionPct : 100, flrS = S.fmtSmart(flr) + "%", full = flr >= 100, cap = inst.cap;
+    const dn = full ? 15 : Math.ceil((100 - flr) / 10) * 10 + 10, dnRub = nom * S.calc.pct(inst, -dn) / 100 - entryRub;
     // Переоценка по курсу (fxGrowth) — тот же текст и тот же второй пример, что в паспорте доски
     const FXW = S.fxGrowthWords(inst);
     const payoutUpFx = FXW ? nom * S.calc.pct(inst, upPct, 1.1) / 100 : 0;
@@ -1167,18 +1225,19 @@
       badge: "облигация · защита капитала" + woBadge,
       subtitle: "Облигация с защитой капитала · " + (isWO ? "корзина " : "") + inst.underlying +
         (isWO ? " — участие " + (BK.avg ? "по среднему уровню" : BK.by) : "") + " · срок " + inst.tenor +
-        (protOff > 0 ? " · участие с роста +" + S.fmtSmart(protOff) + "%" : "") +
+        (protOff > 0 ? " · участие с роста +" + S.fmtSmart(protOff) + "%" : "") + (full ? "" : " · возврат не меньше " + flrS + " номинала") + (cap != null ? " · рост до +" + S.fmtSmart(cap) + "%" : "") +
         (FXW ? " · рост пересчитывается по курсу " + FXW.gen : ""),
-      explainer: "На погашении облигация возвращает 100% номинала, как бы ни двигался актив. Остаётся кредитный риск эмитента. " +
+      explainer: "На погашении облигация возвращает " + (full ? "100% номинала" : "не меньше " + flrS + " номинала") + ", как бы ни двигался актив. Остаётся кредитный риск эмитента. " +
         (protOff > 0
           ? "Сверху выплачивается " + partS + " роста " + uGen + ", который он покажет ВЫШЕ страйка " + S.fmtSmart(protK) + "% начального уровня: первые " + S.fmtSmart(protOff) + "% роста в выплату не идут."
           : "Если " + uNom + " на дату погашения выше начального уровня S₀, дополнительно выплачивается " + partS + " роста " + uGen + ".") +
+        (cap != null ? " Рост засчитывается до +" + S.fmtSmart(cap) + "%, дальше выплата не меняется." : "") +
         (FXW ? " Этот доход пересчитывается по курсу " + FXW.gen + " ЦБ: если за срок " + FXW.nom + " подорожал на 10%, доход по росту тоже больше на 10%, подешевел — меньше. Номинал возвращается в рублях при любом курсе." : "") +
-        " Если " + (isWO ? lc(BK.fell) : "актив упал") + " — вы получаете номинал целиком. Купонов нет; результат определяется на дату погашения.",
+        " Если " + (isWO ? lc(BK.fell) : "актив упал") + " — вы получаете " + (full ? "номинал целиком" : flrS + " номинала") + ". Купонов нет; результат определяется на дату погашения.",
       payoff: chartPayoff,
       payoffCaption: "Выплата на погашение в % от номинала" + (isWO ? " (" + BK.by + ")" : "") +
-        ": не ниже 100% при любом движении актива, выше " +
-        (protOff > 0 ? "страйка " + S.fmtSmart(protK) + "%" : "S₀") + " — участие в росте." +
+        ": не ниже " + flrS + " при любом движении актива, выше " +
+        (protOff > 0 ? "страйка " + S.fmtSmart(protK) + "%" : "S₀") + " — участие в росте" + (cap != null ? " до потолка" : "") + "." +
         (FXW ? " Курс " + FXW.gen + " на графике не меняется." : ""),
       metrics: [
         ["Цена входа", S.fmt2(inst.quote) + "% ном."],
@@ -1187,18 +1246,18 @@
         ["Страйк опциона", S.fmtSmart(protK) + "%"],
         ["Срок", inst.tenor],
         ["Валюта", S.ccyLabel(inst)]
-      ].concat(isWO ? [woMetric("участие")] : [], [["Мин. номинал", S.fmtInt(nom) + " ₽"]]),
+      ].concat(cap != null ? [["Потолок роста", "+" + S.fmtSmart(cap) + "%"]] : [], isWO ? [woMetric("участие")] : [], [["Мин. номинал", S.fmtInt(nom) + " ₽"]]),
       exampleIntro: "Номинал " + S.fmtInt(nom) + " ₽ · вход по " + S.fmt2(inst.quote) + "% = " + S.fmtInt(entryRub) + " ₽",
       scenarios: [
-        [uGrew + " на " + S.fmtSmart(upPct) + "%" + (FXW ? ", курс тот же" : ""), "Выплата " + S.fmtInt(payoutUp) + " ₽ — 100% + участие", "+" + S.fmtInt(payoutUp - entryRub) + " ₽", "var(--up)"]
+        [uGrew + " на " + S.fmtSmart(upPct) + "%" + (FXW ? ", курс тот же" : ""), "Выплата " + S.fmtInt(payoutUp) + " ₽ — " + flrS + " + участие", "+" + S.fmtInt(payoutUp - entryRub) + " ₽", "var(--up)"]
       ].concat(FXW ? [
         [uGrew + " на " + S.fmtSmart(upPct) + "%, " + FXW.nom + " +10%", "Выплата " + S.fmtInt(payoutUpFx) + " ₽ — доход по росту ×1,1", "+" + S.fmtInt(payoutUpFx - entryRub) + " ₽", "var(--up)"]
       ] : [], [
-        [uFell + " на 15%", "Сработала защита: выплата " + S.fmtInt(nom) + " ₽", "0 ₽", "rgba(242,243,247,0.60)"]
+        [uFell + " на " + dn + "%", "Сработала защита: выплата " + S.fmtInt(nom * flr / 100) + " ₽", full ? "0 ₽" : "−" + S.fmtInt(Math.abs(dnRub)) + " ₽", full ? "rgba(242,243,247,0.60)" : "var(--loss)"]
       ]),
       facts: (isWO ? [woFact] : []).concat([
-        ["Защита", "100% номинала на погашении, при любом движении актива"],
-        ["Участие", partS + " роста" + (protOff > 0 ? " выше страйка " + S.fmtSmart(protK) + "%" : " базового актива") + ", без потолка"]
+        ["Защита", flrS + " номинала на погашении, при любом движении актива"],
+        ["Участие", partS + " роста" + (protOff > 0 ? " выше страйка " + S.fmtSmart(protK) + "%" : " базового актива") + (cap != null ? ", до +" + S.fmtSmart(cap) + "%" : ", без потолка")]
       ], FXW ? [
         ["Курс", "Доход по росту × курс " + FXW.gen + " на погашении ÷ курс в день покупки; номинал — в рублях"]
       ] : [], [
@@ -1212,7 +1271,7 @@
 
   // --- Рендер ---
   const boardLink = document.getElementById("crumb-board");
-  boardLink.textContent = t.title;
+  if (!boardLink.classList.contains("sf-backed")) boardLink.textContent = t.title;
   boardLink.href = "board.html?type=" + inst.type;
   document.getElementById("crumb-id").textContent = S.displayName(inst);
   // ── 2. Телефон: карточка — экран приложения (Dribbble, 09.10.2026) ─────────────
@@ -1226,7 +1285,7 @@
     bar.className = "appbar" + (PREVIEW ? " pv" : "");
     bar.innerHTML = '<div class="ab-left"><a class="ab-brand" href="index.html" aria-label="Rumberg — на главную"><i aria-hidden="true">✦</i>Rumberg</a></div>' +
       '<div class="ab-mini" aria-hidden="true"></div>' +
-      (PREVIEW ? "" : '<button type="button" class="ab-fav" aria-pressed="false" aria-label="Добавить в избранное">' + STAR_O + "</button>");
+      (PREVIEW || CHAT ? "" : '<button type="button" class="ab-fav" aria-pressed="false" aria-label="Добавить в избранное">' + STAR_O + "</button>");
     document.body.insertBefore(bar, document.body.firstChild);
     bar.querySelector(".ab-left").appendChild(boardLink);
     bar.querySelector(".ab-mini").textContent = S.displayName(inst);
@@ -1259,12 +1318,15 @@
   }
   // «Спросить AI» — про этот продукт: ассистент видит адрес страницы и отвечает по его карточке
   document.getElementById("ask-ai").addEventListener("click", function () {
-    if (window.Chat && Chat.ask) Chat.ask("Объясните простыми словами, как работает этот продукт и в чём его риск");
+    if (!window.Chat || !Chat.ask) return;
+    // Расчёта нет в каталоге ассистента — условия передаём словами
+    Chat.ask("Объясните простыми словами, как работает " + (CHAT ? "этот продукт и в чём его риск: " + S.displayName(inst) + (BK.on && S.displayName(inst).indexOf(inst.underlying) < 0 ? " (" + inst.underlying + ")" : "") +
+      ", " + PU.hero(inst).label.split(" · ")[0] + " " + S.fmt2(PU.hero(inst).v) + "%" + (inst.type === "revconv" || inst.type === "autocall" ? " годовых" : "") + ". Цену заново не считайте" : "этот продукт и в чём его риск"));
   });
   // «·» не начинает строку: перед ним неразрывный пробел (как в заголовке one-pager)
   (function () {
     var pts = S.displayName(inst).split(" · "), nb = String.fromCharCode(160) + "· ";
-    var one = S.esc(pts[0]), two = S.esc(pts.slice(1).join(nb));
+    var one = S.esc(pts[0]), two = S.esc(pts.slice(1).join(nb).replace(/(\d) (год|лет|мес)/g, "$1" + String.fromCharCode(160) + "$2"));
     if (window.Terms) { one = Terms.name(one, inst, true); if (two) two = Terms.name(two, inst, true); }
     // На телефоне .t-sep скрыт, а .t2 — своя строка: «Защита капитала» / «Сбербанк · 1 год»
     document.getElementById("title").innerHTML = one + (two ? '<span class="t-sep">' + nb + '</span><span class="t2">' + two + "</span>" : "");
@@ -1273,6 +1335,7 @@
   // обычная ссылка по id привела бы на экран «продукт снят с витрины».
   document.getElementById("onepager-link").href = PREVIEW
     ? "onepager.html?preview=1&print=1"
+    : CHAT ? PQ.sheet()
     : "onepager.html?id=" + encodeURIComponent(inst.id) + "&print=1";
   // В превью обе кнопки НЕ вешаем. «Обсудить продукт» отправила бы настоящую
   // заявку в группу продаж на продукт, которого ещё нет, а «Поделиться» дала бы
@@ -1284,10 +1347,12 @@
     const nom = Number(inst.minNom);
     if (host && nom > 0) {
       const byPrice = inst.type === "warrant" || inst.type === "digital" || inst.type === "discount";
-      const pct = byPrice ? Number(inst.quote) : 100;
+      const pct = byPrice ? Number(inst.quote) : S.entryPct(inst);
       if (pct > 0) {
         const sum = Math.ceil(nom * pct / 100);
-        host.innerHTML = "Сумма входа по текущей котировке — <b>" + S.fmtInt(sum) + "\u00a0₽</b>" +
+        // Расчёт из чата: миллион номинала — пример, наименьшую сумму по такому продукту называет менеджер
+        if (CHAT) host.innerHTML = (pct === 100 ? "Покупка по номиналу" : "На 1 млн\u00a0₽ номинала — <b>" + S.fmtInt(sum) + "\u00a0₽</b>") + ". С какой суммы возможна сделка, подскажет менеджер.";
+        else host.innerHTML = "Сумма входа по текущей котировке — <b>" + S.fmtInt(sum) + "\u00a0₽</b>" +
           (byPrice ? ": " + (inst.type === "discount" ? "цена " : "премия ") + S.fmt2(pct) + "% от номинала " + S.fmtInt(nom) + "\u00a0₽" : ": покупка по номиналу");
       }
     }
@@ -1296,7 +1361,7 @@
   // «Поделиться» отдаёт /p/<id> — лёгкую страницу с персональным og-превью (как на доске),
   // чтобы сейлз, скопировавший адрес из карточки, слал не обезличенную обложку (A.7).
   if (window.Share && !PREVIEW) {
-    var prodUrl = new URL("p/" + encodeURIComponent(inst.id), location.href).href;
+    var prodUrl = new URL(CHAT ? PQ.card() : "p/" + encodeURIComponent(inst.id), location.href).href;
     Share.attach(document.getElementById("sh-host"), { url: prodUrl, title: S.displayName(inst), name: S.displayName(inst), pitch: content.subtitle, params: (content.metrics || []) });
   }
   // Телефон: нижняя панель «Обсудить · Поделиться». Главный сценарий сейлза —
@@ -1318,10 +1383,10 @@
     const nom0 = Number(inst.minNom), byP = inst.type === "warrant" || inst.type === "digital" || inst.type === "discount";
     const ent = nom0 > 0 ? nom0 * (byP ? Number(inst.quote) : 100) / 100 : 0;
     const entT = ent >= 1e6 ? "от\u00a0" + String(Math.ceil(ent / 1e5) / 10).replace(".", ",") + "\u00a0млн\u00a0₽" : ent > 0 ? "от\u00a0" + Math.ceil(ent / 1000) + "\u00a0тыс\u00a0₽" : "";
-    mbar.innerHTML = '<span class="mb-fig"><b>' + fg[0] + "</b><small>" + fg[1] + (entT ? " · " + entT : "") + '</small></span><span id="sh-host-m"></span><span id="ct-host-m"></span>';
+    mbar.innerHTML = '<span class="mb-fig"><b>' + fg[0] + "</b><small>" + fg[1] + (entT && !CHAT ? " · " + entT : CHAT ? " · индикативно" : "") + '</small></span><span id="sh-host-m"></span><span id="ct-host-m"></span>';
     document.body.appendChild(mbar);
     Contact.attach(document.getElementById("ct-host-m"), { title: S.displayName(inst), url: location.href, id: inst.id, label: "Обсудить" });
-    Share.attach(document.getElementById("sh-host-m"), { url: new URL("p/" + encodeURIComponent(inst.id), location.href).href, title: S.displayName(inst), name: S.displayName(inst), pitch: content.subtitle, params: (content.metrics || []) });
+    Share.attach(document.getElementById("sh-host-m"), { url: new URL(CHAT ? PQ.card() : "p/" + encodeURIComponent(inst.id), location.href).href, title: S.displayName(inst), name: S.displayName(inst), pitch: content.subtitle, params: (content.metrics || []) });
     new IntersectionObserver(function (es) {
       var show = !es[0].isIntersecting && es[0].boundingClientRect.top < 0;
       mbar.classList.toggle("on", show);
@@ -1365,6 +1430,18 @@
   }
   document.getElementById("badge").textContent = content.badge;
   document.getElementById("subtitle").textContent = content.subtitle;
+  // Расчёт из чата: день, код и пересчёт. Котировка живёт день — вчерашнюю за сегодняшнюю не выдаём
+  if (CHAT) {
+    content.metrics.forEach((m) => { if (m[0] === "Мин. номинал") m[0] = "Номинал в примере"; });
+    content.facts.forEach((m) => { if (m[0] === "Мин. номинал") m[0] = "Номинал в примере"; });
+    const dy = PQ.day(CHAT), cd = PQ.code(CHAT), old = dy && !dy.today, note = document.createElement("div");
+    note.className = "pq-note";
+    note.innerHTML = "<span>" + (dy ? (old ? '<span class="pq-old">Цена на ' + dy.text + "</span>, с тех пор рынок изменился" : "<b>Цена на сегодня, " + dy.text + "</b>") : "Расчёт AI-ассистента") +
+      "</span>" + (cd ? '<span>код расчёта <span class="pq-c">' + cd + "</span></span>" : "") + '<button type="button">' + (old ? "Пересчитать на сегодня" : "Другой срок или условия") + "</button>";
+    note.querySelector("button").addEventListener("click", () => { if (window.Chat && Chat.ask) Chat.ask(PQ.ask(CHAT)); });
+    if (PHONE) document.querySelector(".quote-block").insertAdjacentElement("afterend", note);
+    else document.getElementById("subtitle").insertAdjacentElement("afterend", note);
+  }
   if (PHONE) {
     const bkP = S.basketOf(inst), sb = document.getElementById("subtitle");
     if (bkP.on && S.displayName(inst).indexOf(inst.underlying) < 0) sb.textContent = "В корзине: " + inst.underlying;
@@ -1441,8 +1518,7 @@
   }
   function calcInner(inst) {
     const nom0 = inst.minNom || 1000000;
-    const atPar = S.isAtPar(inst);   // вход по номиналу, не по премии (общий предикат в lib.js)
-    const price0 = atPar ? nom0 : Math.round(nom0 * inst.quote / 100), cfg = S.calc.move(inst);
+    const price0 = Math.round(nom0 * S.entryPct(inst) / 100), cfg = S.calc.move(inst);
     const bk = S.basketOf(inst);
     const slider = cfg ? '<div class="calc-row"><label class="calc-l" for="calc-move"><span class="calc-ln">' + S.esc(bk.on ? bk.Nom : inst.underlying) + '</span><span class="calc-c">: </span><b id="calc-mv"></b></label>' +
       '<input class="calc-range" id="calc-move" type="range" min="' + cfg.min + '" max="' + cfg.max + '" value="' + cfg.val + '" step="1" aria-label="Сценарий по базовому активу"></div>' : '';
@@ -1453,8 +1529,8 @@
       '<div class="calc-out"><div class="calc-o"><div class="v" id="calc-payout"></div><div class="k">выплата при погашении</div></div>' +
         '<div class="calc-o"><div class="v" id="calc-net"></div><div class="k">результат</div></div></div>' +
       '<div class="calc-alt" id="calc-alt"></div>' +
-        (window.PayoffUI && PayoffUI.forecastUrl && !/[?&]preview/.test(location.search) && PayoffUI.forecastUrl(inst) ? '<a class="calc-cmp" id="calc-cmp" href="' + S.esc(PayoffUI.forecastUrl(inst)) + '">Сравнить со всеми продуктами на ' + (S.basketOf(inst).on ? "эту корзину" : S.esc(String(inst.underlying).replace(/\s*\([^)]*\)\s*$/, ""))) + ' ↗</a>' : '') +
-        (/[?&]preview/.test(location.search) ? '' : '<a class="calc-cmp" href="risk.html?id=' + encodeURIComponent(inst.id) + '">Показать на карте риска ↗</a>') +
+        (window.PayoffUI && PayoffUI.forecastUrl && !/[?&]preview/.test(location.search) && PayoffUI.forecastUrl(inst) ? '<a class="calc-cmp" id="calc-cmp" href="' + S.esc(PayoffUI.forecastUrl(inst)) + '">Сравнить с' + (inst.chat ? ' продуктами витрины' : 'о всеми продуктами') + ' на ' + (S.basketOf(inst).on ? "эту корзину" : S.esc(String(inst.underlying).replace(/\s*\([^)]*\)\s*$/, ""))) + ' ↗</a>' : '') +
+        (/[?&]preview/.test(location.search) || inst.chat ? '' : '<a class="calc-cmp" href="risk.html?id=' + encodeURIComponent(inst.id) + '">Показать на карте риска ↗</a>') +
       '<div class="calc-note" id="calc-note"></div>';
   }
   function wireCalc(inst) {
@@ -1472,7 +1548,8 @@
       let amount = raw, clampNote = "";
       if (!isFinite(amount) || amount < 0) { amount = 0; if (raw < 0) clampNote = "Сумма не может быть отрицательной. "; }
       else if (amount > MAX_AMT) { amount = MAX_AMT; clampNote = "Максимум для расчёта — 1 млрд ₽. "; }
-      const nominal = S.isAtPar(inst) ? amount : (inst.quote ? amount * 100 / inst.quote : 0);
+      const eP = S.entryPct(inst), nominal = eP > 0 ? amount * 100 / eP : 0;   // вход по номиналу, премии или своей цене
+      const nomTxt = eP === 100 ? "Вложение = номинал " : "Номинал ";
       const m = move ? +move.value : 0;
       if (mvOut) mvOut.textContent = (m >= 0 ? "+" : "") + m + "%";
       if (cmpEl) cmpEl.href = PayoffUI.forecastUrl(inst, m);
@@ -1502,9 +1579,9 @@
       else if (inst.type === "protection") noteEl.textContent = clampNote + "Номинал " + S.fmtInt(Math.round(nominal)) + " ₽. Защита " + prot + "%: при падении возвращается " + prot + "% номинала." + (S.fxGrowth(inst) ? " Доход по росту — при неизменном курсе " + S.fxGrowthWords(inst).gen + "." : "");
       else if (inst.type === "booster") noteEl.textContent = clampNote + "Вложение = номинал " + S.fmtInt(Math.round(nominal)) + " ₽. Рост ×КУ внутри диапазона до потолка; при падении — участие 1:1, как в самом активе.";
       else if (inst.type === "rcdigital") noteEl.textContent = clampNote + "Вложение = номинал " + S.fmtInt(Math.round(nominal)) + " ₽. Показана выплата за срок. На страйке " + S.fmtSmart(inst.strike || 100) + "% и выше — номинал плюс купон " + S.fmtSmart(S.rcdCoupon(inst)) + "%; ниже страйка купона нет вовсе, а номинал считается по перформансу от страйка.";
-      else if (inst.type === "revconv") noteEl.textContent = clampNote + "Вложение = номинал " + S.fmtInt(Math.round(nominal)) + " ₽. Показана полная выплата за срок — тело плюс купоны, они начисляются независимо от уровня актива. На страйке " + S.fmtSmart(inst.strike || 100) + "% и выше тело возвращается целиком, ниже — по перформансу от страйка.";
+      else if (inst.type === "revconv") noteEl.textContent = clampNote + nomTxt + S.fmtInt(Math.round(nominal)) + " ₽. Показана полная выплата за срок — тело плюс " + (inst.cpnAtEnd ? "купон, он платится" : "купоны, они начисляются") + " независимо от уровня актива. На страйке " + S.fmtSmart(inst.strike || 100) + "% и выше тело возвращается целиком, ниже — по перформансу от страйка.";
       else if (inst.type === "digital") noteEl.textContent = clampNote + "Экспозиция на номинал " + S.fmtInt(Math.round(nominal)) + " ₽ за премию = сумму вложения. Выплата фиксированная: " + S.fmtSmart(inst.digitalPct || 0) + "% номинала, если " + (bk.on ? bk.nom : inst.underlying) + " на экспирацию не ниже " + S.fmtSmart(inst.strike || 100) + "% начального уровня. Насколько именно актив выше — на выплату не влияет; ниже страйка выплаты нет, премия теряется целиком.";
-      else if (inst.type === "autocall") noteEl.textContent = clampNote + "Вложение = номинал " + S.fmtInt(Math.round(nominal)) + " ₽. Показан возврат ТЕЛА на погашении по худшей бумаге корзины — БЕЗ купонов: они начисляются отдельно на датах наблюдения. Выше " + S.fmtSmart(inst.protectionPct || 65) + "% возвращается весь номинал.";
+      else if (inst.type === "autocall") noteEl.textContent = clampNote + nomTxt + S.fmtInt(Math.round(nominal)) + " ₽. Показан возврат ТЕЛА на погашении" + (bk.on ? " по худшей бумаге корзины" : "") + " — БЕЗ купонов: они начисляются отдельно на датах наблюдения. Выше " + S.fmtSmart(inst.protectionPct || 65) + "% возвращается весь номинал.";
       else noteEl.textContent = clampNote + "Номинал " + S.fmtInt(Math.round(nominal)) + " ₽. При погашении — 100% номинала (если нет кредитного события). Доход зафиксирован дисконтом.";
     }
     amt.addEventListener("input", run);
@@ -1563,8 +1640,10 @@
   if (!U) document.querySelector(".tabs").style.display = "none";
   setMode("payoff");
   }
+  }
+  if (window.PQ && PQ.on) PQ.load().then((x) => boot(x.item, x.why)); else boot(null);
 </script>
-<script src="chat.js?v=38"></script>
+<script src="chat.js?v=39"></script>
 <script src="search.js?v=14"></script>
 <script src="nav-about.js?v=14"></script>
 <script src="qualgate.js?v=10"></script>

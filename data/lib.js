@@ -407,7 +407,9 @@ window.SITE = (function () {
       pts.push([100 + m, calc.pct(r, m)]);
     }
     const vals = pts.map((p) => p[1]);
-    const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    // У реверс-конвертибла ниже итога идёт пунктир тела без купона: кадр обязан вмещать и его,
+    // иначе при крупном купоне он уходил под ось. То же условие — в geo() payoff-ui.js
+    const lo = Math.min(Math.min.apply(null, vals), r.type === "revconv" ? PAYOFF.revconv(100 + mLo, r.strike || 100) : Infinity), hi = Math.max.apply(null, vals);
     const pad = Math.max(6, (hi - lo) * 0.14);
     const yMin = Math.max(0, Math.min(lo, base) - pad);
     const yMax = hi + pad * (o.headroom || 1.6);       // запас сверху под подписи меток
@@ -454,8 +456,14 @@ window.SITE = (function () {
     // линии в правом углу читалась бы как «справа платят ноль». Уводим её влево —
     // туда, где нулевая полка и находится.
     const baseLeft = r.type === "digital";
+    // Куплено не по номиналу (расчёт из чата): пунктир цены входа — от него считаются доход и
+    // убыток. Линии входа и номинала рядом, поэтому подписи — по разные стороны от пары
+    // линий; на узком кадре номинал не подписываем: он есть на шкале, а место занимает «б/у».
+    const px = entryPct(r), offPar = isAtPar(r) && Math.abs(px - 100) >= 0.01, up = px > 100;
+    const offAt = (v, above, col, str) => r.type === "autocall" ? txt(R, y(v) + (above ? -7 : 15), col, "end", str) : txt(f.L + 3, y(v) + (above ? -7 : 15), col, null, str);
     let s = hline(base, C.axis) +
-      (baseLeft ? txt(f.L + 3, y(base) - 7, C.lab, null, base ? "номинал 100%" : "выплаты нет")
+      (offPar ? (W < 500 ? "" : offAt(base, !up, C.lab, "номинал 100%")) + hline(px, C.gold) + offAt(px, up, C.gold, "вход " + fmtSmart(px) + "%")
+      : baseLeft ? txt(f.L + 3, y(base) - 7, C.lab, null, base ? "номинал 100%" : "выплаты нет")
                 : txt(R, y(base) + (baseBelow ? 14 : -7), C.lab, "end", base ? "номинал 100%" : "выплата 0"));
     const K = r.strike || 100;
 
@@ -606,7 +614,7 @@ window.SITE = (function () {
       // читается быстрее и не спорит с подписью наклонного участка.
       const cush = revconvBreakeven(r);
       if (cpn > 0 && cush != null && cush > 100 + mLo && cush < K - 1) {
-        s += '<circle cx="' + x(cush).toFixed(1) + '" cy="' + y(100).toFixed(1) + '" r="4.5" fill="' + C.gold + '"/>' +
+        s += '<circle cx="' + x(cush).toFixed(1) + '" cy="' + y(px).toFixed(1) + '" r="4.5" fill="' + C.gold + '"/>' +
           labelAbove(cush, 100 + mLo, cush, "б/у " + fmtSmart(cush) + "%", C.gold);
       }
       if (!cpn) s += labelAbove((100 + mLo + K) / 2, 100 + mLo, K, "перформанс от страйка", C.lab);
@@ -671,12 +679,14 @@ window.SITE = (function () {
   // Срок в годах из подписи tenor: «9 месяцев» → 0.75, «2 года» → 2.
   // Ноль означает «не распознан» — вызывающий обязан это проверить: цифра,
   // посчитанная из выдуманного срока, на витрине выглядит так же уверенно.
+  // У расчёта из чата срок приходит и числом (years) — он точнее подписи.
   function tenorYears(r) {
-    const t = String((r && r.tenor) || "");
-    const m = /(\d+(?:[.,]\d+)?)\s*мес/i.exec(t);
-    if (m) return parseFloat(m[1].replace(",", ".")) / 12;
-    const y = /(\d+(?:[.,]\d+)?)/.exec(t);
-    return y ? parseFloat(y[1].replace(",", ".")) : 0;
+    if (r && Number(r.years) > 0) return Number(r.years);
+    const t = String((r && r.tenor) || ""), v = (x) => parseFloat(x[1].replace(",", "."));
+    const m = /(\d+(?:[.,]\d+)?)\s*мес/i.exec(t), g = /(\d+(?:[.,]\d+)?)\s*(?:год|лет)/i.exec(t);
+    if (m) return v(m) / 12 + (g ? v(g) : 0);               // «1 год 6 месяцев» → 1,5
+    const y = g || /(\d+(?:[.,]\d+)?)/.exec(t);
+    return y ? v(y) : 0;
   }
 
   // Реверс-конвертибл: уровень базового актива, на котором купоны за весь срок
@@ -710,8 +720,8 @@ window.SITE = (function () {
     const K = (r && r.strike) || 100, yrs = tenorYears(r);
     const cpn = (r && (r.couponPa != null ? r.couponPa : r.quote)) || 0;
     if (!(yrs > 0) || !(cpn > 0)) return null;
-    const total = cpn * yrs;
-    return total >= 100 ? 0 : K * (100 - total) / 100;
+    const total = cpn * yrs, px = entryPct(r);
+    return total >= px ? 0 : K * (px - total) / 100;
   }
 
   function displayName(r) { return r.name; }
@@ -726,6 +736,14 @@ window.SITE = (function () {
     if (r.type === "digital") return r.floorPct === 100;
     return r.type === "booster" || r.type === "autocall" || r.type === "revconv" ||
            r.type === "rcdigital";
+  }
+
+  // Цена входа, % номинала: у бумаг «по номиналу» это 100, но расчёт из чата бывает и с другой
+  // ценой (price: «посчитай цену при купоне 12%»); у остальных — котировка.
+  function entryPct(r) {
+    if (!r) return 0;
+    if (!isAtPar(r)) return Number(r.quote) || 0;
+    return Number(r.price) > 0 ? Number(r.price) : 100;
   }
 
   // ── Корзина продукта: worst-of или по средней ────────────────────────────
@@ -899,6 +917,6 @@ window.SITE = (function () {
     return /S&P|NASDAQ|NVDA|NVIDIA|NBIS|Nebius|BTC|IBIT|GLD|SPY|COPX|CSI|URA|Uranium|Bitcoin|Gold|USD|\$/i.test(n);
   }
 
-  return { esc, TYPES, INSTRUMENTS, PAYOFF, LEGAL, calc, displayName, isAtPar, basketOf, tenorYears, revconvBreakeven, revconvCoupons, rcdCoupon, findInstrument, instrumentsOfType, underlyingInfo, underlyingLong, isFxSensitive, ccyLabel, fxGrowth, fxGrowthWords, nonCallText, history, fmtInt, fmt2, fmt1, fmtSmart, quoteBig, daysTo, chartFrame, niceTicks, payoffChart, discountChart, AXIS_X, AXIS_Y };
+  return { esc, TYPES, INSTRUMENTS, PAYOFF, LEGAL, calc, displayName, isAtPar, entryPct, basketOf, tenorYears, revconvBreakeven, revconvCoupons, rcdCoupon, findInstrument, instrumentsOfType, underlyingInfo, underlyingLong, isFxSensitive, ccyLabel, fxGrowth, fxGrowthWords, nonCallText, history, fmtInt, fmt2, fmt1, fmtSmart, quoteBig, daysTo, chartFrame, niceTicks, payoffChart, discountChart, AXIS_X, AXIS_Y };
 
 })();

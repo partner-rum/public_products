@@ -21,7 +21,7 @@
   function who(r) {
     var b = S.basketOf(r), k = PU.assetKey(r);
     var nm = NM[k] || S.esc(String(r.underlying || "").replace(/\s*\([^)]*\)\s*$/, "")).replace(/ОФЗ[\s-]/, "ОФЗ" + NB);
-    if (r.type === "autocall") return { one: false, wo: true, up: "бумаги корзины вырастут", down: "бумаги корзины упадут", nm: "корзина" };
+    if (r.type === "autocall" && b.on) return { one: false, wo: true, up: "бумаги корзины вырастут", down: "бумаги корзины упадут", nm: "корзина" };
     if (!b.on) return { one: true, up: nm + " вырастет", down: nm + " упадёт", nm: nm };
     if (b.avg) return { one: false, up: "корзина в среднем вырастет", down: "корзина в среднем упадёт", nm: "корзина" };
     return { one: false, wo: true, up: "каждая бумага корзины вырастет", down: "хотя бы одна бумага корзины упадёт", nm: "корзина" };
@@ -110,15 +110,15 @@
 
     } else if (r.type === "autocall") {
       var cb = r.couponBarrier != null ? r.couponBarrier : r.protectionPct;
-      yes = ["ждёте, что ни одна бумага корзины не упадёт больше чем на " + pc(100 - cb),
+      yes = ["ждёте, что " + (w.one ? w.nm + " не упадёт" : "ни одна бумага корзины не упадёт") + " больше чем на " + pc(100 - cb),
         "хотите условный купон " + num(r.couponPa != null ? r.couponPa : q) + "% годовых и готовы отказаться от участия в росте",
         "готовы, что выпуск погасят раньше срока и деньги придётся размещать заново"];
-      no = [{ t: "ждёте сильного роста этих бумаг", a: near(r, "call") }, back, early];
+      no = [{ t: w.one ? "ждёте сильного роста: участия в нём нет" : "ждёте сильного роста этих бумаг", a: near(r, "call") }, back, early];
 
     } else if (r.type === "revconv") {
       be = S.revconvBreakeven(r);
       yes = ["ждёте, что " + w.nm + " за " + T + " вырастет немного или упадёт не больше чем на " + pc(100 - (be || 100)),
-        "хотите купон " + num(r.couponPa != null ? r.couponPa : q) + "% годовых, который платится при любой цене актива",
+        "хотите купон " + num(r.couponPa != null ? r.couponPa : q) + "% годовых, который платится при любой цене актива" + (r.cpnAtEnd ? ": одной суммой, в конце срока" : ""),
         "готовы терять вместе с активом, если он упадёт сильнее"];
       no = [{ t: "ждёте сильного роста: выплата ограничена купоном", a: near(r, "call") }, back, early];
 
