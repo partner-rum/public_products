@@ -46,7 +46,7 @@
     if (!window.PLACEMENTS_DATA) need.push(loadScript("data/placements.js"));
     if (!window.OFFERINGS) need.push(loadScript("data/offerings.js"));
     if (!window.GONE_NICK) need.push(loadScript("data/gone.js"));   // имена выпусков, под которыми их знает клиент
-    if (!window.Find) need.push(loadScript("find.js?v=3"));
+    if (!window.Find) need.push(loadScript("find.js?v=4"));
     loading = Promise.all(need).then(function () {
       loaded = true;
     });

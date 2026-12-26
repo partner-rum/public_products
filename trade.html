@@ -27,6 +27,13 @@
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
 <link href="brand/brand.css?v=3" rel="stylesheet">
 <script src="metrika.js?v=10" defer></script>
+<script>
+  /* Пришли с выпуском (?isin=…, кнопка «Как купить» у цены) — страница сразу про него: см. tr-iss ниже */
+  (function () { try {
+    var q = new URLSearchParams(location.search);
+    if (/^RU[A-Z0-9]{9}[0-9]$/i.test(q.get("isin") || "") && !q.get("way")) document.documentElement.classList.add("tr-iss");
+  } catch (e) {} })();
+</script>
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --well: #1D1E36;
@@ -295,6 +302,20 @@
     .ord .k { font-size: 13px; }
     .wy { padding: 13px 12px; }
   }
+  /* ── Выпуск известен: выбирать способ не из чего, первой идёт заявка ── */
+  h1 .nm, .both { display: none; }
+  html.tr-iss h1 .nm { display: block; min-height: 1.1em; }
+  html.tr-iss .ways, html.tr-iss .ways-note, html.tr-iss .way-h { display: none; }
+  html.tr-iss .way:not([hidden]) { display: flex; flex-direction: column; margin-top: 10px; }
+  html.tr-iss .way-g { width: 100%; }
+  html.tr-iss .sch { order: 3; margin-top: 40px; }
+  html.tr-iss .both { display: block; margin: 24px 0 0; font-size: 13.5px; color: var(--faint); }
+  .both .go { min-height: 44px; }
+  @media (max-width: 980px) {
+    html.tr-iss #ex .way-g { grid-template-areas: "ord" "steps" "notes"; margin-top: 18px; }
+    html.tr-iss #ex .ord { margin-top: 0; }
+    html.tr-iss #ex .steps { margin-top: 34px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .sch.run .dot, .sch.run .sq, .way.show { animation: none !important; }
   }
@@ -327,8 +348,8 @@
 <div class="wrap pg-w">
 <main id="main">
 
-  <h1 class="pg-h">Как купить или продать</h1>
-  <p class="lead">Сделка проходит через вашего брокера: счёт у нас открывать не нужно. Способов два: <b>на бирже</b> — заявкой в приложении брокера или по телефону, и в режиме <b>ОТС с ЦК</b> — голосовой заявкой, встречную выставляем мы.</p>
+  <h1 class="pg-h"><span id="h1-t">Как купить или продать</span><span class="nm" id="h1-n"></span></h1>
+  <p class="lead" id="lead">Сделка проходит через вашего брокера: счёт у нас открывать не нужно. Способов два: <b>на бирже</b> — заявкой в приложении брокера или по телефону, и в режиме <b>ОТС с ЦК</b> — голосовой заявкой, встречную выставляем мы.</p>
 
   <div class="pick">
     <span class="pick-l" id="pick-l">Что вы делаете</span>
@@ -390,10 +411,12 @@
             <span class="v"><input id="f-isin-ex" class="f-isin" type="text" list="isins" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="в карточке выпуска">
               <span class="hint" data-hint aria-live="polite"></span></span></label>
           <div class="r" id="ex-today" hidden><span class="k">На витрине</span><span class="v"><span class="tv" id="ex-today-v"></span></span></div>
+          <div class="r" id="ex-min" hidden><span class="k">Порог входа</span><span class="v"><span class="tv" id="ex-min-v"></span></span></div>
           <label class="r" for="f-price-ex"><span class="k" data-price>Цена покупки</span>
             <span class="v nw"><input class="num" id="f-price-ex" type="text" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="по стакану"><span class="u">% номинала</span></span></label>
           <label class="r" for="f-qty-ex"><span class="k">Объём</span>
             <span class="v nw"><input class="num" id="f-qty-ex" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="сколько бумаг"><span class="u">бумаг</span></span></label>
+          <div class="r" id="ex-sum" hidden><span class="k">Сумма сделки</span><span class="v" aria-live="polite"><b id="ex-sum-v"></b><span class="hint" id="ex-sum-h"></span></span></div>
         </div>
         <div class="ord-act">
           <button type="button" class="btn-line" data-copy="ex">
@@ -481,12 +504,13 @@
       </div>
     </div>
   </section>
+  <p class="both"><button type="button" class="go" id="both">Показать оба способа сделки</button></p>
   <datalist id="isins"></datalist>
 
   <div class="end">
     <div>
-      <div class="q">Не знаете, какой способ подходит?</div>
-      <div class="s">Напишите: подскажем способ для вашего выпуска, пришлём ISIN и детали сделки, поможем с заявкой у брокера. Письмом — <a class="ln" href="mailto:sales@rumberg.ru">sales@rumberg.ru</a></div>
+      <div class="q" id="end-q">Не знаете, какой способ подходит?</div>
+      <div class="s"><span id="end-s">Напишите: подскажем способ для вашего выпуска, пришлём ISIN и детали сделки, поможем с заявкой у брокера.</span> Письмом — <a class="ln" href="mailto:sales@rumberg.ru">sales@rumberg.ru</a></div>
     </div>
     <div class="r"><span id="ct-end"></span></div>
   </div>
@@ -514,6 +538,7 @@
   var T = {
     buy: {
       tag: "покупка",
+      h1: "Как купить",
       price: "Цена покупки",
       // биржа
       exSub: "покупка через брокерское приложение или по телефону",
@@ -536,6 +561,7 @@
     },
     sell: {
       tag: "продажа",
+      h1: "Как продать",
       price: "Цена продажи",
       exSub: "продажа через брокерское приложение или по телефону",
       ex1t: "Посмотрите цену",
@@ -622,7 +648,52 @@
     $("wy-m-ex").hidden = !(it && it.way === "ex");
     $("wy-m-otc").hidden = !(it && it.way === "otc");
     todayRow(it);
+    issView(it);
     sellLinks(it);
+    sumRow();
+  }
+
+  // ── Режим одного выпуска: ссылка «Как купить» с ?isin= ──
+  // Способ сделки известен из карточки, поэтому выбор способа убран, а заявка стоит первой.
+  // Не нашли выпуск или не знаем, где он торгуется, — обычная страница с двумя способами.
+  var root = document.documentElement, allWays = false;
+  var BASE = { h1: $("h1-t").textContent, lead: $("lead").innerHTML, q: $("end-q").textContent, s: $("end-s").textContent, title: document.title };
+  function issMode() { return root.classList.contains("tr-iss"); }
+  function issOff() {
+    root.classList.remove("tr-iss");
+    $("h1-t").textContent = BASE.h1; $("h1-n").textContent = "";
+    $("lead").innerHTML = BASE.lead;                       // своя строка из разметки, не данные
+    $("end-q").textContent = BASE.q; $("end-s").textContent = BASE.s;
+    document.title = BASE.title;
+  }
+  function issView(it) {
+    var m = $("ex-min");
+    m.hidden = !(it && it.min && side === "buy");
+    if (!m.hidden) $("ex-min-v").textContent = it.min;
+    if (!issMode()) return;
+    var t = T[side];
+    $("h1-t").textContent = t.h1;
+    $("lead").textContent = "Сделка проходит через вашего брокера: счёт у нас открывать не нужно." + (it && it.way ? " Выпуск торгуется " + WAY_IN[it.way] + "." : "");
+    $("end-q").textContent = "Остались вопросы по сделке?";
+    $("end-s").textContent = "Напишите: ответим по выпуску и поможем с заявкой у брокера.";
+    if (it) { $("h1-n").textContent = it.name; document.title = t.h1 + " " + it.name + " — Rumberg"; }
+    if (side === "buy") {
+      $("ex1-t").textContent = "Проверьте цену и объём";
+      $("ex1-d").innerHTML = 'Актуальные — в биржевом стакане. Условия и риски — <a href="offerings.html">на странице выпуска ↗</a>';
+    } else if (it && it.href.indexOf("offerings.html") === 0) {
+      // выпуск ещё размещается: паспорта с Bid у него нет
+      $("ex1-d").textContent = "Заявки на покупку — в биржевом стакане. Ориентир по цене подскажет менеджер.";
+    }
+  }
+  // Сумма по введённому объёму: цена из поля, пока оно пустое — цена с витрины
+  function sumRow() {
+    var r = $("ex-sum"), it = issue();
+    var n = Number($("f-qty-ex").value.replace(/[^0-9]/g, "")), own = Number($("f-price-ex").value.replace(/[^0-9,]/g, "").replace(",", "."));
+    var show = it && it.today && side === "buy" ? Number(it.today.price) : 0, p = own > 0 ? own : show;
+    if (!it || !(it.nominal > 0) || !(n > 0) || !(p > 0)) { r.hidden = true; return; }
+    $("ex-sum-v").textContent = "≈ " + normQty(String(Math.round(n * it.nominal * p / 100))).replace(/ /g, "\u00a0") + "\u00a0₽";
+    $("ex-sum-h").textContent = (own > 0 ? "" : "по цене с витрины, ") + "без комиссии брокера";
+    r.hidden = false;
   }
   // Цена и объём на сегодня, которые сейлз ставит в карточке размещения: только при покупке
   function todayRow(it) {
@@ -630,7 +701,7 @@
     if (!t || side !== "buy" || !(Number(t.price) > 0)) { r.hidden = true; return; }
     var dm = String(t.date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
     var s = String(t.price).replace(".", ",") + "% номинала";
-    if (Number(t.volume) > 0) s += " · к продаже " + normQty(String(t.volume)) + " шт.";
+    if (Number(t.volume) > 0) s += " · к продаже " + normQty(String(t.volume)).replace(/ /g, "\u00a0") + "\u00a0шт.";
     var v = $("ex-today-v"); v.textContent = s;
     if (dm) { var i = document.createElement("i"); i.textContent = " · на " + dm[3] + "." + dm[2]; v.appendChild(i); }
     r.hidden = false;
@@ -714,7 +785,7 @@
   function syncUrl() {
     var q = [], v = curIsin();
     if (side === "sell") q.push("side=sell");
-    if (way === "otc") q.push("way=otc");
+    if (way === "otc" || allWays) q.push("way=" + way);
     if (isinOk(v)) q.push("isin=" + v);
     try { history.replaceState(null, "", location.pathname + (q.length ? "?" + q.join("&") : "")); } catch (e) {}
   }
@@ -790,7 +861,8 @@
     });
     (((window.OFFERINGS || {}).items) || []).forEach(function (o) {
       if (!o || !o.isin || o.hidden) return;
-      map[o.isin] = { name: o.name || o.serial || o.isin, href: "offerings.html#" + o.id, matured: false, way: wayOf(o), today: o.today || null };
+      map[o.isin] = { name: o.name || o.serial || o.isin, href: "offerings.html#" + o.id, matured: false, way: wayOf(o), today: o.today || null,
+        min: o.minBuy || "", nominal: /^(RUB|₽|)$/.test(String(o.currency || "").trim()) ? Number(o.nominal) || 0 : 0 };
     });
     ISSUES = map;
     var dl = $("isins"), frag = document.createDocumentFragment();
@@ -803,6 +875,7 @@
     dl.textContent = ""; dl.appendChild(frag);
     // ISIN из ссылки — способ ставится сам, если его не задали явно
     var it = issue();
+    if (issMode() && !(it && it.way)) issOff();
     if (it && it.way && !wayPinned && it.way !== way) setWay(it.way, true);
     else isinHint();
   }
@@ -811,7 +884,7 @@
     ["data/placements.js", "data/offerings.js"].forEach(function (src) {
       var s = document.createElement("script");
       s.src = src;
-      s.onload = s.onerror = function () { if (--left === 0) buildIssues(); };
+      s.onload = s.onerror = function () { if (--left === 0) { buildIssues(); if (issMode() === false) setSide(side, true); } };
       document.head.appendChild(s);
     });
   }
@@ -855,8 +928,13 @@
     });
     f.addEventListener("change", syncUrl);
   });
+  $("both").addEventListener("click", function () {
+    allWays = true; issOff(); setSide(side, true); syncUrl(); goal("trade_both");
+    $("tab-" + way).focus({ preventScroll: true }); window.scrollTo(0, 0);
+  });
   bindNum($("f-price"), normPrice); bindNum($("f-qty"), normQty);
   bindNum($("f-price-ex"), normPrice); bindNum($("f-qty-ex"), normQty);
+  ["f-price-ex", "f-qty-ex"].forEach(function (id) { $(id).addEventListener("input", sumRow); });
   ["f-code", "f-price", "f-qty", "f-price-ex", "f-qty-ex"].forEach(function (id) { $(id).addEventListener("input", hideFallbacks); });
   document.querySelectorAll("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () { copy(b.getAttribute("data-copy")); });
@@ -886,8 +964,8 @@
 <script src="sheet.js?v=1"></script>
 <script src="contact.js?v=13"></script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=13"></script>
-<script src="nav-about.js?v=13"></script>
+<script src="search.js?v=14"></script>
+<script src="nav-about.js?v=14"></script>
 <script>
   (function () {
     if (!window.Contact) return;

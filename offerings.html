@@ -323,6 +323,9 @@
   .lh-lead { margin: 16px 0 0; max-width: 560px; font-size: 18px; line-height: 1.5; color: rgba(242,243,247,0.86); text-wrap: pretty; }
   .lh-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 28px 0 0; }
   .lh-cta .ct-btn { min-height: 44px; }
+  @media (min-width: 1181px) { .lh.wide .lh-in > .lh-cta { width: max-content; } }
+  /* колонка уже — четвёртая кнопка уезжала на вторую строку; «Условия» и так следующие на странице */
+  @media (min-width: 921px) and (max-width: 1180px) { .lh.wide .lh-cta a[href="#terms"] { display: none; } }
   .lh-cta .o-doc-btn { background: rgba(25,26,47,0.55); backdrop-filter: none; -webkit-backdrop-filter: none; min-height: 44px; }
 
   /* Широкий герой (hero.wide): у выпуска нет ролика, но есть горизонтальная
@@ -1881,8 +1884,8 @@
 })();
 </script>
 <script src="chat.js?v=38"></script>
-<script src="search.js?v=13"></script>
-<script src="nav-about.js?v=13"></script>
+<script src="search.js?v=14"></script>
+<script src="nav-about.js?v=14"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
 <script src="ny.js?v=1" defer></script>
