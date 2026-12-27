@@ -91,9 +91,9 @@ window.PLACEMENTS_DATA = {
      "n": "ВТБ",
      "w": 1.0,
      "f0": 53.83,
-     "px": 53.96,
+     "px": 54.005,
      "pxTime": "2026-12-27",
-     "perfPct": 0.2
+     "perfPct": 0.3
     }
    ],
    "dates": {
@@ -109,7 +109,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 100.0,
     "protectionPct": 0.0
    },
-   "perfPct": 0.2
+   "perfPct": 0.3
   },
   {
    "isin": "RU000A10F3V8",
@@ -254,7 +254,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 52.218,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -4.7
     }
@@ -377,7 +377,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 81.441,
-     "px": 76.719,
+     "px": 76.685,
      "pxTime": "2026-12-27",
      "perfPct": -5.8
     }
@@ -537,7 +537,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-07-02",
    "maturity": "2027-07-14",
    "fx": false,
-   "bid": 97.0,
+   "bid": 96.75,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -546,7 +546,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 79.969,
-     "px": 76.719,
+     "px": 76.685,
      "pxTime": "2026-12-27",
      "perfPct": -4.1
     }
@@ -675,7 +675,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 56.51,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -11.9
     }
@@ -716,9 +716,9 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 89.873,
-     "px": 76.719,
+     "px": 76.685,
      "pxTime": "2026-12-27",
-     "perfPct": -14.6
+     "perfPct": -14.7
     }
    ],
    "dates": {
@@ -739,7 +739,7 @@ window.PLACEMENTS_DATA = {
      "barrierPct": 100.0
     }
    },
-   "perfPct": -14.6
+   "perfPct": -14.7
   },
   {
    "isin": "RU000A10CVE2",
@@ -753,7 +753,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-03-31",
    "maturity": "2027-04-08",
    "fx": false,
-   "bid": 89.0,
+   "bid": 89.25,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -762,7 +762,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 88.549,
-     "px": 76.719,
+     "px": 76.685,
      "pxTime": "2026-12-27",
      "perfPct": -13.4
     }
@@ -808,9 +808,9 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 88.4,
-     "px": 76.719,
+     "px": 76.685,
      "pxTime": "2026-12-27",
-     "perfPct": -13.2
+     "perfPct": -13.3
     }
    ],
    "dates": {
@@ -831,7 +831,7 @@ window.PLACEMENTS_DATA = {
      "barrierPct": 100.0
     }
    },
-   "perfPct": -13.2
+   "perfPct": -13.3
   },
   {
    "isin": "RU000A10CVC6",
@@ -845,7 +845,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-02-09",
    "maturity": "2027-02-17",
    "fx": false,
-   "bid": 90.75,
+   "bid": 91.0,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -854,7 +854,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 86.356,
-     "px": 76.719,
+     "px": 76.685,
      "pxTime": "2026-12-27",
      "perfPct": -11.2
     }
@@ -984,7 +984,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 90.05,
-     "px": 76.719,
+     "px": 76.685,
      "pxTime": "2026-12-27",
      "perfPct": -14.8
     }
@@ -1030,7 +1030,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26230",
      "w": 1.0,
      "f0": 63.766,
-     "px": 54.654,
+     "px": 54.64,
      "pxTime": "2026-12-27",
      "perfPct": -14.3
     }
@@ -1276,7 +1276,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 58.826,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -15.4
     }
@@ -1356,7 +1356,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 55.449,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -10.2
     }
@@ -1397,7 +1397,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26248",
      "w": 1.0,
      "f0": 85.77,
-     "px": 76.719,
+     "px": 76.685,
      "pxTime": "2026-12-27",
      "perfPct": -10.6
     }
@@ -1443,7 +1443,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 56.31,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -11.6
     }
@@ -1484,7 +1484,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 60.2,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -17.3
     }
@@ -1525,7 +1525,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 60.9,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -18.3
     }
@@ -1566,7 +1566,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 61.19,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -18.7
     }
@@ -1645,7 +1645,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 61.3,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -18.8
     }
@@ -1724,7 +1724,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 60.89,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -18.3
     }
@@ -1803,7 +1803,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 62.65,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -20.6
     }
@@ -1844,7 +1844,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 61.175,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -18.6
     }
@@ -1885,9 +1885,9 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26246",
      "w": 1.0,
      "f0": 90.79,
-     "px": 78.495,
+     "px": 78.48,
      "pxTime": "2026-12-27",
-     "perfPct": -13.5
+     "perfPct": -13.6
     }
    ],
    "dates": {
@@ -1903,7 +1903,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 300.0,
     "protectionPct": 100.0
    },
-   "perfPct": -13.5
+   "perfPct": -13.6
   },
   {
    "isin": "RU000A10BUF3",
@@ -1926,7 +1926,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 59.4,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -16.2
     }
@@ -1967,7 +1967,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 58.857,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -15.4
     }
@@ -2008,7 +2008,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 58.857,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -15.4
     }
@@ -2090,7 +2090,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 54.73,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -9.1
     }
@@ -2131,7 +2131,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 52.942,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -6.0
     }
@@ -2172,7 +2172,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 53.078,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -6.2
     }
@@ -2254,7 +2254,7 @@ window.PLACEMENTS_DATA = {
      "n": "МКПАО \"Хэдхантер\"",
      "w": 1.0,
      "f0": 3183.0,
-     "px": 2400.0,
+     "px": 2399.0,
      "pxTime": "2026-12-27",
      "perfPct": -24.6
     },
@@ -2263,7 +2263,7 @@ window.PLACEMENTS_DATA = {
      "n": "МосБиржа",
      "w": 1.0,
      "f0": 201.8,
-     "px": 163.12,
+     "px": 163.07,
      "pxTime": "2026-12-27",
      "perfPct": -19.2
     },
@@ -2272,7 +2272,7 @@ window.PLACEMENTS_DATA = {
      "n": "Татнефть (ао)",
      "w": 1.0,
      "f0": 682.3,
-     "px": 559.3,
+     "px": 559.2,
      "pxTime": "2026-12-27",
      "perfPct": -18.0
     },
@@ -2281,9 +2281,9 @@ window.PLACEMENTS_DATA = {
      "n": "Корпоративный центр ИКС 5",
      "w": 1.0,
      "f0": 3528.0,
-     "px": 1929.0,
+     "px": 1926.5,
      "pxTime": "2026-12-27",
-     "perfPct": -45.3
+     "perfPct": -45.4
     }
    ],
    "dates": {
@@ -2304,7 +2304,7 @@ window.PLACEMENTS_DATA = {
      "barrierPct": null
     }
    },
-   "perfPct": -45.3
+   "perfPct": -45.4
   },
   {
    "isin": "RU000A10A9G1",
@@ -2406,7 +2406,7 @@ window.PLACEMENTS_DATA = {
      "n": "ОФЗ 26238",
      "w": 1.0,
      "f0": 53.34,
-     "px": 49.774,
+     "px": 49.77,
      "pxTime": "2026-12-27",
      "perfPct": -6.7
     }
