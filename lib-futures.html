@@ -31,12 +31,16 @@
      Метку ?v= ставит make_library.py по содержимому файлов; он же собирает страницы
      статей из этой страницы. После правки about.html, library.js или library.css —
      python make_library.py -->
-<link href="library.css?v=e8d944fe" rel="stylesheet">
+<link href="library.css?v=964163c7" rel="stylesheet">
 <link rel="preload" href="library.js?v=a8c9454d" as="script">
 <script>
   // Телефон: список статей и статья — два экрана. Класс ставится до первой отрисовки,
   // иначе страница статьи на мгновение показывалась целиком, с вводной и оглавлением.
   // Поисковым роботам — страница целиком (тот же список, что в library.js и qualgate.js).
+  // Компьютер: иллюстрацию в шапке статьи прорисовывает motion.js. До него она придержана
+  // (library.css, .mo-pre), чтобы не мигнуть; без модуля сама появится через секунду.
+  if (window.matchMedia && matchMedia("(min-width: 1000px) and (hover: hover) and (pointer: fine)").matches &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("mo-pre");
   (function (h) {
     if (!window.matchMedia || !matchMedia("(max-width: 900px)").matches) return;
     if (/googlebot|google-inspectiontool|bingbot|yandex(?:bot|mobilebot|renderresourcesbot)|duckduckbot|applebot/i.test(navigator.userAgent || "")) return;
@@ -119,6 +123,7 @@
 <script src="nav-about.js?v=14"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=3" defer></script>
+<script src="motion.js?v=1" defer></script>
 <script src="ny.js?v=1" defer></script>
 </body>
 </html>

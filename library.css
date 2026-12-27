@@ -53,6 +53,9 @@
     .page-head { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); column-gap: 36px; }
   }
   @keyframes phArt { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* Компьютер с motion.js: иллюстрация ждёт прорисовки линиями; модуль не приехал — через секунду появится сама */
+  html.mo-pre .ph-art.swap svg { animation: phHold 1.1s both; }
+  @keyframes phHold { 0%, 99% { opacity: 0; } 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .ph-art.swap svg { animation: none; } }
 
   /* Страница статьи (lib-<id>.html или статья, выбранная в оглавлении): шапка раздела —
