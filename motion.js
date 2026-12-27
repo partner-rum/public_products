@@ -72,7 +72,8 @@
     }).then(function () {
       var g = W.gsap;
       g.registerPlugin(W.ScrollTrigger, W.DrawSVGPlugin);
-      g.defaults({ ease: "power2.out", duration: 0.55 });
+      // кривая — та же, что у остального сайта: --ease: cubic-bezier(0.16, 1, 0.3, 1), в GSAP это expo.out
+      g.defaults({ ease: "expo.out", duration: 0.55 });
       if (lenis) lenis.on("scroll", W.ScrollTrigger.update);
       H.classList.add("mo-g");
       watchLayout();
@@ -153,7 +154,21 @@
 
   // Появление по мере прокрутки. Правило безопасности: прячем только то, что на момент
   // вызова лежит НИЖЕ экрана, — видимое не трогаем и не мигаем. Возвращает функцию отмены.
-  var pending = [];
+  // Прячем ТОЛЬКО прозрачностью. visibility: hidden (autoAlpha у GSAP) убирает блок из поиска
+  // по странице, из обхода клавишей Tab и из чтения экранным диктором — так было в первой
+  // версии, и текст ниже экрана не находился по Ctrl+F.
+  var pending = [], CLEAR = "opacity,transform";
+  // Фокус пришёл в блок, который ещё ждёт своей очереди (Tab, переход по якорю): показываем
+  // сразу и без движения — действие с клавиатуры не анимируем.
+  D.addEventListener("focusin", function (e) {
+    if (!pending.length || !W.gsap) return;
+    var hit = pending.filter(function (el) { return el.contains(e.target); });
+    if (!hit.length) return;
+    W.ScrollTrigger.getAll().forEach(function (t) { if (hit.indexOf(t.trigger) >= 0) t.kill(); });
+    W.gsap.killTweensOf(hit);
+    W.gsap.set(hit, { clearProps: CLEAR });
+    pending = pending.filter(function (el) { return hit.indexOf(el) < 0; });
+  });
   function reveal(g, nodes) {
     var items = [];
     [].forEach.call(nodes, function (el) {
@@ -162,7 +177,7 @@
       items.push(el);
     });
     if (!items.length) return function () {};
-    g.set(items, { autoAlpha: 0, y: 18 });
+    g.set(items, { opacity: 0, y: 16 });
     pending = pending.concat(items);
     var trig = W.ScrollTrigger.batch(items, {
       start: "clamp(top 92%)", interval: 0.08,
@@ -171,9 +186,9 @@
         // общий разбег не длиннее 0,35 с, чтобы ничего не ждало своей очереди секундами
         trigs.forEach(function (t) { t.kill(); });
         g.to(els, {
-          autoAlpha: 1, y: 0, duration: 0.6, overwrite: true,
+          opacity: 1, y: 0, duration: 0.6, overwrite: true,
           stagger: { amount: Math.min(0.35, 0.07 * (els.length - 1)) },
-          clearProps: "opacity,visibility,transform",
+          clearProps: CLEAR,
           onComplete: function () { pending = pending.filter(function (e) { return els.indexOf(e) < 0; }); }
         });
       }
@@ -181,7 +196,7 @@
     return function () {
       trig.forEach(function (t) { t.kill(); });
       g.killTweensOf(items);
-      g.set(items, { clearProps: "opacity,visibility,transform" });
+      g.set(items, { clearProps: CLEAR });
       pending = pending.filter(function (e) { return items.indexOf(e) < 0; });
     };
   }
@@ -189,7 +204,7 @@
   W.addEventListener("beforeprint", function () {
     if (!W.gsap || !pending.length) return;
     W.gsap.killTweensOf(pending);
-    W.gsap.set(pending, { clearProps: "opacity,visibility,transform" });
+    W.gsap.set(pending, { clearProps: CLEAR });
     pending = [];
   });
 
@@ -220,7 +235,7 @@
         });
         tl = g.timeline();
         if (lines.length) {
-          tl.from(lines, { drawSVG: "0%", duration: 0.85, ease: "power2.inOut", stagger: { amount: Math.min(0.5, lines.length * 0.08) } }, 0)
+          tl.from(lines, { drawSVG: "0%", duration: 0.85, ease: "expo.out", stagger: { amount: Math.min(0.5, lines.length * 0.08) } }, 0)
             .from(lines, { opacity: 0, duration: 0.12, ease: "none", stagger: { amount: Math.min(0.5, lines.length * 0.08) } }, 0);
         }
         if (ticks.length) tl.from(ticks, { opacity: 0, duration: 0.3, stagger: { amount: 0.45 } }, 0.1);
