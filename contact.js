@@ -68,10 +68,14 @@ window.Contact = (function () {
     '.rs .ct-err{font-size:13.5px;margin:0}' +
     '.rs .ct-send{min-height:52px;font-size:16px;margin-top:4px}' +
     '.rs .ct-done .dh{font-size:16px;line-height:1.45}.rs .ct-done .da{min-height:52px;font-size:16px}' +
-    '.ct-segs{display:none}' +
-    '.rs .ct-segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}' +
-    '.rs .ct-form .ct-sel{display:none}' +
-    '.ct-seg{min-height:50px;padding:6px 4px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:2px;color:rgba(242,243,247,0.86);font-family:inherit;font-size:14px;line-height:1.2;cursor:pointer}' +
+    '.ct-segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}' +
+    '.ct-segs[hidden]{display:none}' +
+    '.rs .ct-segs{gap:8px}' +
+    '.ct-form .ct-sel{display:none}' +
+    '.ct-seg{min-height:44px;padding:5px 4px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:2px;color:rgba(242,243,247,0.86);font-family:inherit;font-size:12.5px;line-height:1.2;cursor:pointer;transition:background .15s,border-color .15s}' +
+    '@media (hover:hover) and (pointer:fine){.ct-seg:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.24)}}' +
+    '.ct-seg:focus-visible{outline:2px solid #F2F3F7;outline-offset:1px}' +
+    '.rs .ct-seg{min-height:50px;padding:6px 4px;font-size:14px}' +
     '.ct-seg[aria-pressed="true"]{background:#F2F3F7;border-color:#F2F3F7;color:#191A2F;font-weight:600}' +
     '.ct-segs.invalid .ct-seg{border-color:rgba(224,112,90,0.7)}' +
     '@media print{.ct{display:none !important}}';
@@ -122,10 +126,11 @@ window.Contact = (function () {
             '<option value="Финансовый институт">Финансовый институт</option>' +
             '<option value="Агент">Агент</option>' +
           '</select>' +
-          '<input class="ct-inp" name="name" placeholder="Ваше имя" autocomplete="name" aria-label="Ваше имя">' +
+          // Контакт — первым: без него заявка не уйдёт. Имя необязательно, и это написано.
           // type="text" (не tel): поле принимает и @Telegram, и email — на inputmode="tel"
           // iOS-клавиатура прячет буквы и @, ввод хендла/почты ломается.
           '<input class="ct-inp" name="contact" type="text" placeholder="Телефон или @Telegram" autocomplete="tel" aria-label="Телефон, @Telegram или email">' +
+          '<input class="ct-inp" name="name" placeholder="Имя (необязательно)" autocomplete="name" aria-label="Имя, необязательно">' +
           '<div class="ct-err" role="alert" aria-live="assertive"></div>' +
           '<button class="ct-send" type="submit">Оставить заявку</button>' +
         '</form>' +
@@ -152,8 +157,13 @@ window.Contact = (function () {
       var b = e.target.closest(".ct-seg"); if (!b) return;
       segSel.value = b.getAttribute("data-seg"); paintSeg(); clearErr();
       try { localStorage.setItem("so_seg", segSel.value); } catch (x) {}
+      // на компьютере курсор сразу переходит к контакту; на телефоне клавиатуру сами не поднимаем
+      if (!menu.closest(".rs")) { var c = form.querySelector('[name="contact"]'); if (c) c.focus(); }
     });
-    try { var was = localStorage.getItem("so_seg"); if (was) { segSel.value = was; if (segSel.selectedIndex < 0) segSel.selectedIndex = 0; } } catch (x) {}
+    // Кнопка сама сказала, кто пишет (opts.segment: «Стать агентом», «Запросить прайсинг») — вопрос не задаём
+    var fixedSeg = opts.segment || "";
+    if (fixedSeg) { segSel.value = fixedSeg; if (segSel.selectedIndex < 0) { segSel.selectedIndex = 0; fixedSeg = ""; } else segs.hidden = true; }
+    if (!fixedSeg) try { var was = localStorage.getItem("so_seg"); if (was) { segSel.value = was; if (segSel.selectedIndex < 0) segSel.selectedIndex = 0; } } catch (x) {}
     paintSeg();
 
     var toastTimer = null;
@@ -182,7 +192,10 @@ window.Contact = (function () {
     }
     function showErr(field, msg) {
       errEl.textContent = msg;                 // role="alert" + aria-live — скринридер озвучит
-      if (field && field.name === "segment") segs.classList.add("invalid");
+      if (field && field.name === "segment") {
+        segs.classList.add("invalid");
+        var s0 = segs.querySelector(".ct-seg"); if (s0 && s0.offsetParent && !menu.closest(".rs")) s0.focus();
+      }
       if (field) { field.classList.add("invalid"); field.setAttribute("aria-invalid", "true"); if (field.offsetParent) field.focus(); }
     }
 
@@ -201,7 +214,14 @@ window.Contact = (function () {
       e.stopImmediatePropagation(); e.preventDefault();
       RumSheet.open(menu, { title: opts.head || (label === "Обсудить" ? "Обсудить продукт" : label), sub: (opts.title ? (opts.short || title) + ". " : "") + "Ответим в течение рабочего дня." });
     });
-    btn.addEventListener("click", function (e) { e.stopPropagation(); wrap.classList.toggle("open"); btn.setAttribute("aria-expanded", wrap.classList.contains("open")); });
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation(); wrap.classList.toggle("open"); btn.setAttribute("aria-expanded", wrap.classList.contains("open"));
+      if (!wrap.classList.contains("open")) return;
+      setTimeout(function () {
+        var t = (!segSel.value && !segs.hidden) ? segs.querySelector(".ct-seg") : form.querySelector('[name="contact"]');
+        if (t && t.offsetParent) t.focus({ preventScroll: true });
+      }, 40);
+    });
     document.addEventListener("click", function (e) { if (!wrap.contains(e.target)) { wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") { wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); } });
 
