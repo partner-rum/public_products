@@ -50,7 +50,7 @@ SECTIONS = [
         ("guide.html", "Путеводитель агента", "Шесть разговоров с клиентом"),
         ("company.html", "О компании", "Юрлица, контакты, выступления"),
         ("events.html", "События", "Встречи и записи"),
-        (TG, "Telegram-группа", "Новости и новые выпуски"),
+        (TG, "Telegram-группа", ""),
     ]),
 ]
 
@@ -137,9 +137,12 @@ def header(page, has_chat=True):
         a('        <div class="hd-d">')
         for i, (u, n, d) in enumerate(pages):
             cur = ' aria-current="page"' if u == here else ""
-            a('          <a href="%s"%s%s%s><b>%s</b><i>%s</i></a>' % (
-                url(u), ' class="m"' if i == 0 else "", cur, ext if u.startswith("http") else "",
-                n + ("&nbsp;" + UPR.format(11) if u.startswith("http") else ""), d))
+            # btn-tg: по этому классу metrika.js шлёт Руслану отбивку о клике, имя кнопки берёт из её
+            # текста — поэтому у Telegram нет пояснения
+            cls = ' class="m"' if i == 0 else ' class="btn-tg"' if u == TG else ""
+            a('          <a href="%s"%s%s%s><b>%s</b>%s</a>' % (
+                url(u), cls, cur, ext if u.startswith("http") else "",
+                n + ("&nbsp;" + UPR.format(11) if u.startswith("http") else ""), "<i>%s</i>" % d if d else ""))
         if key == "coop":
             a('          <a class="p" href="%s"%s><b>Кабинет партнёра</b></a>' % (url("me.html"), ' aria-current="page"' if page == "me.html" else ""))
         a("        </div>")
