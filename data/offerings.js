@@ -44,9 +44,9 @@ window.OFFERINGS = {
    ],
    "today": {
     "price": 100,
-    "volume": 21021,
-    "date": "2026-12-25",
-    "time": "13:30"
+    "volume": 19362,
+    "date": "2026-12-28",
+    "time": "11:15"
    },
    "accent": "#8E7CC3",
    "payoff": "track",
