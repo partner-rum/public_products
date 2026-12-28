@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=4" rel="stylesheet">
+<link href="brand/brand.css?v=5" rel="stylesheet">
 <style>
   :root { --canvas: #191A2F; --card: #22243B; --ink: #F2F3F7; --hushed: rgba(242,243,247,0.68); --faint: rgba(242,243,247,0.56);
     --border: rgba(255,255,255,0.13); --soft: rgba(255,255,255,0.08); --solar: #F06E08; --up: #55C08A; --dn: #F0907A;
@@ -173,6 +173,7 @@
     </div>
   </div>
 </header>
+<nav class="tb" aria-label="Вкладки"><a href="index.html" data-tb="home"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10 19.5v-5h4v5"/></svg><span>Главная</span></a><a href="index.html#prod" data-tb="prod" aria-current="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/></svg><span>Продукты</span></a><a href="index.html#ai" data-tb="ai"><span class="tb-ai-i"><svg viewBox="0 0 26 26" width="19" height="19" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="currentColor"/></svg></span><span>AI</span></a><a href="index.html#mkt" data-tb="mkt"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h4l2.5-6 4 11 2.5-5h4"/></svg><span>Рынок</span></a><a href="index.html#iss" data-tb="iss"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 2 4.5 5.5 4.5 9.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 3z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20h4"/></svg><span>Выпуски</span></a></nav>
 <main class="wrap pg-w" id="content">
   <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span class="sep">/</span><a href="board.html">Продукты</a><span class="sep">/</span><span class="here">Прогноз</span></nav>
   <div class="fc-q"><h1 class="pg-h fc-say">Жду, что <span class="fc-pick" id="fpk">Сбербанк</span> <span class="fc-mv" id="fmv">вырастет на 30%</span></h1><select id="fu" aria-label="Базовый актив"></select></div>
@@ -206,7 +207,8 @@
 <script src="data/instruments.js?v=fx8"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="data/lib.js?v=ax13"></script>
-<script src="payoff-ui.js?v=5"></script>
+<script src="payoff-style.js?v=1"></script>
+<script src="payoff-ui.js?v=6"></script>
 <script src="sheet.js?v=1"></script>
 <script src="contact.js?v=14"></script>
 <script>
@@ -284,8 +286,6 @@
   function self(a) { return SELF[a.cls] || ["Сама акция", "без дивидендов"]; }
 
   // ── График: результат в рублях по ходу актива. Тянется пальцем, мышью и стрелками
-  // На телефоне пилюля ассистента закрывала бы колонку результата — здесь она уходит в меню
-  if (matchMedia("(max-width: 860px)").matches) document.documentElement.classList.add("has-mbar");
   var svg = $("fsvg"), G = null;
   function lines() {
     var a = A[st.u], L = shown().map(function (r) { return { id: r.id, f: function (m) { return res(r, m) / 100 * st.n; }, c: COL[r.type], dash: r.structure === "cs" || r.structure === "put" ? "7 5" : "", dim: !st.t && a.terms.length > 1 && a.list.some(function (x) { return x !== r && x.type === r.type && x.structure === r.structure && S.tenorYears(x) > S.tenorYears(r); }), lb: title(r) }; });
@@ -454,10 +454,10 @@
 </script>
 <script src="chat.js?v=39"></script>
 <script src="search.js?v=15"></script>
-<script src="header.js?v=1"></script>
+<script src="header.js?v=2"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=4" defer></script>
 <script src="motion.js?v=2" defer></script>
-<script src="ny.js?v=1" defer></script>
+<script src="ny.js?v=2" defer></script>
 </body>
 </html>

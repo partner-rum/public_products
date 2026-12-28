@@ -3,7 +3,8 @@
    Телефон (до 900px): одна строка на всех экранах —
      слева  «‹ откуда пришли» или логотип, если пришли извне (клиент из мессенджера видит, чей это сайт);
      центр  имя страницы, когда заголовок ушёл под шапку;
-     справа действие страницы (✦ ассистент, ☆ у карточки), поиск, меню.
+     справа действие страницы (☆ у карточки, ✦ в открытом выпуске), поиск, меню.
+   Внизу экрана телефона — вкладки (nav.tb), те же пять, что на главной.
    Страницы управляют ею через window.Hd:
      Hd.title(текст)                         — имя страницы (карточка продукта, статья)
      Hd.state({title, back, warm})           — вкладки главной: back = {label, fn} или null
@@ -131,6 +132,35 @@
   window.HdQ = { push: function (f) { f(window.Hd); } };
   [].forEach.call(q, function (f) { f(window.Hd); });
   if (D.readyState === "complete") watch(); else window.addEventListener("load", watch);
+
+  // ── Вкладки внизу экрана (телефон) ─────────────────────────────────────────
+  // Обычные ссылки на вкладки главной. Два отличия: AI открывает ассистента здесь же, если он есть
+  // на странице; вкладка, из которой пришли, возвращает назад по истории — тот же список на том же месте
+  var tb = D.querySelector("nav.tb");
+  if (tb) {
+    R.classList.add("tb-on");
+    var len0 = history.length, own = tb.querySelector("[aria-current]"), aiTab = tb.querySelector("[data-tb=ai]"), chatOn = false;
+    tb.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a === aiTab) {
+        if (window.Chat && Chat.open) { e.preventDefault(); if (chatOn) Chat.close(); else Chat.open(); }
+        return;
+      }
+      // Из открытого чата: его запись в истории заменяем, иначе «назад» снова открывал бы чат
+      if (chatOn) { e.preventDefault(); location.replace(a.href); return; }
+      if (from && from === TAB_NAMES[a.getAttribute("data-tb")] && /\/(index\.html)?$/.test(D.referrer.split(/[?#]/)[0]) && history.length === len0 && !over) { e.preventDefault(); goBack(a.href); }
+    });
+    var watchChat = function () {
+      var p = D.querySelector(".ca-panel"); if (!p || !window.MutationObserver) return;
+      new MutationObserver(function () {
+        var on = p.classList.contains("on"); if (on === chatOn) return;
+        chatOn = on;
+        if (on) aiTab.setAttribute("aria-current", "true"); else aiTab.removeAttribute("aria-current");
+        if (own) { if (on) own.removeAttribute("aria-current"); else own.setAttribute("aria-current", "true"); }
+      }).observe(p, { attributes: true, attributeFilter: ["class"] });
+    };
+    if (D.readyState === "complete") watchChat(); else window.addEventListener("load", watchChat);
+  }
 
   // ── ✦ ассистент ───────────────────────────────────────────────────────────
   // На телефоне он живёт в шапке: плавающая кнопка закрывала цены и кнопки под собой

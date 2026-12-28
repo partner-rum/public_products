@@ -130,16 +130,24 @@
 
   // ── Движок пэйоффов ──
   var W = 340, H = 178, PADX = 24, TOP = 26, ZERO = 108, PREM = 134, CAP = 62;
-  var GRID = "rgba(255,255,255,0.09)", AX = "rgba(255,255,255,0.17)", LAB = "rgba(255,255,255,0.68)", KOc = "#F06E08", LITE = "#E7E9F0";
+  var GRID = "rgba(255,255,255,0.09)", AX = "rgba(255,255,255,0.17)", LAB = "rgba(255,255,255,0.68)", LITE = "#F2F3F7";
+  // Язык графика выплаты общий для всего сайта (payoff-style.js): линия белая, цена входа и
+  // условия (барьер, отзыв) песочные, доход зелёный, убыток штриховкой. Цвет семейства — у
+  // подписи раздела, на самом графике его нет.
+  var ENT = window.PF.C.entry, UPc = window.PF.C.up, Z = function (d, y0) { return window.PF.zones(d, y0, { step: 5 }); };
   var MONO = 'font-family="JetBrains Mono, monospace"';
   function xu(u) { return (PADX + (u / 2) * (W - 2 * PADX)); }
   function svgWrap(inner) { return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block" aria-hidden="true" focusable="false">' + inner + '</svg>'; }
   function axes() {
-    return '<line x1="' + PADX + '" y1="' + ZERO + '" x2="' + (W - PADX) + '" y2="' + ZERO + '" stroke="' + AX + '" stroke-width="1"/>';
+    return '<line x1="' + PADX + '" y1="' + ZERO + '" x2="' + (W - PADX) + '" y2="' + ZERO + '" stroke="' + ENT + '" stroke-width="1" stroke-dasharray="4 4"/>';
+  }
+  // Подпись цены входа — со стороны плоской полки, там над линией пусто
+  function entryLbl(right) {
+    return '<text x="' + (right ? W - PADX : PADX + 2) + '" y="' + (ZERO - 6) + '"' + (right ? ' text-anchor="end"' : "") + ' font-size="11" ' + MONO + ' fill="' + ENT + '">цена входа</text>';
   }
   function line(d, color) { return '<path class="pf-line" d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'; }
   function strike(u, y, label) {
-    return '<rect x="' + (xu(u) - 4) + '" y="' + (y - 4) + '" width="8" height="8" transform="rotate(45 ' + xu(u) + ' ' + y + ')" fill="#E7E9F0"/>' +
+    return '<rect x="' + (xu(u) - 4) + '" y="' + (y - 4) + '" width="8" height="8" transform="rotate(45 ' + xu(u) + ' ' + y + ')" fill="#F2F3F7"/>' +
       '<text x="' + xu(u) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">' + label + '</text>';
   }
   function premLine() {
@@ -147,8 +155,8 @@
       '<text x="' + (PADX + 2) + '" y="' + (PREM - 6) + '" font-size="11" ' + MONO + ' fill="' + LAB + '">−премия</text>';
   }
   function koBarrier(u) {
-    return '<line x1="' + xu(u) + '" y1="' + TOP + '" x2="' + xu(u) + '" y2="' + (PREM + 6) + '" stroke="' + KOc + '" stroke-width="1.4" stroke-dasharray="3 3"/>' +
-      '<text x="' + xu(u) + '" y="' + (TOP - 6) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + KOc + '">барьер KO</text>';
+    return '<line x1="' + xu(u) + '" y1="' + TOP + '" x2="' + xu(u) + '" y2="' + (PREM + 6) + '" stroke="' + ENT + '" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+      '<text x="' + xu(u) + '" y="' + (TOP - 6) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + ENT + '">барьер KO</text>';
   }
 
   function payoff(kind, opt) {
@@ -160,10 +168,11 @@
       inner = '<line x1="' + PADX + '" y1="' + top100 + '" x2="' + (W - PADX) + '" y2="' + top100 + '" stroke="' + GRID + '" stroke-width="1" stroke-dasharray="3 4"/>' +
         '<text x="' + (W - PADX) + '" y="' + (top100 - 6) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + LAB + '">номинал 100%</text>' +
         '<rect class="pf-bar" x="' + x1 + '" y="' + (base - h50) + '" width="' + bw + '" height="' + h50 + '" rx="3" fill="rgba(255,255,255,0.22)"/>' +
-        '<rect class="pf-bar" x="' + x2 + '" y="' + (base - h100) + '" width="' + bw + '" height="' + h100 + '" rx="3" fill="#E7E9F0"/>' +
-        '<text x="' + (x1 + bw / 2) + '" y="' + (base + 14) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">вход 50%</text>' +
-        '<text x="' + (x2 + bw / 2) + '" y="' + (base + 14) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="#E7E9F0">погашение 100%</text>' +
-        '<text x="' + ((x1 + x2 + bw) / 2) + '" y="' + (base - h50 - 8) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="#F06E08">+50 п.п.</text>';
+        '<rect class="pf-bar" x="' + x2 + '" y="' + (base - h100) + '" width="' + bw + '" height="' + (h100 - h50 - 2) + '" rx="3" fill="' + UPc + '"/>' +
+        '<rect class="pf-bar" x="' + x2 + '" y="' + (base - h50) + '" width="' + bw + '" height="' + h50 + '" rx="3" fill="#F2F3F7"/>' +
+        '<text x="' + (x1 + bw / 2) + '" y="' + (base + 14) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + ENT + '">вход 50%</text>' +
+        '<text x="' + (x2 + bw / 2) + '" y="' + (base + 14) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="#F2F3F7">погашение 100%</text>' +
+        '<text x="' + (x1 + bw / 2) + '" y="' + (base - h50 - 8) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + UPc + '">+50 п.п.</text>';
       return svgWrap(inner);
     }
     // Денежный поток облигации: купоны по периодам плюс номинал на погашении.
@@ -183,13 +192,12 @@
         '<text x="' + PADX + '" y="' + (nomY - 7) + '" font-size="11" ' + MONO + ' fill="' + LAB + '">номинал 100%</text>' +
         '<line x1="' + PADX + '" y1="' + bBase + '" x2="' + (W - PADX) + '" y2="' + bBase + '" stroke="' + AX + '" stroke-width="1"/>';
       if (mode === "zero") {
-        // «Доход» здесь оранжевый, а не серый семейства: это ровно та же цифра,
-        // что подписана «+50 п.п.» на графике нашей дисконтной облигации, — и
-        // рифма между базовой бумагой и продуктом должна быть видна глазом
+        // «Доход» зелёный — ровно та же цифра, что подписана «+50 п.п.» на графике нашей
+        // дисконтной облигации: рифма между базовой бумагой и продуктом должна быть видна
         inner += '<text x="' + ((cx[0] + cx[3]) / 2) + '" y="' + (bBase - 16) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">купонов нет</text>' +
-          bar(cx[4], bBase - 50, 50, mute) + bar(cx[4], nomY, 50, KOc) +
-          '<text x="' + (cx[4] - bw2 / 2 - 8) + '" y="' + (bBase - 20) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + LAB + '">вход 50%</text>' +
-          '<text x="' + (cx[4] - bw2 / 2 - 8) + '" y="' + (nomY + 30) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + KOc + '">доход</text>';
+          bar(cx[4], bBase - 50, 50, mute) + bar(cx[4], nomY, 50, UPc) +
+          '<text x="' + (cx[4] - bw2 / 2 - 8) + '" y="' + (bBase - 20) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + ENT + '">вход 50%</text>' +
+          '<text x="' + (cx[4] - bw2 / 2 - 8) + '" y="' + (nomY + 30) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + UPc + '">доход</text>';
       } else {
         // Фиксированный — купон одинаковый; плавающий — разной высоты, без тренда:
         // купон идёт за ставкой, а она может и вырасти, и снизиться
@@ -241,8 +249,8 @@
       for (qi = 0; qi < 5; qi++) qx.push(PADX + qStp * (qi + 0.5));
       var entryY = 100;
       inner = '<line x1="' + PADX + '" y1="' + qBase + '" x2="' + (W - PADX) + '" y2="' + qBase + '" stroke="' + AX + '" stroke-width="1"/>' +
-        '<line x1="' + PADX + '" y1="' + entryY + '" x2="' + (W - PADX) + '" y2="' + entryY + '" stroke="' + GRID + '" stroke-width="1" stroke-dasharray="3 4"/>' +
-        '<text x="' + PADX + '" y="' + (entryY - 7) + '" font-size="11" ' + MONO + ' fill="' + LAB + '">цена входа</text>' +
+        '<line x1="' + PADX + '" y1="' + entryY + '" x2="' + (W - PADX) + '" y2="' + entryY + '" stroke="' + ENT + '" stroke-width="1" stroke-dasharray="4 4"/>' +
+        '<text x="' + PADX + '" y="' + (entryY - 7) + '" font-size="11" ' + MONO + ' fill="' + ENT + '">цена входа</text>' +
         '<text x="' + ((qx[0] + qx[3]) / 2) + '" y="' + (qBase - 14) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">выплат по дороге нет</text>' +
         '<rect class="pf-bar" x="' + (qx[4] - 14) + '" y="60" width="28" height="80" rx="3" fill="rgba(255,255,255,0.07)" stroke="' + LITE + '" stroke-width="1.3" stroke-dasharray="4 3"/>' +
         // Две строки с шагом 18px: при 13px рамки текста накладывались (кегль 11 → высота 15)
@@ -290,8 +298,8 @@
         var x = 40 + i * 24, h = Math.abs(v);
         inner += '<rect class="pf-bar" x="' + (x - 2.5) + '" y="' + (v > 0 ? tA - h : tA) + '" width="5" height="' + h + '" rx="1.5" fill="' + LAB + '"/>';
       });
-      inner += '<line x1="196" y1="36" x2="196" y2="' + (tA + 18) + '" stroke="' + KOc + '" stroke-width="1.3" stroke-dasharray="3 3"/>' +
-        '<text x="196" y="30" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + KOc + '">ролл</text>' +
+      inner += '<line x1="196" y1="36" x2="196" y2="' + (tA + 18) + '" stroke="' + ENT + '" stroke-width="1.3" stroke-dasharray="3 3"/>' +
+        '<text x="196" y="30" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + ENT + '">ролл</text>' +
         '<text x="' + PADX + '" y="108" font-size="11" ' + MONO + ' fill="' + LAB + '">Наш выпуск</text>' +
         '<line x1="' + PADX + '" y1="' + tB + '" x2="' + (W - PADX) + '" y2="' + tB + '" stroke="' + AX + '" stroke-width="1"/>' +
         '<rect class="pf-bar" x="34" y="' + (tB - 26) + '" width="14" height="26" rx="3" fill="' + LITE + '"/>' +
@@ -313,17 +321,18 @@
       var rLo = Math.min(40, rK - 45), rHi = 140;
       var rx = function (v) { return PADX + ((v - rLo) / (rHi - rLo)) * (W - 2 * PADX); };
       var ry = function (v) { return (H - 22) - ((v - 30) / (114 - 30)) * ((H - 22) - TOP - 8); };
-      inner =
+      var rd = "M" + rx(rLo) + " " + ry(rLo / rK * 100) + " L" + rx(rK) + " " + ry(100) + " L" + rx(rHi) + " " + ry(100);
+      inner = Z(rd, ry(100)) +
         '<line x1="' + PADX + '" y1="' + ry(100) + '" x2="' + (W - PADX) + '" y2="' + ry(100) + '" stroke="' + GRID + '" stroke-width="1" stroke-dasharray="3 4"/>' +
         '<text x="' + PADX + '" y="' + (ry(100) - 6) + '" font-size="11" ' + MONO + ' fill="' + LAB + '">номинал 100%</text>' +
         // Тело = min(100%; S/K), а НЕ просто S: при страйке ниже 100% падение
         // считается от страйка, и выплата на том же уровне акции выше. Рисовать
         // здесь S значило бы занижать результат и стирать тот самый запас,
         // ради которого страйк и понижают.
-        line("M" + rx(rLo) + " " + ry(rLo / rK * 100) + " L" + rx(rK) + " " + ry(100) + " L" + rx(rHi) + " " + ry(100), c) +
-        '<rect x="' + (rx(rK) - 4) + '" y="' + (ry(100) - 4) + '" width="8" height="8" transform="rotate(45 ' + rx(rK) + ' ' + ry(100) + ')" fill="#E7E9F0"/>' +
+        line(rd, LITE) +
+        '<rect x="' + (rx(rK) - 4) + '" y="' + (ry(100) - 4) + '" width="8" height="8" transform="rotate(45 ' + rx(rK) + ' ' + ry(100) + ')" fill="#F2F3F7"/>' +
         '<text x="' + (rx(rK) + 8) + '" y="' + (ry(100) + 16) + '" font-size="11" ' + MONO + ' fill="' + LAB + '">страйк K ' + rK + '%</text>' +
-        '<text x="' + rx((rLo + rK) / 2) + '" y="' + (ry((rLo + rK) / 2 / rK * 100) - 11) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">' +
+        '<text x="' + (rx((rLo + rK) / 2) + 6) + '" y="' + (ry((rLo + rK) / 2 / rK * 100) + 20) + '" font-size="11" ' + MONO + ' fill="' + LAB + '">' +
           (rK === 100 ? "вместе с акцией 1:1" : "падение считается от страйка") + '</text>';
       return svgWrap(inner);
     }
@@ -338,16 +347,15 @@
       var qx = function (v) { return PADX + ((v - qLo) / (qHi - qLo)) * (W - 2 * PADX); };
       var qy = function (v) { return (H - 22) - ((v - 30) / (134 - 30)) * ((H - 22) - TOP - 8); };
       var qTop = qy(100 + qC), qNx = qx(qLo + (qK - qLo) * 0.6);
-      inner =
+      inner = Z("M" + qx(qLo) + " " + qy(qLo / qK * 100) + " L" + qx(qK) + " " + qy(100) + " L" + qx(qK) + " " + qTop + " L" + qx(qHi) + " " + qTop, qy(100)) +
         '<line x1="' + PADX + '" y1="' + qy(100) + '" x2="' + (W - PADX) + '" y2="' + qy(100) + '" stroke="' + GRID + '" stroke-width="1" stroke-dasharray="3 4"/>' +
         '<text x="' + PADX + '" y="' + (qy(100) - 6) + '" font-size="11" ' + MONO + ' fill="' + LAB + '">номинал 100%</text>' +
-        // Ниже страйка — светлым (купона нет), ступенька и полка — цветом семейства
         line("M" + qx(qLo) + " " + qy(qLo / qK * 100) + " L" + qx(qK) + " " + qy(100), LITE) +
-        line("M" + qx(qK) + " " + qy(100) + " L" + qx(qK) + " " + qTop + " L" + qx(qHi) + " " + qTop, c) +
+        line("M" + qx(qK) + " " + qy(100) + " L" + qx(qK) + " " + qTop + " L" + qx(qHi) + " " + qTop, LITE) +
         // Полый кружок — значение «чуть ниже страйка» (не достигается), ромб — на страйке
         '<circle cx="' + qx(qK) + '" cy="' + qy(100) + '" r="3.4" fill="#22243B" stroke="' + LITE + '" stroke-width="1.5"/>' +
-        '<rect x="' + (qx(qK) - 4) + '" y="' + (qTop - 4) + '" width="8" height="8" transform="rotate(45 ' + qx(qK) + ' ' + qTop + ')" fill="' + c + '"/>' +
-        '<text x="' + (W - PADX) + '" y="' + (qTop - 9) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + c + '">номинал + купон</text>' +
+        '<rect x="' + (qx(qK) - 4) + '" y="' + (qTop - 4) + '" width="8" height="8" transform="rotate(45 ' + qx(qK) + ' ' + qTop + ')" fill="' + LITE + '"/>' +
+        '<text x="' + (W - PADX) + '" y="' + (qTop - 9) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + ENT + '">номинал + купон</text>' +
         '<text x="' + (qx(qK) + 9) + '" y="' + (qy(100) + 17) + '" font-size="11" ' + MONO + ' fill="' + LAB + '">страйк K ' + qK + '%</text>' +
         '<text x="' + qNx + '" y="136" font-size="11" ' + MONO + ' fill="' + LAB + '">ниже страйка купона нет</text>';
       return svgWrap(inner);
@@ -364,18 +372,18 @@
         return '<line x1="' + ax(v) + '" y1="' + (TOP - 2) + '" x2="' + ax(v) + '" y2="' + ay(30) + '" stroke="' + col + '" stroke-width="1.2" stroke-dasharray="3 3"/>' +
           '<text x="' + (ax(v) - 5) + '" y="' + (TOP + 6) + '" text-anchor="end" font-size="10.5" ' + MONO + ' fill="' + col + '">' + label + '</text>';
       };
-      inner =
+      var ad = "M" + ax(xLo) + " " + ay(xLo) + " L" + ax(aProt) + " " + ay(aProt) + " L" + ax(aProt) + " " + ay(100) + " L" + ax(xHi) + " " + ay(100);
+      inner = Z(ad, ay(100)) +
         // номинал 100%
         '<line x1="' + PADX + '" y1="' + ay(100) + '" x2="' + (W - PADX) + '" y2="' + ay(100) + '" stroke="' + GRID + '" stroke-width="1" stroke-dasharray="3 4"/>' +
-        '<text x="' + (W - PADX) + '" y="' + (ay(100) - 6) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + LAB + '">номинал 100%</text>' +
-        vdash(aCall, KOc, "автоотзыв " + aCall + "%") +
+        '<text x="' + ax((aCpn + aCall) / 2) + '" y="' + (ay(100) + 16) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">номинал 100%</text>' +
+        vdash(aCall, ENT, "автоотзыв " + aCall + "%") +
         vdash(aCpn, LAB, "купон " + aCpn + "%") +
         // профиль: ниже барьера — по перформансу, на барьере — скачок к номиналу
-        line("M" + ax(xLo) + " " + ay(xLo) + " L" + ax(aProt) + " " + ay(aProt) +
-             " L" + ax(aProt) + " " + ay(100) + " L" + ax(xHi) + " " + ay(100), c) +
-        '<circle cx="' + ax(aProt) + '" cy="' + ay(100) + '" r="3.4" fill="#E7E9F0"/>' +
+        line(ad, LITE) +
+        '<circle cx="' + ax(aProt) + '" cy="' + ay(100) + '" r="3.4" fill="#F2F3F7"/>' +
         '<text x="' + (ax(aProt) - 8) + '" y="' + (ay(100) + 16) + '" text-anchor="end" font-size="10.5" ' + MONO + ' fill="' + LAB + '">защита ' + aProt + '%</text>' +
-        '<text x="' + ax((xLo + aProt) / 2) + '" y="' + (ay((xLo + aProt) / 2) - 11) + '" text-anchor="middle" font-size="10.5" ' + MONO + ' fill="' + LAB + '">по перформансу</text>';
+        '<text x="' + PADX + '" y="' + (ay(xLo) + 16) + '" font-size="10.5" ' + MONO + ' fill="' + LAB + '">по перформансу</text>';
       return svgWrap(inner);
     }
     if (kind === "protection") {
@@ -384,8 +392,8 @@
       function yv(v) { return (H - 20) - ((v - 40) / (190 - 40)) * ((H - 20) - TOP); }
       var yPar = yv(100), yLvl = yv(level), yTop = yv(100 + part);
       // Уровень защиты (пунктир + подпись слева).
-      // При участии в падении слева проходит нисходящая линия — подпись уводим ПОД пунктир.
-      var yLblZ = dir === "up" ? (yLvl - 6) : (yLvl + 15);
+      // Подпись всегда ПОД полкой: над ней теперь зона убытка (защита ниже 100%).
+      var yLblZ = yLvl + 15;
       inner = '<line x1="' + PADX + '" y1="' + yLvl + '" x2="' + (W - PADX) + '" y2="' + yLvl + '" stroke="rgba(255,255,255,0.17)" stroke-width="1" stroke-dasharray="2 4"/>' +
         '<text x="' + (PADX + 2) + '" y="' + yLblZ + '" font-size="11" ' + MONO + ' fill="rgba(255,255,255,0.68)">защита ' + level + '%</text>';
       // Номинал: не рисуем отдельно при защите 100% (совпадает с уровнем защиты)
@@ -397,13 +405,13 @@
       var d;
       if (dir === "up") d = "M" + xu(0) + " " + yLvl + " L" + xu(0.55) + " " + yLvl + " L" + xu(1) + " " + yPar + " L" + xu(2) + " " + yTop;
       else d = "M" + xu(0) + " " + yTop + " L" + xu(1) + " " + yPar + " L" + xu(1.45) + " " + yLvl + " L" + xu(2) + " " + yLvl;
-      inner += '<rect x="' + (xu(1) - 4) + '" y="' + (yPar - 4) + '" width="8" height="8" transform="rotate(45 ' + xu(1) + ' ' + yPar + ')" fill="#E7E9F0"/>' +
+      inner += '<rect x="' + (xu(1) - 4) + '" y="' + (yPar - 4) + '" width="8" height="8" transform="rotate(45 ' + xu(1) + ' ' + yPar + ')" fill="#F2F3F7"/>' +
         '<text x="' + xu(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">S₀ · старт</text>';
       // Подпись «участие» — над концом линии (не пересекает её)
       var pl = dir === "up"
-        ? '<text x="' + (xu(2) - 4) + '" y="' + Math.max(TOP - 6, yTop - 10) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="#F06E08">участие</text>'
-        : '<text x="' + (xu(0) + 4) + '" y="' + Math.max(TOP - 6, yTop - 10) + '" text-anchor="start" font-size="11" ' + MONO + ' fill="#F06E08">участие</text>';
-      inner += pl + line(d, "#E7E9F0");
+        ? '<text x="' + (xu(2) - 4) + '" y="' + Math.max(TOP - 6, yTop - 10) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + LITE + '">участие</text>'
+        : '<text x="' + (xu(0) + 4) + '" y="' + Math.max(TOP - 6, yTop - 10) + '" text-anchor="start" font-size="11" ' + MONO + ' fill="' + LITE + '">участие</text>';
+      inner = Z(d, yPar) + inner + pl + line(d, LITE);
       return svgWrap(inner);
     }
     // Купонный варрант: слева от страйка потеряна премия, справа — одна и та же
@@ -411,19 +419,19 @@
     // у пэйоффа нет, а наклонная обещала бы участие в росте.
     if (kind === "digital") {
       var dgPay = CAP;
-      inner = axes() + premLine() +
+      var dgd = "M" + xu(0) + " " + PREM + " L" + xu(1) + " " + PREM + " L" + xu(1) + " " + dgPay + " L" + xu(2) + " " + dgPay;
+      inner = Z(dgd, ZERO) + axes() + entryLbl() + premLine() +
         '<line x1="' + xu(1) + '" y1="' + (dgPay - 6) + '" x2="' + xu(1) + '" y2="' + (PREM + 6) +
           '" stroke="' + GRID + '" stroke-width="1" stroke-dasharray="3 3"/>' +
         '<text x="' + (W - PADX) + '" y="' + (dgPay - 8) + '" text-anchor="end" font-size="11" ' + MONO +
-          ' fill="' + c + '">выплата фиксирована</text>' +
+          ' fill="' + ENT + '">выплата фиксирована</text>' +
         '<text x="' + xu(0.5) + '" y="' + (PREM + 16) + '" text-anchor="middle" font-size="11" ' + MONO +
           ' fill="' + LAB + '">выплаты нет</text>' +
         '<text x="' + xu(1) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="11" ' + MONO +
           ' fill="' + LAB + '">страйк K</text>' +
-        line("M" + xu(0) + " " + PREM + " L" + xu(1) + " " + PREM + " L" + xu(1) + " " + dgPay +
-          " L" + xu(2) + " " + dgPay, LITE) +
+        line(dgd, LITE) +
         '<rect x="' + (xu(1) - 4) + '" y="' + (dgPay - 4) + '" width="8" height="8" transform="rotate(45 ' +
-          xu(1) + ' ' + dgPay + ')" fill="' + c + '"/>';
+          xu(1) + ' ' + dgPay + ')" fill="' + LITE + '"/>';
       return svgWrap(inner);
     }
     if (kind === "booster") {
@@ -432,18 +440,19 @@
       inner = '<line x1="' + PADX + '" y1="' + yNom + '" x2="' + (W - PADX) + '" y2="' + yNom + '" stroke="' + GRID + '" stroke-width="1" stroke-dasharray="3 4"/>' +
         '<text x="' + (W - PADX) + '" y="' + (yNom + 14) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + LAB + '">номинал 100%</text>' +
         '<line x1="' + PADX + '" y1="' + yCap + '" x2="' + (W - PADX) + '" y2="' + yCap + '" stroke="' + GRID + '" stroke-width="1" stroke-dasharray="2 4"/>' +
-        '<text x="' + (W - PADX) + '" y="' + (yCap - 6) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + c + '">потолок</text>';
+        '<text x="' + (W - PADX) + '" y="' + (yCap - 6) + '" text-anchor="end" font-size="11" ' + MONO + ' fill="' + ENT + '">потолок</text>';
       // S₀ (ромб + подпись снизу)
-      inner += '<rect x="' + (xu(1) - 4) + '" y="' + (yNom - 4) + '" width="8" height="8" transform="rotate(45 ' + xu(1) + ' ' + yNom + ')" fill="#E7E9F0"/>' +
+      inner += '<rect x="' + (xu(1) - 4) + '" y="' + (yNom - 4) + '" width="8" height="8" transform="rotate(45 ' + xu(1) + ' ' + yNom + ')" fill="#F2F3F7"/>' +
         '<text x="' + xu(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">S₀ · старт</text>';
       // Аннотации зон
-      inner += '<text x="' + xu(0.5) + '" y="122" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">падение 1:1</text>' +
-        '<text x="' + xu(1.6) + '" y="92" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + c + '">рост ×КУ</text>';
+      inner += '<text x="' + xu(0.72) + '" y="147" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + LAB + '">падение 1:1</text>' +
+        '<text x="' + xu(1.6) + '" y="92" text-anchor="middle" font-size="11" ' + MONO + ' fill="' + ENT + '">рост ×КУ</text>';
       // Линия: слева падение 1:1 → S₀ (100%) → круто вверх ×КУ → потолок
-      inner += line("M" + xu(0) + " " + yFall + " L" + xu(1) + " " + yNom + " L" + xu(1.4) + " " + yCap + " L" + xu(2) + " " + yCap, c);
+      var bd = "M" + xu(0) + " " + yFall + " L" + xu(1) + " " + yNom + " L" + xu(1.4) + " " + yCap + " L" + xu(2) + " " + yCap;
+      inner = Z(bd, yNom) + inner + line(bd, LITE);
       return svgWrap(inner);
     }
-    inner = axes() + premLine();
+    inner = axes() + entryLbl(kind.indexOf("put") === 0) + premLine();
     var d2;
     if (kind === "call") {
       d2 = "M" + xu(0) + " " + PREM + " L" + xu(1) + " " + PREM + " L" + xu(2) + " " + TOP;
@@ -464,7 +473,7 @@
       d2 = "M" + xu(0) + " " + PREM + " L" + xu(0.45) + " " + PREM + " L" + xu(0.45) + " " + (TOP + 14) + " L" + xu(1) + " " + PREM + " L" + xu(2) + " " + PREM;
       inner += strike(1, PREM, "K") + koBarrier(0.45);
     }
-    inner += line(d2, "#E7E9F0");
+    inner = Z(d2, ZERO) + inner + line(d2, LITE);
     return svgWrap(inner);
   }
 

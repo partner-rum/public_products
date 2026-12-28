@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=4" rel="stylesheet">
+<link href="brand/brand.css?v=5" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045);
@@ -214,12 +214,8 @@
         закреплённая панель «цифра · сумма входа · Обсудить». Шапка сайта (лупа, меню) здесь
         не нужна: карточка — экран внутри витрины, из неё возвращаются назад */
   #chart { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-  /* Точка по графику — общий модуль payoff-ui.js; на телефоне она оранжевая, как была */
-  @media (max-width: 760px) {
-    #chart .pu-scrub .l { border-left: 1.5px dashed rgba(240,110,8,.85); }
-    #chart .pu-scrub .d { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #F06E08; box-shadow: 0 0 0 5px rgba(240,110,8,.22); }
-    #chart .pu-scrub span { padding: 4px 9px; background: #F06E08; color: #191A2F; font-size: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
-  }
+  /* Точка по графику — общий модуль payoff-ui.js; на телефоне подпись чуть мельче */
+  @media (max-width: 760px) { #chart .pu-scrub span { padding: 4px 9px; font-size: 12px; } }
   .scrub-hint { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; line-height: 1.4; color: var(--faint); }
   .scrub-hint svg { flex: none; color: var(--solar); }
   .btn-ai, .lbl-s { display: none; }
@@ -516,6 +512,7 @@
     </div>
   </div>
 </header>
+<nav class="tb" aria-label="Вкладки"><a href="index.html" data-tb="home"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10 19.5v-5h4v5"/></svg><span>Главная</span></a><a href="index.html#prod" data-tb="prod" aria-current="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/></svg><span>Продукты</span></a><a href="index.html#ai" data-tb="ai"><span class="tb-ai-i"><svg viewBox="0 0 26 26" width="19" height="19" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="currentColor"/></svg></span><span>AI</span></a><a href="index.html#mkt" data-tb="mkt"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h4l2.5-6 4 11 2.5-5h4"/></svg><span>Рынок</span></a><a href="index.html#iss" data-tb="iss"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 2 4.5 5.5 4.5 9.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 3z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20h4"/></svg><span>Выпуски</span></a></nav>
 
 <div class="wrap pg-w">
 
@@ -619,7 +616,8 @@
 <script src="data/instruments.js?v=fx8"></script>
 <script src="data/lib.js?v=ax13"></script>
 <script src="terms.js?v=1"></script>
-<script src="payoff-ui.js?v=5"></script>
+<script src="payoff-style.js?v=1"></script>
+<script src="payoff-ui.js?v=6"></script>
 <script src="fit.js?v=2"></script>
 <script src="data/harden.js?v=1"></script>
 <script src="pq.js?v=1"></script>
@@ -806,20 +804,20 @@
   // Карточка 2.0 (стенд 01.12.2026): на компьютере график — герой карточки. Кадр
   // 1000 в координатах ≈ ширине колонки, поэтому подписи идут в натуральный кегль.
   // Подписи-аннотации — песочным, а не оранжевым: оранжевый на экране один, у кнопки.
-  // Телефон и узкое окно — прежние размеры и цвета.
+  // Телефон и узкое окно — свои размеры, цвета те же (один стиль графика, 28.12.2026).
   const DESK = window.matchMedia("(min-width: 761px)").matches;
   const CD = Object.assign({}, C, { line: "#F2F3F7", gold: "#E9C49B", grid: "rgba(255,255,255,0.07)",
     lab: "rgba(242,243,247,0.5)", lab2: "rgba(242,243,247,0.8)" });
   const chOpt = () => (window.innerWidth < 620
-    ? { W: 380, H: 280, colors: C, padL: 50, padR: 14, padT: 18, padB: 46, font: 13, xCount: 3, yCount: 3 }
+    ? { W: 380, H: 280, colors: CD, padL: 50, padR: 14, padT: 18, padB: 46, font: 13, xCount: 3, yCount: 3 }
     : DESK ? { W: 1000, H: 340, colors: CD, padL: 66, padR: 24, padT: 28, padB: 56, font: 12.5, xCount: 7, yCount: 5 }
-    : { W: W, H: H, colors: C, padL: 60, padR: 28, padT: 22, padB: 50 });
+    : { W: W, H: H, colors: CD, padL: 60, padR: 28, padT: 22, padB: 50 });
   // Зоны дохода и убытка, точка по графику и сцена входа — общие с доской (payoff-ui.js):
   // выше цены входа доход (зелёная заливка), ниже — убыток (штриховка); палец или мышь
   // по графику двигает ползунок калькулятора, и наоборот — один расчёт, два входа.
   const PU = window.PayoffUI;
-  const chartPayoff = () => (inst.type === "discount" ? S.discountChart(inst, chOpt())
-    : DESK ? PU.zones(S.payoffChart(inst, chOpt()), inst, chOpt()) : S.payoffChart(inst, chOpt()));
+  const chartPayoff = () => (inst.type === "discount" ? PU.zones(S.discountChart(inst, chOpt()), inst, chOpt())
+    : PU.zones(S.payoffChart(inst, chOpt()), inst, chOpt()));
   let introShown = false;   // сцена входа графика — на компьютере, один раз за визит страницы
   function mountScrub() {
     const el = document.getElementById("chart");
@@ -1647,10 +1645,10 @@
 </script>
 <script src="chat.js?v=39"></script>
 <script src="search.js?v=15"></script>
-<script src="header.js?v=1"></script>
+<script src="header.js?v=2"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="ptr.js?v=4" defer></script>
 <script src="motion.js?v=2" defer></script>
-<script src="ny.js?v=1" defer></script>
+<script src="ny.js?v=2" defer></script>
 </body>
 </html>

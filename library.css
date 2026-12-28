@@ -196,6 +196,8 @@
   .pf-axis { font-family: var(--f-mono); font-size: 11px; color: var(--faint); text-align: right; margin-top: 3px; }
   .pf-cap { font-size: 12px; line-height: 1.5; color: var(--faint); margin-top: 10px; text-wrap: pretty; }
   .pf-line { transition: stroke-dashoffset 1.05s var(--ease); }
+  .pf-zone { opacity: 0; transition: opacity .7s .45s var(--ease); }
+  .pf.grown .pf-zone { opacity: 1; }
   .pf-bar { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform .8s var(--ease); }
   .pf.grown .pf-bar { transform: scaleY(1); }
 
@@ -244,7 +246,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .pf-line { transition: none !important; } .pf-bar { transition: none !important; }
+    .pf-line { transition: none !important; } .pf-bar, .pf-zone { transition: none !important; }
     .cell, .btn-solar, .topnav a, .seg button { transition: none; }
     .toc-kids { transition: none; } .toc-i .chev { transition: none; }
   }

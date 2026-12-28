@@ -268,7 +268,7 @@
     }
     function ensure() {
       put(d.querySelector("header.nav"), false);
-      put(d.getElementById("tg-tb"), true);
+      put(d.getElementById("tg-tb") || d.querySelector("nav.tb"), true);
     }
     ensure();
     if (HOME) watchTabs(ensure);

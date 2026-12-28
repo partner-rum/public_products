@@ -16,8 +16,12 @@ window.DF = (function () {
   // базового актива в % от старта, ось Y — выплата в % номинала. Правишь одну —
   // правь вторую, иначе сайт и PDF покажут клиенту разные картинки одного продукта.
   const CW = 300, CH = 130;
-  const GRID = "rgba(255,255,255,0.17)", LAB = "rgba(255,255,255,0.60)",
-        EM = "rgba(255,255,255,0.86)", GHOST = "rgba(255,255,255,0.32)";
+  // Цвета — общие для всех графиков сайта (payoff-style.js, эталон — карточка продукта):
+  // линия белая, цена входа песочная, доход зелёный, убыток штриховкой. Цвет раздела
+  // дайджеста остаётся у подписи раздела, на графике его нет.
+  const PFC = window.PF.C, Z = (d, y0) => window.PF.zones(d, y0, { step: 4.6 });
+  const GRID = PFC.axis, LAB = PFC.lab, EM = PFC.lab2, GHOST = "rgba(255,255,255,0.32)",
+        LINE = PFC.line, ENT = PFC.entry, DOT = PFC.entry;
   const gnum = v => {
     const n = Number(v);
     return isFinite(n) ? String(Math.round(n * 100) / 100).replace(".", ",") : String(v);
@@ -40,7 +44,7 @@ window.DF = (function () {
   // До 31.08.2026 «премия N%» на сайте подписывала плоскую часть графика, где выплата
   // РАВНА НУЛЮ (читалось так, будто там что-то платят), а страйка и безубытка не было
   // вовсе — печатный выпуск это давно чинил, сайт остался со старой картинкой.
-  function warrantSvg(p, color, cap) {
+  function warrantSvg(p, cap) {
     const K = Number(p.strikePct) || 100, q = Number(p.premiumPct) || 0;
     const K2 = cap ? K + cap : null, sBe = K + q;
     const s0 = K * 0.8, s1 = K2 ? K2 * 1.18 : Math.max(K * 1.32, sBe * 1.15);
@@ -54,19 +58,19 @@ window.DF = (function () {
     d += K2 ? " L" + X(K2).toFixed(1) + " " + Y(cap).toFixed(1) + " L" + X(s1).toFixed(1) + " " + Y(cap).toFixed(1)
             : " L" + X(s1).toFixed(1) + " " + Y(pay(s1)).toFixed(1);
 
-    let o = sLine(PADL, Y(0), CW - PADR, Y(0), GRID, 1);
+    let o = (q ? Z(d, Y(q)) : "") + sLine(PADL, Y(0), CW - PADR, Y(0), GRID, 1);
     if (q) {
-      o += sLine(PADL, Y(q), CW - PADR, Y(q), color, 1, "3 3") +
-           sTxt(PADL + 1, Y(q) - 5, "премия " + gnum(q) + "%", "start", EM);
+      o += sLine(PADL, Y(q), CW - PADR, Y(q), ENT, 1, "3 3") +
+           sTxt(PADL + 1, Y(q) - 5, "премия " + gnum(q) + "%", "start", ENT);
     }
     if (K2) o += sLine(PADL, Y(cap), CW - PADR, Y(cap), GRID, 1, "2 4");
-    o += sPath(d, color, 2.5) + sDia(X(K), Y(0), color) + sTxt(X(K), Y(0) + 15, "K " + gnum(K), "middle");
+    o += sPath(d, LINE, 2.5) + sDia(X(K), Y(0), LINE) + sTxt(X(K), Y(0) + 15, "K " + gnum(K), "middle");
     if (q && X(sBe) < CW - PADR - 6) {
       const end = X(sBe) > CW * 0.7;
       // Слева от безубытка кривая идёт НИЖЕ уровня премии — подпись под уровнем легла бы
       // прямо на неё (премия 86,5% у CALL 100 · NBIS). У правого края уводим её НАД уровень.
-      o += '<circle cx="' + X(sBe).toFixed(1) + '" cy="' + Y(q).toFixed(1) + '" r="3.2" fill="' + color + '"/>' +
-           sTxt(X(sBe) + (end ? -6 : 6), Y(q) + (end ? -5 : 14), "б/у " + gnum(sBe), end ? "end" : "start", EM);
+      o += '<circle cx="' + X(sBe).toFixed(1) + '" cy="' + Y(q).toFixed(1) + '" r="3.2" fill="' + DOT + '"/>' +
+           sTxt(X(sBe) + (end ? -6 : 6), Y(q) + (end ? -5 : 14), "б/у " + gnum(sBe), end ? "end" : "start", ENT);
     }
     return o + sTxt(CW - PADR, PADT - 4, K2 ? "макс. +" + gnum(cap) + "% ном." : "рост без потолка", "end");
   }
@@ -79,7 +83,7 @@ window.DF = (function () {
   // участие ничем не ограничено, и полка справа изображала бы call-spread.
   // capPct — потолок РОСТА АКТИВА в п.п. от старта (поле cap на доске), НЕ максимальная
   // выплата: при участии 90% и потолке +50% клиент получает не более +45%.
-  function protectedSvg(p, color) {
+  function protectedSvg(p) {
     const floor = Number(p.floorPct) || 100, K = Number(p.strikePct) || 100;
     const part = p.partPct != null ? Number(p.partPct) / 100 : 1;
     let capLvl = p.capPct != null ? 100 + Number(p.capPct) : null;
@@ -101,7 +105,7 @@ window.DF = (function () {
       : " L" + X(s1).toFixed(1) + " " + Y(pay(s1)).toFixed(1);
 
     // Подпись защиты — НАД полкой: под ней проходит линия актива, и подпись легла бы на неё.
-    let o = sLine(PADL, Y(floor), CW - PADR, Y(floor), GRID, 1, "2 4") +
+    let o = Z(d, Y(100)) + sLine(PADL, Y(floor), CW - PADR, Y(floor), GRID, 1, "2 4") +
             sTxt(PADL, Y(floor) - 5, "защита " + gnum(p.floorPct != null ? p.floorPct : 100) + "%");
     const sG = Math.min(s1, ymax);                          // линия актива уходит за верх кадра
     if (sG > s0 + 1) {
@@ -111,10 +115,10 @@ window.DF = (function () {
       // ложится на саму линию (за свою ширину линия успевает уйти на её высоту).
       o += sTxt(X(s0) + 2, Math.min(Y(s0) + 12, CH - 5), "актив");
     }
-    o += sPath(d, color, 2.5);
-    if (capLvl != null) o += sDia(X(capLvl), Y(pay(capLvl)), color);
+    o += sPath(d, LINE, 2.5);
+    if (capLvl != null) o += sDia(X(capLvl), Y(pay(capLvl)), LINE);
     if (Math.abs(K - 100) > 0.01) {                         // страйк выше старта — отметить и назвать
-      o += sDia(X(K), Y(floor), color) + sTxt(X(K), Y(floor) + 13, "K " + gnum(K), "middle");
+      o += sDia(X(K), Y(floor), LINE) + sTxt(X(K), Y(floor) + 13, "K " + gnum(K), "middle");
     }
     // Максимальную выплату называем ТОЛЬКО когда участие есть в данных: без него оно
     // принято за 100% ради геометрии, и «макс. +50%» было бы выводом из допущения.
@@ -134,7 +138,7 @@ window.DF = (function () {
   // у пэйоффа нет — выплата не зависит от того, насколько актив перешагнул порог.
   // Безубыток — САМ СТРАЙК: выплата меняется скачком, и премия окупается сразу, как
   // только актив дошёл до K (ниже прибыли нет ни при каком росте).
-  function callstepSvg(p, color) {
+  function callstepSvg(p) {
     const K = Number(p.strikePct) || 100, q = Number(p.premiumPct) || 0;
     const payHi = Number(p.payoutPct) || 0, floor = Number(p.floorPct) || 0;
     const s0 = K * 0.8, s1 = K * 1.25;
@@ -143,22 +147,21 @@ window.DF = (function () {
     const X = s => PADL + (s - s0) / (s1 - s0) * (CW - PADL - PADR);
     const Y = v => CH - PADB - (v / ymax) * (CH - PADT - PADB);
 
-    let o = sLine(PADL, Y(0), CW - PADR, Y(0), GRID, 1);
+    const d = "M" + X(s0).toFixed(1) + " " + Y(floor).toFixed(1) + " L" + X(K).toFixed(1) + " " + Y(floor).toFixed(1) +
+              " L" + X(K).toFixed(1) + " " + Y(payHi).toFixed(1) + " L" + X(s1).toFixed(1) + " " + Y(payHi).toFixed(1);
+    let o = (q ? Z(d, Y(q)) : "") + sLine(PADL, Y(0), CW - PADR, Y(0), GRID, 1);
     if (q) {
-      o += sLine(PADL, Y(q), CW - PADR, Y(q), color, 1, "3 3") +
-           sTxt(PADL + 1, Y(q) - 5, "премия " + gnum(q) + "%", "start", EM);
+      o += sLine(PADL, Y(q), CW - PADR, Y(q), ENT, 1, "3 3") +
+           sTxt(PADL + 1, Y(q) - 5, "премия " + gnum(q) + "%", "start", ENT);
     }
-    o += sPath("M" + X(s0).toFixed(1) + " " + Y(floor).toFixed(1) +
-               " L" + X(K).toFixed(1) + " " + Y(floor).toFixed(1) +
-               " L" + X(K).toFixed(1) + " " + Y(payHi).toFixed(1) +
-               " L" + X(s1).toFixed(1) + " " + Y(payHi).toFixed(1), color, 2.5) +
-         sDia(X(K), Y(payHi), color) +
+    o += sPath(d, LINE, 2.5) +
+         sDia(X(K), Y(payHi), LINE) +
          sTxt(X(K), Y(0) + 15, "K " + gnum(K), "middle");
     // Точка безубытка лежит на самой вертикали: премия окупается ровно на страйке.
     if (q && q < payHi) {
-      o += '<circle cx="' + X(K).toFixed(1) + '" cy="' + Y(q).toFixed(1) + '" r="3.2" fill="' + color + '"/>';
+      o += '<circle cx="' + X(K).toFixed(1) + '" cy="' + Y(q).toFixed(1) + '" r="3.2" fill="' + DOT + '"/>';
     }
-    return o + sTxt(CW - PADR, PADT - 4, "выплата " + gnum(payHi) + "% ном.", "end");
+    return o + sTxt(CW - PADR, PADT - 4, "выплата " + gnum(payHi) + "% ном.", "end", ENT);
   }
 
   // Реверс-конвертибл с УСЛОВНЫМ купоном (на доске type rcdigital): тело считается
@@ -166,7 +169,7 @@ window.DF = (function () {
   // просадкой — ниже страйка его нет ВОВСЕ. Поэтому здесь ступенька, а не сплошная
   // линия, и безубыток равен САМОМУ СТРАЙКУ, а не лежит ниже него: это и есть
   // разница с revconv, ради которой тип заведён отдельно.
-  function rcdigitalSvg(p, color) {
+  function rcdigitalSvg(p) {
     const K = Number(p.strikePct) || 100, cpn = Number(p.couponPct) || 0;
     const body = s => Math.min(100, s / K * 100);
     const s0 = Math.max(0, K - 60), s1 = K + 40;
@@ -175,18 +178,16 @@ window.DF = (function () {
     const X = s => PADL + (s - s0) / (s1 - s0) * (CW - PADL - PADR);
     const Y = v => CH - PADB - (v - ymin) / (ymax - ymin) * (CH - PADT - PADB);
 
-    let o = sLine(PADL, Y(100), CW - PADR, Y(100), GRID, 1, "2 4") +
+    const d = "M" + X(s0).toFixed(1) + " " + Y(body(s0)).toFixed(1) + " L" + X(K).toFixed(1) + " " + Y(100).toFixed(1) +
+              " L" + X(K).toFixed(1) + " " + Y(100 + cpn).toFixed(1) + " L" + X(s1).toFixed(1) + " " + Y(100 + cpn).toFixed(1);
+    let o = Z(d, Y(100)) + sLine(PADL, Y(100), CW - PADR, Y(100), GRID, 1, "2 4") +
             sTxt(CW - PADR, Y(100) + 14, "номинал 100%", "end");
-    o += sPath("M" + X(s0).toFixed(1) + " " + Y(body(s0)).toFixed(1) +
-               " L" + X(K).toFixed(1) + " " + Y(100).toFixed(1) +
-               " L" + X(K).toFixed(1) + " " + Y(100 + cpn).toFixed(1) +
-               " L" + X(s1).toFixed(1) + " " + Y(100 + cpn).toFixed(1), color, 2.5) +
-         sDia(X(K), Y(100 + cpn), color);
+    o += sPath(d, LINE, 2.5) + sDia(X(K), Y(100 + cpn), LINE);
     // Безубыток называем прямо: у этого типа он совпадает со страйком, и читатель,
     // знакомый с обычным реверс-конвертиблом, ждёт его НИЖЕ — разницу надо назвать.
     o += sLine(X(K), Y(100 + cpn) + 5, X(K), CH - PADB + 6, GHOST, 1, "3 3") +
          sTxt(X(K), CH - 6, "б/у = K " + gnum(K), "middle");
-    return o + sTxt(CW - PADR, PADT - 4, "купон " + gnum(cpn) + "% за срок", "end");
+    return o + sTxt(CW - PADR, PADT - 4, "купон " + gnum(cpn) + "% за срок", "end", ENT);
   }
 
   // Реверс-конвертибл: вход по номиналу, купон БЕЗУСЛОВНЫЙ, а тело на погашении
@@ -199,7 +200,7 @@ window.DF = (function () {
   // Линию «актив 1:1» тут НЕ рисуем, в отличие от защиты капитала: полка справа
   // и так говорит, что рост держателю не достаётся, а наклонная опора прошла бы
   // ровно через подписи — кадр 300×130 их не разводит.
-  function revconvSvg(p, color) {
+  function revconvSvg(p) {
     const K = Number(p.strikePct) || 100, cpn = Number(p.couponPct) || 0;
     const pay = s => Math.min(100, s / K * 100) + cpn;
     // Безубыток: S/K·100 + купон = 100. Купон ≥ 100% покрывает любое падение —
@@ -215,12 +216,11 @@ window.DF = (function () {
 
     // «номинал 100%» уводим ВПРАВО и ПОД линию: слева над ней стоит безубыток,
     // и две подписи на одной высоте наезжали друг на друга при крупном купоне.
-    let o = sLine(PADL, Y(100), CW - PADR, Y(100), GRID, 1, "2 4") +
+    const d = "M" + X(s0).toFixed(1) + " " + Y(pay(s0)).toFixed(1) + " L" + X(K).toFixed(1) + " " + Y(pay(K)).toFixed(1) +
+              " L" + X(s1).toFixed(1) + " " + Y(pay(s1)).toFixed(1);
+    let o = Z(d, Y(100)) + sLine(PADL, Y(100), CW - PADR, Y(100), GRID, 1, "2 4") +
             sTxt(CW - PADR, Y(100) + 14, "номинал 100%", "end");
-    o += sPath("M" + X(s0).toFixed(1) + " " + Y(pay(s0)).toFixed(1) +
-               " L" + X(K).toFixed(1) + " " + Y(pay(K)).toFixed(1) +
-               " L" + X(s1).toFixed(1) + " " + Y(pay(s1)).toFixed(1), color, 2.5) +
-         sDia(X(K), Y(pay(K)), color);
+    o += sPath(d, LINE, 2.5) + sDia(X(K), Y(pay(K)), LINE);
     // Страйк называем только когда он отличается от старта — как у защиты капитала:
     // при K = 100 подпись «K 100» не добавляет ничего к «номиналу 100%».
     if (Math.abs(K - 100) > 0.01) {
@@ -228,16 +228,16 @@ window.DF = (function () {
            sTxt(X(K), CH - 6, "K " + gnum(K), "middle");
     }
     if (be != null && be >= s0) {
-      o += '<circle cx="' + X(be).toFixed(1) + '" cy="' + Y(100).toFixed(1) + '" r="3.2" fill="' + color + '"/>';
-      if (X(be) > PADL + 46) o += sTxt(X(be) - 6, Y(100) - 5, "б/у " + gnum(be), "end", EM);
+      o += '<circle cx="' + X(be).toFixed(1) + '" cy="' + Y(100).toFixed(1) + '" r="3.2" fill="' + DOT + '"/>';
+      if (X(be) > PADL + 46) o += sTxt(X(be) - 6, Y(100) - 5, "б/у " + gnum(be), "end", ENT);
     }
-    return o + sTxt(CW - PADR, PADT - 4, "купон " + gnum(cpn) + "% за срок", "end");
+    return o + sTxt(CW - PADR, PADT - 4, "купон " + gnum(cpn) + "% за срок", "end", ENT);
   }
 
   // Автоколл: ось X — НАБЛЮДЕНИЯ (не уровень актива, как у остальных графиков),
   // потому что выплата зависит от времени. Подпись оси поэтому обязательна.
   // Геометрия дословно совпадает с _autocall_svg в make_digest.py.
-  function autocallSvg(p, color) {
+  function autocallSvg(p) {
     const W = 300, H = 130, PAD = 16;
     const x = t => PAD + t * (W - PAD * 2), y = t => PAD + t * (H - PAD * 2);
     const BASE = 0.80, TOP = 0.20, X0 = 0.06, X1 = 0.94;
@@ -249,12 +249,12 @@ window.DF = (function () {
       const xi = x(X0 + (X1 - X0) * i / n), yi = yb - (yb - yt) * i / n;
       d += " L" + x(X0 + (X1 - X0) * (i - 1) / n) + " " + yi + " L" + xi + " " + yi;
     }
-    let el =
+    let el = Z(d, yb) +
       '<line x1="' + PAD + '" y1="' + yb + '" x2="' + (W - PAD) + '" y2="' + yb +
         '" stroke="rgba(255,255,255,0.17)" stroke-width="1" stroke-dasharray="2 4"/>' +
       '<text x="' + PAD + '" y="' + (yb + 14) + '" fill="rgba(255,255,255,0.46)" font-size="10.5" ' + MONO + '>номинал 100%</text>' +
-      '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<text x="' + (W - PAD) + '" y="' + (yt - 8) + '" text-anchor="end" fill="rgba(255,255,255,0.60)" font-size="10.5" ' + MONO +
+      '<path d="' + d + '" fill="none" stroke="' + LINE + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<text x="' + (W - PAD) + '" y="' + (yt - 8) + '" text-anchor="end" fill="' + ENT + '" font-size="10.5" ' + MONO +
         '>купон ' + gnum(p.couponPa) + '% годовых</text>';
     // Наблюдение, с которого возможен автоотзыв — условие выпуска, не сценарий.
     // Подпись уводим ПОД линию номинала: лестница проходит через эту зону.
@@ -262,7 +262,7 @@ window.DF = (function () {
     if (nc > 0 && nc < n) {
       const xc = x(X0 + (X1 - X0) * nc / n);
       el += '<line x1="' + xc + '" y1="' + (yt - 2) + '" x2="' + xc + '" y2="' + (yb + 4) +
-              '" stroke="' + color + '" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.75"/>' +
+              '" stroke="' + ENT + '" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.75"/>' +
             '<text x="' + xc + '" y="' + (yb + 29) + '" text-anchor="middle" fill="rgba(255,255,255,0.46)" font-size="10.5" ' + MONO +
               '>возможен отзыв</text>';
     }
@@ -270,7 +270,7 @@ window.DF = (function () {
     return el;
   }
 
-  function payoffSvg(p, color) {
+  function payoffSvg(p) {
     // Идея БЕЗ payoff — реальный случай: воркер срезает объект, если тип выплаты
     // не в его белом списке. Без этой строки p.type бросал TypeError, отрисовка
     // выпуска обрывалась на этой идее и страница переставала отзываться на клики.
@@ -280,51 +280,53 @@ window.DF = (function () {
     const x = t => PAD + t * (W - PAD * 2), y = t => PAD + t * (H - PAD * 2);
     let el = "";
     if (p.type === "callcap") {
-      el = warrantSvg(p, color, Number(p.capPct) || null);
+      el = warrantSvg(p, Number(p.capPct) || null);
     } else if (p.type === "call") {
-      el = warrantSvg(p, color, null);
+      el = warrantSvg(p, null);
     } else if (p.type === "protected") {
-      el = protectedSvg(p, color);
+      el = protectedSvg(p);
     } else if (p.type === "autocall") {
-      el = autocallSvg(p, color);
+      el = autocallSvg(p);
     } else if (p.type === "revconv") {
-      el = revconvSvg(p, color);
+      el = revconvSvg(p);
     } else if (p.type === "rcdigital") {
-      el = rcdigitalSvg(p, color);
+      el = rcdigitalSvg(p);
     } else if (p.type === "callstep") {
-      el = callstepSvg(p, color);
+      el = callstepSvg(p);
     } else if (p.type === "digital") {
       const base = y(0.62), up = y(0.18), bx = x(0.56);
-      el = '<line x1="' + PAD + '" y1="' + base + '" x2="' + (W - PAD) + '" y2="' + base + '" stroke="rgba(255,255,255,0.17)" stroke-width="1" stroke-dasharray="2 4"/>' +
+      const dd = 'M' + PAD + ' ' + base + ' L' + bx + ' ' + base + ' L' + bx + ' ' + up + ' L' + (W - PAD) + ' ' + up;
+      el = Z(dd, base) + '<line x1="' + PAD + '" y1="' + base + '" x2="' + (W - PAD) + '" y2="' + base + '" stroke="rgba(255,255,255,0.17)" stroke-width="1" stroke-dasharray="2 4"/>' +
         '<text x="' + PAD + '" y="' + (base + 14) + '" fill="rgba(255,255,255,0.46)" font-size="10.5" ' + MONO + '>номинал 100%</text>' +
-        '<path d="M' + PAD + ' ' + base + ' L' + bx + ' ' + base + ' L' + bx + ' ' + up + ' L' + (W - PAD) + ' ' + up + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '<rect x="' + (bx - 3.5) + '" y="' + (up - 3.5) + '" width="7" height="7" transform="rotate(45 ' + bx + ' ' + up + ')" fill="' + color + '"/>' +
-        '<text x="' + (W - PAD) + '" y="' + (up - 8) + '" text-anchor="end" fill="rgba(255,255,255,0.60)" font-size="10.5" ' + MONO + '>' + (p.barrierPct ? "барьер +" + gnum(p.barrierPct) + "% → " : "") + "купон " + gnum(p.couponPct) + '%</text>';
+        '<path d="' + dd + '" fill="none" stroke="' + LINE + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<rect x="' + (bx - 3.5) + '" y="' + (up - 3.5) + '" width="7" height="7" transform="rotate(45 ' + bx + ' ' + up + ')" fill="' + LINE + '"/>' +
+        '<text x="' + (W - PAD) + '" y="' + (up - 8) + '" text-anchor="end" fill="' + ENT + '" font-size="10.5" ' + MONO + '>' + (p.barrierPct ? "барьер +" + gnum(p.barrierPct) + "% → " : "") + "купон " + gnum(p.couponPct) + '%</text>';
     } else if (p.type === "booster") {
       // Бустер: вниз — один к одному, вверх — усиленное участие внутри диапазона до потолка.
       const zero = y(0.58), cap = y(0.16), x0 = x(0.42), xc = x(0.7);
-      el = '<line x1="' + PAD + '" y1="' + zero + '" x2="' + (W - PAD) + '" y2="' + zero + '" stroke="rgba(255,255,255,0.17)" stroke-width="1" stroke-dasharray="2 4"/>' +
+      const db = 'M' + PAD + ' ' + y(0.95) + ' L' + x0 + ' ' + zero + ' L' + xc + ' ' + cap + ' L' + (W - PAD) + ' ' + cap;
+      el = Z(db, zero) + '<line x1="' + PAD + '" y1="' + zero + '" x2="' + (W - PAD) + '" y2="' + zero + '" stroke="rgba(255,255,255,0.17)" stroke-width="1" stroke-dasharray="2 4"/>' +
         '<text x="' + (W - PAD) + '" y="' + (zero + 14) + '" text-anchor="end" fill="rgba(255,255,255,0.46)" font-size="10.5" ' + MONO + '>номинал 100%</text>' +
-        '<path d="M' + PAD + ' ' + y(0.95) + ' L' + x0 + ' ' + zero + ' L' + xc + ' ' + cap + ' L' + (W - PAD) + ' ' + cap + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '<rect x="' + (xc - 3.5) + '" y="' + (cap - 3.5) + '" width="7" height="7" transform="rotate(45 ' + xc + ' ' + cap + ')" fill="' + color + '"/>' +
-        '<text x="' + (W - PAD) + '" y="' + (cap - 8) + '" text-anchor="end" fill="rgba(255,255,255,0.60)" font-size="10.5" ' + MONO + '>макс. +' + gnum(p.capPct) + '%</text>' +
+        '<path d="' + db + '" fill="none" stroke="' + LINE + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<rect x="' + (xc - 3.5) + '" y="' + (cap - 3.5) + '" width="7" height="7" transform="rotate(45 ' + xc + ' ' + cap + ')" fill="' + LINE + '"/>' +
+        '<text x="' + (W - PAD) + '" y="' + (cap - 8) + '" text-anchor="end" fill="' + ENT + '" font-size="10.5" ' + MONO + '>макс. +' + gnum(p.capPct) + '%</text>' +
         // «номинал 100%» уведён ВПРАВО, коэффициент — правее излома: слева обе подписи
         // лежали прямо на ломаной (участок падения проходил сквозь «номинал 100%»).
-        (p.kuPct ? '<text x="' + x(0.66) + '" y="' + y(0.52) + '" fill="rgba(255,255,255,0.60)" font-size="10.5" ' + MONO + '>×' + gnum(p.kuPct) + '%</text>' : "") +
+        (p.kuPct ? '<text x="' + x(0.66) + '" y="' + y(0.52) + '" fill="' + ENT + '" font-size="10.5" ' + MONO + '>×' + gnum(p.kuPct) + '%</text>' : "") +
         '<text x="' + PAD + '" y="' + (y(0.95) + 13) + '" fill="rgba(255,255,255,0.46)" font-size="10.5" ' + MONO + '>падение 1:1</text>';
     } else if (p.type === "fixed") {
       // Дисконтная облигация: результат известен в день сделки — вход ниже номинала, погашение по 100%.
       const inY = y(0.72), outY = y(0.2), mid = x(0.52);
-      el = '<line x1="' + PAD + '" y1="' + inY + '" x2="' + (W - PAD) + '" y2="' + inY + '" stroke="rgba(255,255,255,0.17)" stroke-width="1" stroke-dasharray="2 4"/>' +
-        '<text x="' + PAD + '" y="' + (inY + 14) + '" fill="rgba(255,255,255,0.46)" font-size="10.5" ' + MONO + '>вход ' + gnum(p.entryPct) + '%</text>' +
-        '<line x1="' + PAD + '" y1="' + outY + '" x2="' + (W - PAD) + '" y2="' + outY + '" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>' +
+      el = Z('M' + PAD + ' ' + outY + ' L' + (W - PAD) + ' ' + outY, inY) + '<line x1="' + PAD + '" y1="' + inY + '" x2="' + (W - PAD) + '" y2="' + inY + '" stroke="' + ENT + '" stroke-width="1" stroke-dasharray="3 3"/>' +
+        '<text x="' + PAD + '" y="' + (inY + 14) + '" fill="' + ENT + '" font-size="10.5" ' + MONO + '>вход ' + gnum(p.entryPct) + '%</text>' +
+        '<line x1="' + PAD + '" y1="' + outY + '" x2="' + (W - PAD) + '" y2="' + outY + '" stroke="' + LINE + '" stroke-width="2.5" stroke-linecap="round"/>' +
         '<text x="' + (W - PAD) + '" y="' + (outY - 8) + '" text-anchor="end" fill="rgba(255,255,255,0.60)" font-size="10.5" ' + MONO + '>погашение 100%</text>' +
-        '<line x1="' + mid + '" y1="' + (inY - 4) + '" x2="' + mid + '" y2="' + (outY + 6) + '" stroke="' + color + '" stroke-width="1.6" stroke-dasharray="3 3"/>' +
-        '<path d="M' + (mid - 4.5) + ' ' + (outY + 11) + ' L' + mid + ' ' + (outY + 4) + ' L' + (mid + 4.5) + ' ' + (outY + 11) + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '<text x="' + (mid + 10) + '" y="' + ((inY + outY) / 2 + 4) + '" fill="' + color + '" font-size="11.5" ' + MONO + '>+' + gnum(p.gainPct) + '%</text>';
+        '<line x1="' + mid + '" y1="' + (inY - 4) + '" x2="' + mid + '" y2="' + (outY + 6) + '" stroke="' + PFC.up + '" stroke-width="1.6" stroke-dasharray="3 3"/>' +
+        '<path d="M' + (mid - 4.5) + ' ' + (outY + 11) + ' L' + mid + ' ' + (outY + 4) + ' L' + (mid + 4.5) + ' ' + (outY + 11) + '" fill="none" stroke="' + PFC.up + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<text x="' + (mid + 10) + '" y="' + ((inY + outY) / 2 + 4) + '" fill="' + PFC.up + '" font-size="11.5" ' + MONO + '>+' + gnum(p.gainPct) + '%</text>';
     } else {
       const line = "M" + x(0) + " " + y(0.8) + " C" + x(0.35) + " " + y(0.72) + " " + x(0.6) + " " + y(0.42) + " " + x(1) + " " + y(0.2);
-      el = '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      el = '<path d="' + line + '" fill="none" stroke="' + LINE + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
         '<text x="' + (W - PAD) + '" y="' + (y(0.2) - 8) + '" text-anchor="end" fill="rgba(255,255,255,0.60)" font-size="10.5" ' + MONO + '>стоимость портфеля</text>';
     }
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">' + el + '</svg>';

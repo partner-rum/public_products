@@ -131,30 +131,21 @@
   // ── Зоны дохода и убытка ───────────────────────────────────────────────────
   // Между линией выплаты и ценой входа: выше — доход (зелёная заливка), ниже —
   // убыток (диагональная штриховка). Вставляются под кадр; линию выплаты
-  // помечаем классом pf-line для сцены входа.
-  var zid = 0;
+  // помечаем классом pf-line для сцены входа. Рисует их payoff-style.js — общий для всех графиков сайта.
   function zones(svg, r, o) {
+    // Дисконтная: линия идёт от цены покупки к погашению, цена входа — её первая точка
+    if (r.type === "discount" && window.PF) {
+      var ps = svg.match(/<path d="(M[^"]+)"[^>]*fill="none"/g), dd = ps && /d="([^"]+)"/.exec(ps[ps.length - 1])[1], m0 = dd && /^M\s*[-\d.]+[ ,]+([-\d.]+)/.exec(dd), k0 = svg.indexOf(">") + 1;
+      return m0 ? svg.slice(0, k0) + PF.zones(dd, +m0[1], {}) + svg.slice(k0) : svg;
+    }
     var g = geo(r, o);
     if (!g) return svg;
     var rg = g.rg, pts = [];
     for (var i = 0; i <= 240; i++) { var m = rg.min + (rg.max - rg.min) * i / 240; pts.push([g.x(100 + m), g.y(S.calc.pct(r, m))]); }
     var yE = Math.max(g.T, Math.min(g.H - g.B, g.y(entryPct(r))));
-    var x0 = pts[0][0], x1 = pts[pts.length - 1][0];
-    var d = "M" + x0.toFixed(1) + " " + yE.toFixed(1) + pts.map(function (p) { return " L" + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("") +
-      " L" + x1.toFixed(1) + " " + yE.toFixed(1) + " Z";
-    var id = "pz" + (++zid);
-    var defs = "<defs>" +
-      '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="' + g.T + '" x2="0" y2="' + yE.toFixed(1) + '">' +
-        '<stop offset="0" stop-color="#55C08A" stop-opacity="0.32"/><stop offset="1" stop-color="#55C08A" stop-opacity="0.05"/></linearGradient>' +
-      '<pattern id="' + id + 'h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-        '<rect width="7" height="7" fill="#E0705A" fill-opacity="0.08"/><line x1="0" y1="0" x2="0" y2="7" stroke="#E0705A" stroke-opacity="0.6" stroke-width="1.3"/></pattern>' +
-      '<clipPath id="' + id + 'u"><rect x="0" y="0" width="' + g.W + '" height="' + yE.toFixed(1) + '"/></clipPath>' +
-      '<clipPath id="' + id + 'd"><rect x="0" y="' + yE.toFixed(1) + '" width="' + g.W + '" height="' + (g.H - yE).toFixed(1) + '"/></clipPath>' +
-      "</defs>";
-    var zone = '<g class="pf-zone"><path d="' + d + '" fill="url(#' + id + 'g)" clip-path="url(#' + id + 'u)"/>' +
-      '<path d="' + d + '" fill="url(#' + id + 'h)" clip-path="url(#' + id + 'd)"/></g>';
+    var zone = window.PF ? PF.zones("M" + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" L"), yE, { top: g.T }) : "";
     var open = svg.indexOf(">") + 1;
-    var out = svg.slice(0, open) + defs + zone + svg.slice(open);
+    var out = svg.slice(0, open) + zone + svg.slice(open);
     var k = out.lastIndexOf("<path ");                          // линия выплаты рисуется последней
     out = out.slice(0, k) + '<path class="pf-line" pathLength="1" ' + out.slice(k + 6);
     return out.replace('stroke-width="2.5" stroke-linejoin', 'stroke-width="2.8" stroke-linejoin');

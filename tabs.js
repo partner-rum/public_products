@@ -1069,7 +1069,7 @@
       if (!need("ideas", ["data/digest.js?v=srv6", "data/ideas.js?v=1"], idReady, idDone)) {
         return out + (LAZY.ideas === 2 ? '<p class="tg-note">Не удалось загрузить идеи и разборы. Обновите страницу.</p>' : '<p class="tg-wait">Загружаю идеи недели…</p>') + "</div>";
       }
-      need("dfl", ["data/digest-lib.js?v=13"], dfReady, idDone);       // графики — после дайджеста: DF читает его при загрузке
+      need("dfl", ["data/digest-lib.js?v=14"], dfReady, idDone);       // графики — после дайджеста: DF читает его при загрузке
       var o = idCur(), cur = o.cur;
       if (cur) {
         var d = idIssueDate(cur), n = cur.ideas.length;
@@ -1846,5 +1846,7 @@
     render(false, S.y[S.cur] || 0); tabs();
     // Сводка (~3 КБ) — после первой отрисовки: на вводной она дописывает настроение в строку «Рынок»
     idle(function () { needSv(svDone); });
+    // index.html#ai — со страниц, где своего ассистента нет
+    if (location.hash === "#ai" && NAVT === "navigate") (function wait(n) { if (window.Chat && Chat.open) go("ai"); else if (n) setTimeout(function () { wait(n - 1); }, 150); })(40);
   }
 })();

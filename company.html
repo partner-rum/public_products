@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=4" rel="stylesheet">
+<link href="brand/brand.css?v=5" rel="stylesheet">
 <script src="metrika.js?v=10" defer></script>
 <style>
   :root {
@@ -294,6 +294,7 @@
     </div>
   </div>
 </header>
+<nav class="tb" aria-label="Вкладки"><a href="index.html" data-tb="home"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10 19.5v-5h4v5"/></svg><span>Главная</span></a><a href="index.html#prod" data-tb="prod"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/></svg><span>Продукты</span></a><a href="index.html#ai" data-tb="ai"><span class="tb-ai-i"><svg viewBox="0 0 26 26" width="19" height="19" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="currentColor"/></svg></span><span>AI</span></a><a href="index.html#mkt" data-tb="mkt"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h4l2.5-6 4 11 2.5-5h4"/></svg><span>Рынок</span></a><a href="index.html#iss" data-tb="iss"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 2 4.5 5.5 4.5 9.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 3z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20h4"/></svg><span>Выпуски</span></a></nav>
 
 <div class="wrap pg-w pg-ed">
   <h1 class="pg-h">О компании</h1>
@@ -364,14 +365,13 @@
     <div class="px" id="px">
       <div class="px-tabs" role="tablist" aria-label="Тип структуры" id="px-tabs"></div>
       <svg viewBox="0 0 560 226" aria-hidden="true">
-        <defs><linearGradient id="pxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F06E08" stop-opacity="0.20"/><stop offset="1" stop-color="#F06E08" stop-opacity="0"/></linearGradient></defs>
         <line x1="40" y1="196" x2="540" y2="196" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>
-        <path id="px-area" fill="url(#pxg)" stroke="none"/>
-        <line id="px-dash" x1="40" x2="540" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4 5" opacity="0" style="transition: opacity .3s"/>
-        <text id="px-dash-t" x="536" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="rgba(242,243,247,0.5)" opacity="0" style="transition: opacity .3s"></text>
-        <path id="px-line" fill="none" stroke="#F06E08" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle id="px-dot" r="4.5" fill="#55C08A" opacity="0" style="transition: opacity .3s"/>
-        <text id="px-dot-t" font-family="JetBrains Mono, monospace" font-size="10" fill="#55C08A" text-anchor="end" opacity="0" style="transition: opacity .3s"></text>
+        <g id="px-zone"></g>
+        <line id="px-dash" x1="40" x2="540" stroke="#E9C49B" stroke-width="1" stroke-dasharray="4 4" opacity="0" style="transition: opacity .3s"/>
+        <text id="px-dash-t" x="536" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#E9C49B" opacity="0" style="transition: opacity .3s"></text>
+        <path id="px-line" fill="none" stroke="#F2F3F7" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle id="px-dot" r="4.5" fill="#E9C49B" opacity="0" style="transition: opacity .3s"/>
+        <text id="px-dot-t" font-family="JetBrains Mono, monospace" font-size="11" fill="#E9C49B" text-anchor="end" opacity="0" style="transition: opacity .3s"></text>
       </svg>
       <div class="px-axis"><span>выплата ↑</span><span id="px-ax"></span></div>
       <div class="px-note" id="px-note"></div>
@@ -397,7 +397,8 @@
     </div>
   </div>
 
-  <script>
+  <script src="payoff-style.js?v=1"></script>
+<script>
     (function () {
       var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       var ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
@@ -473,7 +474,7 @@
       var ST = [
         { t: "Участие в росте", ax: "актив на экспирацию →",
           note: "Классический варрант: выплата растёт вместе с активом, риск ограничен уплаченной премией.",
-          pts: [[0, .06], [.42, .06], [1, .88]] },
+          pts: [[0, .06], [.42, .06], [1, .88]], dash: { y: .2, t: "премия — цена входа", left: 1 } },
         { t: "Защита капитала", ax: "актив на экспирацию →",
           note: "Ниже старта — на погашении возвращается 100% номинала; выше — участие в росте.",
           pts: [[0, .42], [.5, .42], [1, .82]], dash: { y: .42, t: "номинал 100%" } },
@@ -486,7 +487,7 @@
           pts: [[0, .42], [.54, .42], [.55, .7], [1, .7]], dash: { y: .42, t: "номинал 100%" } },
         { t: "Бустер", ax: "актив на экспирацию →",
           note: "Рост актива умножается на коэффициент участия до потолка; ниже старта — один к одному.",
-          pts: [[0, .06], [.34, .34], [.62, .86], [1, .86]] }
+          pts: [[0, .06], [.34, .34], [.62, .86], [1, .86]], dash: { y: .34, t: "номинал 100%" } }
       ];
       var px = function (x) { return X0 + x * (X1 - X0); }, py = function (y) { return Y0 - y * (Y0 - Y1); };
       function sample(bp) {
@@ -504,13 +505,13 @@
           dashT = document.getElementById("px-dash-t"), dot = document.getElementById("px-dot"),
           dotT = document.getElementById("px-dot-t"), ax = document.getElementById("px-ax"),
           note = document.getElementById("px-note"), tabsEl = document.getElementById("px-tabs"),
-          area = document.getElementById("px-area");
-      var cur = sample(ST[0].pts), anim = null;
+          zone = document.getElementById("px-zone");
+      var cur = sample(ST[0].pts), curY = ST[0].dash.y, anim = null;
       function draw(ys) {
         var d = "";
         for (var i = 0; i <= N; i++) d += (i ? " L" : "M") + px(i / N).toFixed(1) + " " + py(ys[i]).toFixed(1);
         line.setAttribute("d", d);
-        area.setAttribute("d", d + " L" + X1 + " " + Y0 + " L" + X0 + " " + Y0 + " Z");
+        zone.innerHTML = window.PF ? PF.zones(d, py(curY), { id: "px" }) : "";     // доход и убыток — как на всех графиках сайта
       }
       function show(k, instant) {
         var s = ST[k];
@@ -522,7 +523,9 @@
         setTimeout(function () { note.textContent = s.note; note.style.opacity = 1; }, instant ? 0 : 180);
         if (s.dash) {
           dash.setAttribute("y1", py(s.dash.y)); dash.setAttribute("y2", py(s.dash.y));
-          dashT.setAttribute("y", py(s.dash.y) - 5); dashT.textContent = s.dash.t;
+          dashT.setAttribute("x", s.dash.left ? 44 : 536); dashT.setAttribute("text-anchor", s.dash.left ? "start" : "end");
+          var dc = s.dash.left ? "#E9C49B" : "rgba(242,243,247,0.62)"; dash.setAttribute("stroke", s.dash.left ? dc : "rgba(255,255,255,0.34)"); dashT.setAttribute("fill", dc);   // премия — песочная, номинал — серый
+          dashT.setAttribute("y", py(s.dash.y) - 6); dashT.textContent = s.dash.t;
           dash.style.opacity = 1; dashT.style.opacity = 1;
         } else { dash.style.opacity = 0; dashT.style.opacity = 0; }
         if (s.dot) {
@@ -531,12 +534,13 @@
           dot.style.opacity = 1; dotT.style.opacity = 1;
         } else { dot.style.opacity = 0; dotT.style.opacity = 0; }
         var target = sample(s.pts);
-        if (instant || RM) { cur = target; draw(cur); return; }
-        var from = cur.slice(), t0 = performance.now(), dur = 480;
+        if (instant || RM) { cur = target; curY = s.dash.y; draw(cur); return; }
+        var from = cur.slice(), fromY = curY, t0 = performance.now(), dur = 480;
         if (anim) cancelAnimationFrame(anim);
         (function tick(t) {
           var p = ease(Math.min(1, (t - t0) / dur));
           cur = from.map(function (v, i) { return v + (target[i] - v) * p; });
+          curY = fromY + (s.dash.y - fromY) * p;
           draw(cur);
           if (p < 1) anim = requestAnimationFrame(tick);
         })(t0);
@@ -774,7 +778,7 @@
 <script src="chat.js?v=39"></script>
 <script src="qualgate.js?v=10"></script>
 <script src="search.js?v=15"></script>
-<script src="header.js?v=1"></script>
+<script src="header.js?v=2"></script>
 <script src="sheet.js?v=1"></script>
 <script src="contact.js?v=14"></script>
 <script>
@@ -791,7 +795,7 @@
 </script>
 <script src="ptr.js?v=4" defer></script>
 <script src="motion.js?v=2" defer></script>
-<script src="ny.js?v=1" defer></script>
+<script src="ny.js?v=2" defer></script>
 </body>
 
 </html>

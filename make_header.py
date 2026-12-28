@@ -1,4 +1,4 @@
-"""Одна шапка на весь сайт (28.12.2026).
+"""Одна шапка на весь сайт (28.12.2026) и вкладки внизу экрана телефона.
 
 Разметка шапки задана здесь и вписывается в каждую страницу целиком (<header class="nav hd">…</header>):
 так она видна сразу, без скрипта, и её читают поисковики. Стили — brand/brand.css (раздел «Шапка»),
@@ -96,6 +96,29 @@ MENU = '<svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="curr
 MAN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19.6c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
 
 
+# Вкладки внизу экрана телефона — те же пять, что на главной (tabs.js): без них человек, открывший
+# страницу по ссылке, оказывался вне «приложения». Значки — копия из index.html (nav.tg-tb).
+TABS = [
+    ("home", "Главная", "index.html", """<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10 19.5v-5h4v5"/></svg>"""),
+    ("prod", "Продукты", "index.html#prod", """<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/></svg>"""),
+    ("ai", "AI", "index.html#ai", """<span class="tb-ai-i"><svg viewBox="0 0 26 26" width="19" height="19" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="currentColor"/></svg></span>"""),
+    ("mkt", "Рынок", "index.html#mkt", """<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h4l2.5-6 4 11 2.5-5h4"/></svg>"""),
+    ("iss", "Выпуски", "index.html#iss", """<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 2 4.5 5.5 4.5 9.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 3z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20h4"/></svg>"""),
+]
+# У главной вкладки свои (tabs.js), у страницы S&P 500 внизу своя панель с кнопкой
+NO_TABS = {"index.html", "backtest-sp500.html"}
+
+
+def tabbar(page):
+    if page in NO_TABS:
+        return ""
+    sec = sec_of(page)[0]
+    root = "/" if page == "404.html" else ""
+    return "\n<nav class=\"tb\" aria-label=\"Вкладки\">" + "".join(
+        '<a href="%s%s" data-tb="%s"%s>%s<span>%s</span></a>' % (root, u, k, ' aria-current="true"' if k == sec else "", svg, n)
+        for k, n, u, svg in TABS) + "</nav>"
+
+
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
 
@@ -165,7 +188,7 @@ def header(page, has_chat=True):
     return "\n".join(out)
 
 
-HEAD = re.compile(r'<header class="nav(?: hd)?"[^>]*>.*?</header>', re.S)
+HEAD = re.compile(r'<header class="nav(?: hd)?"[^>]*>.*?</header>(?:\n<nav class="tb".*?</nav>)?', re.S)
 
 
 def apply(html, page):
@@ -174,7 +197,7 @@ def apply(html, page):
     s = html.replace("\r\n", "\n")
     if len(HEAD.findall(s)) != 1:
         raise SystemExit("make_header: на %s должна быть ровно одна шапка <header class=\"nav\">" % page)
-    new = header(page, has_chat="chat.js" in s)
+    new = header(page, has_chat="chat.js" in s) + tabbar(page)
     s = HEAD.sub(lambda m: new, s)
     return s.replace("\n", nl)
 
