@@ -120,7 +120,6 @@
   }
 
   var css =
-    "@media (max-width:760px){html.gn-on header.nav{display:block}}" +
     ".gn{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 72px;align-items:start;margin:44px 0 24px}" +
     ".gn-k{margin:0;font-size:14px;color:#E9C49B}" +
     ".gn h1{margin:12px 0 0;font-family:Montserrat,Onest,system-ui,sans-serif;font-size:36px;font-weight:500;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}" +

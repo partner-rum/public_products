@@ -496,21 +496,18 @@
     }
 
     function frame(title, ctl, extra) {
-      return navRow(title) +
-        '<div class="tg-hero"><h1>' + esc(title) + "</h1>" + (extra || "") + "</div>" +
+      return '<div class="tg-hero"><h1>' + esc(title) + "</h1>" + (extra || "") + "</div>" +
         '<div class="tg-ctl">' + (ctl || "") + "</div>";
     }
-    var CHEV_L = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M9 1.5 1.8 9 9 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    function navRow(mini) {
-      var left;
-      if (S.cur === "home") left = '<a class="tg-brand" href="index.html" data-go="home" aria-label="Rumberg — на вводную"><i aria-hidden="true">✦</i>Rumberg</a>';
-      else {
-        // Пришли сюда внутри главной — подписываем, куда вернёт; открыли раздел
-        // по ссылке (#iss) — возвращаем на вводную
+    // Строка навигации — общая шапка сайта (header.js): слева «‹ откуда пришли» или логотип, имя раздела —
+    // когда крупный заголовок ушёл под неё
+    function bar() {
+      (window.HdQ = window.HdQ || []).push(function (Hd) {
+        if (S.cur === "home") { Hd.state({}); return; }
+        // Пришли сюда внутри главной — подписываем, куда вернёт; открыли раздел по ссылке (#iss) — на вводную
         var to = H.d > 0 && TITLE[H.from] && H.from !== S.cur ? TITLE[H.from] : "Главная";
-        left = '<button type="button" class="tg-back" data-tgback aria-label="Назад: ' + to + '">' + CHEV_L + "<span>" + to + "</span></button>";
-      }
-      return '<div class="tg-nav">' + left + '<span class="tg-mini" aria-hidden="true">' + esc(mini || "") + "</span></div>";
+        Hd.state({ title: TITLE[S.cur], back: { label: to, fn: back } });
+      });
     }
     function seg(key, label, opts) {
       return '<div class="tg-seg" role="group" aria-label="' + esc(label) + '">' + opts.map(function (o) {
@@ -1601,8 +1598,7 @@
       // Пункты прежней вкладки «Ещё» (Библиотека и Сотрудничество уже выше)
       var more = g([["guide.html", "Как пользоваться", "help", "#5A6070"], ["company.html", "О компании", "bld", "#5A6070"]]) +
         g([["me.html", "Кабинет партнёра", "user", "#3D6FD8"], ["https://t.me/+NHbVOoUI5IBkN2Uy", "Telegram-группа", "tg", "#2AABEE"]]);
-      return navRow("") +
-        '<div class="tg-hero"><div class="tg-stories" id="tg-stories"></div><h1>' + H1 + '</h1><p class="tg-lead">' + esc(LEAD) + "</p>" +
+      return '<div class="tg-hero"><div class="tg-stories" id="tg-stories"></div><h1>' + H1 + '</h1><p class="tg-lead">' + esc(LEAD) + "</p>" +
         '<a class="tg-cta" href="board.html" data-go="prod">Смотреть продукты<span class="n" id="tg-n">' + (INSTR.length ? " · " + INSTR.length : "") + "</span>" + ARROW + "</a>" + PICK + GAME +
         '<a class="tg-co" href="partners.html"><span class="t">Сотрудничество' + ARROW + '</span><span class="s">для финансовых институтов и агентов</span></a></div>' +
         '<div class="tg-pad"><h2 class="tg-cap">С чего начать</h2>' + g(rows) + more + NOTE + "</div>";
@@ -1654,6 +1650,7 @@
         app.innerHTML = '<div class="tg-v' + (S.cur === "home" ? " tg-home" : "") + (anim ? " tg-anim" : "") + '" data-v="' + S.cur + '">' + html + "</div>";
       }
       first = false;
+      bar();
       if (window.scrollY !== target) window.scrollTo(0, target);
       if (partial) idle(function () {
         var el = document.getElementById("tg-plist");
@@ -1687,7 +1684,7 @@
         if (el) el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
       });
       // Крупный заголовок ушёл под строку навигации — показываем мелкое имя раздела
-      var v = app.firstChild, h = v.querySelector(".tg-hero"), nv = v.querySelector(".tg-nav");
+      var v = app.firstChild, h = v.querySelector(".tg-hero"), nv = document.querySelector("header.hd");
       if (heroObs) heroObs.disconnect();
       // Высоту строки навигации читаем в следующем кадре: чтение сразу после вставки
       // заставляло браузер рассчитать всю страницу посреди скрипта
@@ -1699,10 +1696,10 @@
           if (on && on.offsetLeft + on.offsetWidth > row.clientWidth + row.scrollLeft) row.scrollLeft = on.offsetLeft - 16;
         });
       });
-      // На вводной имя раздела в строку не выводим — там и так «✦ Rumberg»
+      // На вводной имени раздела нет — в шапке логотип
       if ("IntersectionObserver" in window && h && nv && S.cur !== "home") requestAnimationFrame(function () {
         if (app.firstChild !== v) return;
-        heroObs = new IntersectionObserver(function (es) { v.classList.toggle("tg-sc", !es[0].isIntersecting); }, { rootMargin: "-" + (nv.offsetHeight + 1) + "px 0px 0px 0px" });
+        heroObs = new IntersectionObserver(function (es) { var up = !es[0].isIntersecting; v.classList.toggle("tg-sc", up); if (window.Hd) Hd.scrolled(up); }, { rootMargin: "-" + (nv.offsetHeight + 1) + "px 0px 0px 0px" });
         heroObs.observe(h.querySelector("h1, .tg-h1"));
       });
     }
@@ -1725,6 +1722,7 @@
     }
     // Шаг назад: есть запись внутри главной — по истории, иначе (раздел открыт по ссылке) — на вводную
     function back() { if (H.d > 0) history.back(); else go("home"); }
+    window.soTabs = { go: go };      // меню общей шапки переключает вкладки на месте
     window.addEventListener("popstate", function (e) {
       var st = e.state;
       if (TIP && !(st && st.tip)) closeTip(true);              // «назад» из пояснения — закрыть лист
@@ -1743,7 +1741,6 @@
     app.addEventListener("click", function (e) {
       var tm = e.target.closest("[data-term]");
       if (tm) { e.preventDefault(); e.stopPropagation(); openTip(tm.getAttribute("data-term"), tm.getAttribute("data-id"), tm); return; }
-      if (e.target.closest("[data-tgback]")) { back(); return; }
       if (e.target.closest("[data-quiz]")) { e.preventDefault(); openQuiz(); return; }
       var shr = e.target.closest("[data-svshare]");
       if (shr) { e.preventDefault(); openCard(shr); return; }

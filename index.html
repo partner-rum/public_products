@@ -32,7 +32,7 @@
 <meta name="theme-color" content="#191A2F">
 <meta name="format-detection" content="telephone=no">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=3" rel="stylesheet">
+<link href="brand/brand.css?v=4" rel="stylesheet">
 <style>
   /* ══════════ ПАЛИТРА И ОСНОВА — как на проде ══════════ */
   :root {
@@ -76,16 +76,8 @@
       rgba(25,26,47,0.44) 58%, rgba(25,26,47,0.9) 88%, rgba(25,26,47,1) 100%); }
 
   /* ── Шапка ── */
-  .nav { position:sticky; top:0; z-index:10; background:rgba(25,26,47,0.8); backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:1px solid var(--line); }
-  .nav-in { max-width:var(--shell); margin:0 auto; padding:0 44px; height:60px; display:flex; align-items:center; gap:12px; }
-  .nav .name { font-size:0.875rem; font-weight:600; }
   .btn-solar { margin-left:auto; display:inline-flex; align-items:center; gap:8px; background:var(--solar); color:#191A2F; border-radius:2px; padding:9px 15px; font-size:0.8125rem; font-weight:600; transition:background .3s ease-in-out; }
   .btn-solar:hover { background:var(--solar-l); }
-  .nav-cta { margin-left:auto; display:flex; align-items:center; gap:10px; }
-  .nav-cta .btn-solar { margin-left:0; }
-  .btn-tg { display:inline-flex; align-items:center; gap:7px; background:var(--panel); border:1px solid var(--line); color:var(--tx); border-radius:2px; padding:8px 13px; font-size:0.8125rem; font-weight:600; transition:border-color .2s, background .2s; }
-  .btn-tg:hover { border-color:var(--blue); background:rgba(79,134,230,0.12); }
-  .btn-tg svg { display:block; }
   /* Вход партнёра в свой кабинет. Тише соседей намеренно: оранжевая кнопка —
      действие для всех гостей, эта — для тех, у кого уже есть ключ. */
   .btn-ghost { display:inline-flex; align-items:center; gap:7px; background:var(--panel); border:1px solid var(--line); color:var(--mut); border-radius:2px; padding:8px 13px; font-size:0.8125rem; font-weight:600; transition:border-color .2s, color .2s; }
@@ -590,20 +582,18 @@
        сворачиваем её в иконку на 260px раньше, чем ярлык Telegram. */
     .btn-ghost .gh-lbl { display:none; }
   }
-  @media (max-width: 1100px) { .nav .brand-tag { display:none; } }
   @media (max-width: 640px) {
     /* Имя компании оставляем видимым: без него холодный посетитель
        не понимает, чей это сайт (фидбек 18.09.2026). */
-    .btn-tg .tg-lbl { display:none; }
     .btn-tg, .btn-ghost { padding:12px 11px; }
     .bench { gap:8px; }
   }
 
   /* ══════════ Главная на телефоне: минималистичная (28.09.2026) ══════════
      Вариант A со стенда _min-view.html, выбор Руслана. Всё живёт ТОЛЬКО ниже
-     860px; на десктопе новые узлы скрыты (.mx-btns, .mx-root), меню не строится
+     860px; на десктопе новые узлы скрыты (.mx-root)
      вовсе. Что ушло с телефона и почему — в комментарии к скрипту внизу. */
-  .mx-root, .mx-btns, .mx-sheet { display:none; }
+  .mx-root { display:none; }
   /* Заголовок и лид — ОДНИ на оба экрана: у каждого две редакции, десктопная в
      .xl и телефонная в .xs, видна ровно одна. Второго <h1> и второго <p> в DOM
      нет. Кнопка первого экрана (.mx-first) и точки-указатель — только телефон. */
@@ -624,24 +614,7 @@
     .bandwrap,
     .talks,
     .endcta,
-    .foot,
-    .nav-cta { display:none !important; }
-
-    /* ── Шапка в одну строку: имя слева, поиск и меню справа ──
-       search.js на ≤900px переносит поле во вторую строку и снимает высоту —
-       отсюда 162px липкой шапки. Поле прячем за иконку и показываем по тапу. */
-    .nav-in { padding-top:6px !important; padding-bottom:6px !important; min-height:56px; column-gap:10px; }
-    .nav .name { font-family:var(--display); font-size:0.9987rem; font-weight:500; letter-spacing:-0.01em; }
-    .nav .sf { display:none !important; }
-    .nav.mx-s .sf { display:block !important; margin:4px 0 6px !important; }
-    .mx-btns { display:flex; align-items:center; gap:2px; margin-left:auto; margin-right:-10px; }
-    .mx-ib { width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center;
-      padding:0; border:0; border-radius:2px; background:none; color:var(--tx); cursor:pointer;
-      -webkit-tap-highlight-color:transparent; transition:background .2s; }
-    .mx-ib:active { background:rgba(255,255,255,0.07); }
-    .mx-ib .ic-x { display:none; }
-    .mx-ib[aria-expanded="true"] .ic-x { display:block; }
-    .mx-ib[aria-expanded="true"] .ic-o { display:none; }
+    .foot { display:none !important; }
 
     /* ── Экраны: одна мысль на экран (вариант 4, выбор Руслана 29.09.2026) ──
        Первый экран — сам герой: заголовок, фраза, кнопка и вход «Сотрудничество».
@@ -663,7 +636,6 @@
     html { scroll-padding-top:57px; }
     /* Шапка без размытия: blur под едущей страницей — самая дорогая отрисовка на
        телефоне, а на сплошном тёмном фоне разницы не видно */
-    .nav { background:var(--bg, #191A2F); backdrop-filter:none; -webkit-backdrop-filter:none; }
     html.mx-snap { scroll-snap-type:y mandatory; }
     html.mx-snap .hero, html.mx-snap #mx-scr > .mx-s, html.mx-snap .mx-tail { scroll-snap-align:start; scroll-snap-stop:always; }
     /* Фон экранов — сплошной и во всю ширину экрана: поля обёртки (20px) иначе
@@ -765,22 +737,9 @@
     .mx-foot .l a { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:0.9375rem; color:var(--mut); }
 
     /* ── Меню: весь сайт одним списком ── */
-    .mx-sheet { display:block; position:fixed; inset:0; z-index:400; overflow-y:auto; overscroll-behavior:contain;
-      background:var(--bg); visibility:hidden; opacity:0; transform:translateY(-6px);
-      transition:opacity .2s var(--ease), transform .32s var(--ease), visibility 0s linear .32s; }
-    .mx-sheet.on { visibility:visible; opacity:1; transform:none;
-      transition:opacity .2s var(--ease), transform .32s var(--ease); }
-    .mx-sheet .sh { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:10px;
-      min-height:56px; padding:6px 20px; background:var(--bg); border-bottom:1px solid var(--line); }
-    .mx-sheet .sh .name { font-family:var(--display); font-size:0.9987rem; font-weight:500; letter-spacing:-0.01em; }
-    .mx-sheet .sh .mx-ib { margin-left:auto; margin-right:-10px; }
-    .mx-sheet .sb { max-width:600px; padding:6px 20px calc(40px + env(safe-area-inset-bottom, 0px)); }
-    .mx-sheet .mx-g { margin-top:32px; }
-    body.mx-lock { overflow:hidden; }
   }
 
   @media (max-width:860px) and (prefers-reduced-motion: reduce) {
-    .mx-sheet, .mx-sheet.on { transition:none; transform:none; }
     .mx-dots i { transition:none; }
   }
 
@@ -823,7 +782,6 @@
     html:not(.tg-on) .endcta a, html:not(.tg-on) .mnone a { color: var(--tx); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(242,243,247,.3); }
     html:not(.tg-on) .in-mc.accent { border-color: var(--line); }
     html:not(.tg-on) .in-mc em, html:not(.tg-on) .in-hint a, html:not(.tg-on) .in-line a { color: var(--tx); }
-    html:not(.tg-on) .nav-about { color: var(--mut) !important; border-color: rgba(242,243,247,.22) !important; }
     html:not(.tg-on) .ca-dock-go { background: #22243B !important; color: #F2F3F7 !important; }
   }
 
@@ -848,7 +806,7 @@
      а прежняя главная (герой, экраны, колонки) на телефоне скрыта целиком. */
   .tg-app { display: none; }
   @media (max-width: 860px) {
-    html.tg-on body > .bg-market, html.tg-on body > .skip, html.tg-on body > header.nav, html.tg-on body > .wrap,
+    html.tg-on body > .bg-market, html.tg-on body > .skip, html.tg-on body > .wrap,
     html.tg-on .ca-dock, html.tg-on .st-sp { display: none !important; }
     html.tg-on body::before, html.tg-on body::after { display: none; }
     html.tg-on { scroll-padding-top: 0; }
@@ -857,38 +815,24 @@
 
     .tg-app { --tg-card:#22243B; --tg-card2:#292C44; --tg-seg:#383C56; --tg-bar:#1C1D33; --tg-ink:#F2F3F7;
       --tg-mut:rgba(242,243,247,.64); --tg-faint:rgba(242,243,247,.56); --tg-line:rgba(255,255,255,.08);
-      --tg-nav:48px; --tg-tab:62px; --tg-st:env(safe-area-inset-top); --tg-sb:env(safe-area-inset-bottom);
-      position: relative; z-index: 1; color: var(--tg-ink); font-family: 'Onest', system-ui, sans-serif; }
+      --tg-nav:var(--hd-h); --tg-tab:62px; --tg-st:env(safe-area-inset-top); --tg-sb:env(safe-area-inset-bottom);
+      position: relative; color: var(--tg-ink); font-family: 'Onest', system-ui, sans-serif; }
     .tg-app a { color: inherit; text-decoration: none; }
     .tg-main { max-width: 560px; margin: 0 auto; min-height: 100svh; }
     .tg-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* Строка навигации (липкая) → крупный заголовок (уезжает) → панель управления (липкая).
-       Ушёл заголовок под строку — его имя проявляется в ней мелко, как в iOS */
+    /* Общая шапка (brand/brand.css) → крупный заголовок (уезжает) → панель управления (липкая) */
     /* Появление — только при смене раздела: каркас из разметки виден сразу, без вспышки */
     .tg-v.tg-anim { animation: tg-in .22s cubic-bezier(.16,1,.3,1); }
     @keyframes tg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    .tg-nav { position: sticky; top: 0; z-index: 21; height: calc(var(--tg-nav) + var(--tg-st)); padding: var(--tg-st) 16px 0; display: flex; align-items: center; background: #191A2F; }
-    /* Заливка над строкой: встроенный браузер Telegram рисует страницу и под своей
-       свёрнутой панелью — без неё список проезжал бы над заголовком */
-    .tg-nav::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: #191A2F; pointer-events: none; }
-    .tg-brand { display: flex; align-items: center; gap: 6px; min-height: 44px; font-family: Montserrat, sans-serif; font-weight: 500; font-size: 14.1px; color: var(--tg-mut) !important; transition: opacity .18s; -webkit-tap-highlight-color: transparent; }
-    .tg-brand i { font-style: normal; color: #F06E08; }
-    .tg-mini { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tg-nav); display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 500; opacity: 0; transition: opacity .18s; pointer-events: none; }
-    .tg-v.tg-sc .tg-mini { opacity: 1; }
-    .tg-v.tg-sc .tg-brand { opacity: 0; pointer-events: none; }
-    /* «‹ Главная» — шаг назад в разделах. Остаётся видимой и при прокрутке, как в iOS:
-       по центру строки тогда проявляется имя раздела */
-    .tg-back { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -4px; padding: 0 12px 0 4px;
-      border: 0; background: none; color: #F06E08; font-family: 'Onest', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .tg-back svg { flex: none; }
-    .tg-hero { padding: 2px 16px 4px; }
+    .tg-hero { padding: 12px 16px 4px; }
+    .tg-home .tg-hero { padding-top: 6px; }
     .tg-app h1, .tg-app .tg-h1 { margin: 0; font-family: Montserrat, sans-serif; font-size: 28.2px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.15; max-width: none; }
     .tg-stories { min-height: 94px; margin: 6px -16px 0; }
     .tg-stories.tg-empty { min-height: 0; }
     .tg-stories .st-row { margin: 0; padding: 4px 16px 8px; }
     .tg-stories .st-row > .st-c:first-child { margin-left: 0; }
-    .tg-ctl { position: sticky; top: calc(var(--tg-nav) + var(--tg-st)); z-index: 20; background: #191A2F; padding: 6px 16px 8px; border-bottom: 1px solid transparent; transition: border-color .2s; }
+    .tg-ctl { position: sticky; top: var(--tg-nav); z-index: 20; background: #191A2F; padding: 6px 16px 8px; border-bottom: 1px solid transparent; transition: border-color .2s; }
     .tg-ctl:empty { display: none; }
     .tg-v.tg-sc .tg-ctl { border-bottom-color: var(--tg-line); }
     .tg-srch { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 2px; background: var(--tg-card2); color: var(--tg-faint); cursor: text; }
@@ -1381,47 +1325,79 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Пропустить к содержимому</a>
+<header class="nav hd">
+  <div class="nav-in hd-in">
+    <a class="hd-back" href="index.html" hidden><svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M9 1.5 1.8 9 9 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></a>
+    <a class="brand" href="index.html" aria-label="Rumberg Capital — на главную"><span class="brand-name">Rumberg</span></a>
+    <span class="hd-t" aria-hidden="true"></span>
+    <nav class="hd-nav" id="hd-nav" aria-label="Разделы сайта">
+      <a class="hd-home" href="index.html">Главная</a>
+      <div class="hd-s">
+        <a class="hd-l" href="board.html" data-tab="prod">Продукты</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Продукты»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="board.html" class="m"><b>Все продукты</b><i>Котировки, фильтры и сравнение</i></a>
+          <a href="forecast.html"><b>Прогноз</b><i>Что даст каждый продукт при вашем сценарии</i></a>
+          <a href="risk.html"><b>Карта риска</b><i>Сколько теряет каждый продукт при падении</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="svodka.html" data-tab="mkt">Рынок</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Рынок»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="svodka.html" class="m"><b>Сводка рынка</b><i>Настроение, индексы, главное за сутки</i></a>
+          <a href="research.html"><b>Утро на рынках</b><i>Разбор дня и продукты под его темы</i></a>
+          <a href="screener.html"><b>Лучшие ставки</b><i>Вклады, фонды и ОФЗ на срок до года</i></a>
+          <a href="digest.html"><b>Дайджест</b><i>Инвестидеи выпуска с графиками</i></a>
+          <a href="ideas.html"><b>Разборы</b><i>Компании и темы подробно</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="offerings.html" data-tab="iss">Выпуски</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Выпуски»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="offerings.html" class="m"><b>На размещении</b><i>Можно купить сейчас</i></a>
+          <a href="placements.html"><b>Размещённые</b><i>Уже в обращении: котировка и документы</i></a>
+          <a href="calendar.html"><b>Календарь</b><i>Погашения и другие даты выпусков</i></a>
+          <a href="trade.html"><b>Как купить</b><i>Заявка брокеру: биржа и ОТС с ЦК</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="about.html">Библиотека</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Библиотека»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="about.html" class="m"><b>Как устроены продукты</b><i>Формула, график и риск каждого типа</i></a>
+          <a href="map.html"><b>Карта продуктов</b><i>Все типы рынка с формулами выплат</i></a>
+          <a href="lib-market.html"><b>Рынок в цифрах</b><i>Объёмы и эмитенты структурных облигаций</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="partners.html">Сотрудничество</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Сотрудничество»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="partners.html" class="m"><b>Институтам и агентам</b><i>Условия и как проходит сделка</i></a>
+          <a href="guide.html"><b>Путеводитель агента</b><i>Шесть разговоров с клиентом</i></a>
+          <a href="company.html"><b>О компании</b><i>Юрлица, контакты, выступления</i></a>
+          <a href="events.html"><b>События</b><i>Встречи и записи</i></a>
+          <a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener"><b>Telegram-группа&nbsp;<svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b><i>Новости и новые выпуски</i></a>
+          <a class="p" href="me.html"><b>Кабинет партнёра</b></a>
+        </div>
+      </div>
+    </nav>
+    <div class="hd-r">
+      <button class="hd-ic sf-btn" type="button" aria-label="Поиск: продукт, тикер, ISIN" aria-expanded="false" title="Поиск ( / )"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <a class="hd-me" href="me.html" aria-label="Личный кабинет партнёра"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19.6c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Кабинет</span></a>
+      <a class="btn-solar" href="board.html">Открыть доску <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <button class="hd-ic hd-m" type="button" aria-label="Меню" aria-expanded="false" aria-controls="hd-nav"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="a" d="M2 5h14M2 9h14M2 13h14"/><path class="b" d="M4 4l10 10M14 4L4 14"/></svg></button>
+    </div>
+  </div>
+</header>
+
 <!-- Телефон: каркас вкладок (tabs.js наполняет). Виден только при html.tg-on и ширине ≤860px;
      стоит первым, чтобы первая отрисовка не ждала данных и скриптов -->
 <div class="tg-app" id="tg-app">
-  <div class="tg-main" id="tg-main" role="main"><div class="tg-v tg-home" data-v="home"><div class="tg-nav"><a class="tg-brand" href="index.html" data-go="home" aria-label="Rumberg — на вводную"><i aria-hidden="true">✦</i>Rumberg</a><span class="tg-mini" aria-hidden="true"></span></div><div class="tg-hero"><div class="tg-stories"></div><div class="tg-h1" role="heading" aria-level="1">Rumberg выпускает структурные облигации <span class="tg-h1b">для квалифицированных инвесторов.</span></div><p class="tg-lead">Формула выплаты известна до сделки&nbsp;— её можно посчитать на&nbsp;своей сумме заранее.</p><a class="tg-cta" href="board.html" data-go="prod">Смотреть продукты<span class="n" id="tg-n"></span><svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" class="tg-pick" data-quiz><span class="tg-pick-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="tg-pick-t"><b>Не знаете, что выбрать?</b><small>Подберём продукты за 3 вопроса</small></span><svg class="tg-chev" width="8" height="13" viewBox="0 0 8 13" fill="none" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="tg-gcard" href="game.html?from=main"><canvas data-mini="card" aria-hidden="true"></canvas><span class="t"><b>Лови купоны</b><small class="tg-gbest">Игра на минуту</small></span><span class="tg-gplay">Играть</span></a><a class="tg-co" href="partners.html"><span class="t">Сотрудничество<svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="s">для финансовых институтов и агентов</span></a></div><div class="tg-pad"></div></div></div>
+  <div class="tg-main" id="tg-main" role="main"><div class="tg-v tg-home" data-v="home"><div class="tg-hero"><div class="tg-stories"></div><div class="tg-h1" role="heading" aria-level="1">Rumberg выпускает структурные облигации <span class="tg-h1b">для квалифицированных инвесторов.</span></div><p class="tg-lead">Формула выплаты известна до сделки&nbsp;— её можно посчитать на&nbsp;своей сумме заранее.</p><a class="tg-cta" href="board.html" data-go="prod">Смотреть продукты<span class="n" id="tg-n"></span><svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" class="tg-pick" data-quiz><span class="tg-pick-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="tg-pick-t"><b>Не знаете, что выбрать?</b><small>Подберём продукты за 3 вопроса</small></span><svg class="tg-chev" width="8" height="13" viewBox="0 0 8 13" fill="none" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="tg-gcard" href="game.html?from=main"><canvas data-mini="card" aria-hidden="true"></canvas><span class="t"><b>Лови купоны</b><small class="tg-gbest">Игра на минуту</small></span><span class="tg-gplay">Играть</span></a><a class="tg-co" href="partners.html"><span class="t">Сотрудничество<svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="s">для финансовых институтов и агентов</span></a></div><div class="tg-pad"></div></div></div>
   <nav class="tg-tb" id="tg-tb" aria-label="Разделы"><button type="button" data-t="home" aria-current="page"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10 19.5v-5h4v5"/></svg><span>Главная</span></button><button type="button" data-t="prod"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/></svg><span>Продукты</span></button><button type="button" data-t="ai"><span class="tg-aic"><svg viewBox="0 0 26 26" width="19" height="19" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="currentColor"/></svg></span><span>AI</span></button><button type="button" data-t="mkt"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h4l2.5-6 4 11 2.5-5h4"/></svg><span>Рынок</span></button><button type="button" data-t="iss"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 2 4.5 5.5 4.5 9.5L12 17l-4.5-4.5C7.5 8.5 9 5 12 3z"/><path d="M7.5 12.5 5 15l2 2M16.5 12.5 19 15l-2 2M10 20h4"/></svg><span>Выпуски</span></button></nav>
   <p class="tg-vh" aria-live="polite" id="tg-live"></p>
 </div>
 
 <div class="bg-market" aria-hidden="true"><svg id="market" aria-hidden="true" role="presentation" focusable="false" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice"></svg></div>
-
-<a class="skip" href="#main">Пропустить к содержимому</a>
-
-<header class="nav">
-  <div class="nav-in">
-    <svg width="21" height="21" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>
-    <span class="name">Rumberg</span><span class="brand-tag">Инвестиционные решения</span>
-    <div class="nav-cta">
-      <!-- Вела на тестовую копию стола, возвращена на настоящий кабинет
-           25.08.2026: тестовую страницу с вымышленными данными убрали с прода. -->
-      <a class="btn-ghost" href="me.html" aria-label="Личный кабинет партнёра">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19.6c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span class="gh-lbl">Личный кабинет партнёра</span></a>
-      <a class="btn-tg" href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener" aria-label="Наша группа в Telegram">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.27 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z" fill="#4F86E6"/></svg>
-        <span class="tg-lbl">Telegram-группа</span></a>
-      <a class="btn-solar" href="board.html">Открыть доску
-        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    </div>
-    <!-- Телефон: вместо трёх кнопок и поля поиска — две иконки; поле search.js
-         раскрывается по тапу второй строкой, меню — полноэкранным списком -->
-    <div class="mx-btns">
-      <button class="mx-ib mx-sbtn" type="button" aria-label="Поиск: продукт, тикер, ISIN" aria-expanded="false">
-        <svg class="ic-o" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6" stroke="currentColor" stroke-width="1.7"/><path d="M14 14 L18.5 18.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <svg class="ic-x" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M6 6 L16 16 M16 6 L6 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      </button>
-      <button class="mx-ib mx-mbtn" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mx-sheet">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M4 8 H18 M4 14 H18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
 
 <div class="wrap">
 <main id="main">
@@ -2313,8 +2289,8 @@
 <script src="game-mini.js?v=1"></script>
 <script src="stories.js?v=15"></script>
 <script src="chat.js?v=39"></script>
-<script src="search.js?v=14"></script>
-<script src="nav-about.js?v=14"></script>
+<script src="search.js?v=15"></script>
+<script src="header.js?v=1"></script>
 <script src="qualgate.js?v=10"></script>
 <script>
 /* ── Главная на телефоне: «Экраны» (вариант 4, выбор Руслана 29.09.2026) ──────
@@ -2336,7 +2312,7 @@
   "use strict";
   var MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : null;
   if (!MQ) return;
-  var built = false, sheet = null;
+  var built = false;
 
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   function esc(v) { return v == null ? "" : String(v).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
@@ -2350,8 +2326,6 @@
 
   var CHEV = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 2.5 L9.5 7 L5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var AR = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var STAR = '<svg width="21" height="21" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>';
-  var XIC = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M6 6 L16 16 M16 6 L6 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 
   // ── Данные, общие для экранов и оглавления ──
   function instr() { return (window.SITE_DATA && SITE_DATA.instruments) || []; }
@@ -2588,7 +2562,6 @@
   function paint() {
     var idx = document.getElementById("mx-idx");
     if (idx) idx.innerHTML = index(false);
-    if (sheet) sheet.querySelector(".sbi").innerHTML = index(true);
     var n = document.getElementById("mx-n");
     if (n) n.textContent = instr().length || "";
   }
@@ -2597,19 +2570,6 @@
     if (built) return;
     built = true;
 
-    // ── Меню: весь сайт одним списком, поверх страницы ──
-    sheet = document.createElement("div");
-    sheet.className = "mx-sheet";
-    sheet.id = "mx-sheet";
-    sheet.setAttribute("role", "dialog");
-    sheet.setAttribute("aria-modal", "true");
-    sheet.setAttribute("aria-label", "Разделы витрины");
-    var foot = document.querySelector(".mx-foot .l");
-    sheet.innerHTML = '<div class="sh">' + STAR + '<span class="name">Rumberg</span>' +
-      '<button class="mx-ib mx-close" type="button" aria-label="Закрыть меню">' + XIC + '</button></div>' +
-      '<div class="sb"><div class="sbi"></div><div class="mx-foot"><div class="l">' + (foot ? foot.innerHTML : "") + '</div>' +
-      'Не является индивидуальной инвестиционной рекомендацией.</div></div>';
-    document.body.appendChild(sheet);
     screens();
     paint();
 
@@ -2624,33 +2584,6 @@
       document.documentElement.classList.add("mx-snap");
     }
 
-    var nav = document.querySelector(".nav"), wrap = document.querySelector(".wrap");
-    var mb = nav && nav.querySelector(".mx-mbtn"), sb = nav && nav.querySelector(".mx-sbtn");
-    function menu(on) {
-      sheet.classList.toggle("on", on);
-      document.body.classList.toggle("mx-lock", on);
-      if (mb) mb.setAttribute("aria-expanded", on ? "true" : "false");
-      if (wrap) wrap.inert = on;
-      if (nav) nav.inert = on;
-      if (on) { sheet.scrollTop = 0; sheet.querySelector(".mx-close").focus(); } else if (mb) mb.focus();
-    }
-    if (mb) mb.addEventListener("click", function () { menu(true); });
-    sheet.querySelector(".mx-close").addEventListener("click", function () { menu(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sheet.classList.contains("on")) menu(false); });
-    // Возврат кнопкой «Назад» из bfcache: страница просыпается с открытым меню
-    // и заблокированной прокруткой — закрываем
-    window.addEventListener("pageshow", function (e) { if (e.persisted && sheet.classList.contains("on")) menu(false); });
-
-    // ── Поиск: иконка раскрывает поле search.js второй строкой шапки ──
-    if (sb) sb.addEventListener("click", function () {
-      var on = !nav.classList.contains("mx-s");
-      nav.classList.toggle("mx-s", on);
-      sb.setAttribute("aria-expanded", on ? "true" : "false");
-      sb.setAttribute("aria-label", on ? "Закрыть поиск" : "Поиск: продукт, тикер, ISIN");
-      var inp = nav.querySelector(".sf-in"), box = nav.querySelector(".sf");
-      if (on && inp) inp.focus();
-      if (!on) { if (inp) inp.blur(); if (box) box.classList.remove("open"); }
-    });
   }
 
   // Людям на телефоне — вкладки (tabs.js, window.SO_TG); экраны собираются только для
@@ -2722,14 +2655,13 @@
     // под героем, и наблюдатель сразу считал его «у экрана» — файлы грузились всегда
     var arm = function () { requestAnimationFrame(function () { io.observe(tail); }); };
     if (document.readyState === "complete") arm(); else window.addEventListener("load", arm);
-    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".mx-mbtn")) start(); }, true);
   } else if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 2500 });
   else setTimeout(start, 1200);
 })();
 </script>
 <script src="find.js?v=4"></script>
-<script src="tabs.js?v=37"></script>
-<script src="ptr.js?v=3" defer></script>
+<script src="tabs.js?v=38"></script>
+<script src="ptr.js?v=4" defer></script>
 <script src="motion.js?v=2" defer></script>
 <script src="ny.js?v=1" defer></script>
 </body>

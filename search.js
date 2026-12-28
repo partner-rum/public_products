@@ -25,13 +25,14 @@
   var LIMIT = 8;                       // строк в выдаче; больше — уже список, а не подсказка
   var MINQ = 2;                        // короче двух знаков ищет всё подряд
   var loaded = false, loading = null;
+  var ROOT = ((document.currentScript || {}).src || "").replace(/search\.js.*$/, "");   // 404 отдаётся на любом пути
   var last = null;                     // что показано сейчас: из него берётся вопрос ассистенту
 
   // ── Данные ────────────────────────────────────────────────────────────────
   function loadScript(src) {
     return new Promise(function (res) {
       var s = document.createElement("script");
-      s.src = src;
+      s.src = ROOT + src;
       s.onload = function () { res(true); };
       s.onerror = function () { res(false); };   // файл не доехал — ищем по тому, что есть
       document.head.appendChild(s);
@@ -256,27 +257,11 @@
       ".sf-btn:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08);}",
       ".sf-btn svg{display:block;}",
       ".nav-in.sf-open .sf-btn{border-color:rgba(240,110,8,.55);}",
-      // Пункты меню — всегда в одну строку: «Лучшие ставки» в две ломало высоту шапки
-      ".nav-in .topnav a{white-space:nowrap;}",
-      // Первая ступень ужатия — без подписи; дальше fit() теснит меню
-      // инлайн-стилями от собственных отступов страницы
-      ".nav-in.nf1 .brand-tag{display:none!important;}",
-      // Главная и ресёрч: кнопки справа в одну строку; при нехватке места
-      // сначала остаётся иконка у «Личного кабинета», потом у Telegram
-      ".nav-in .nav-cta a{white-space:nowrap;}",
-      ".nav-in.nf2 .nav-cta .gh-lbl,.nav-in.nf3 .nav-cta .tg-lbl{display:none;}",
-      ".nav-in .nav-cta .btn-solar{white-space:nowrap;}",
       "@media (min-width:901px){",
       "  .nav-in{position:relative;}",
       "  .nav-in.sf-open .sf{position:absolute;top:50%;transform:translateY(-50%);right:var(--sf-r,44px);",
       "    width:min(520px,calc(100% - 2*var(--sf-r,44px)));z-index:60;}",
       "  .nav-in.sf-open .sf-in{background:#22243B;box-shadow:0 0 0 6px #191A2F,0 10px 30px rgba(0,0,0,.5);}",
-      "}",
-      // Главная на 861–900px ещё рисует десктопный ряд — поле поверх, как на десктопе
-      "@media (min-width:861px) and (max-width:900px){",
-      "  .nav-in.sf-ext{position:relative;}",
-      "  .nav-in.sf-ext.sf-open .sf{position:absolute;top:50%;transform:translateY(-50%);right:var(--sf-r,20px);",
-      "    width:min(520px,calc(100% - 2*var(--sf-r,20px)));z-index:60;flex:none;}",
       "}",
       ".sf-in{width:100%;height:36px;box-sizing:border-box;background:rgba(255,255,255,.05);",
       "  border:1px solid rgba(255,255,255,.13);border-radius:2px;color:#F2F3F7;",
@@ -333,33 +318,8 @@
       // Тач-цель ≥44px и панель во всю ширину экрана: на телефоне выпадашка
       // шириной с поле (220px) была бы нечитаемой, а имена продуктов длинные
       "@media (max-width:900px){",
-      // Встроенный браузер Telegram на айфоне сворачивает свою верхнюю панель в
-      // пилюлю, а страница при этом продолжает рисоваться ПОД ней, выше липкой шапки:
-      // строки списка проезжали над «Rumberg». Заливка над шапкой закрывает эту полосу
-      // (в обычном браузере её видно только при оттягивании страницы вниз — тот же фон)
       // Хлебные крошки «Главная / Раздел»: ссылка была 17px в высоту — не попасть пальцем
       "  .crumbs a{display:inline-flex;align-items:center;min-height:44px;}",
-      // Сплошная шапка вместо размытия: blur под липкой шапкой пересчитывается каждый
-      // кадр прокрутки — самая дорогая отрисовка на телефоне (на главной сняли раньше)
-      "  header.nav{background:#191A2F!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}",
-      "  header.nav::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:100vh;background:#191A2F;pointer-events:none;}",
-      // Телефон: шапка в одну строку 57px, как на главной, — звезда и имя
-      // слева, лупа и меню справа. Было 118–165px в три ряда (логотип; меню
-      // с «Доской»; поле поиска) — пятая часть экрана. «Доска» живёт в меню.
-      // Главная (.sf-ext) строит свою мобильную шапку сама — её не трогаем.
-      "  .nav-in:not(.sf-ext){flex-wrap:nowrap!important;height:57px!important;min-height:57px;",
-      "    padding-top:0!important;padding-bottom:0!important;row-gap:0!important;}",
-      "  .nav-in:not(.sf-ext) .topnav{margin-left:auto!important;width:auto!important;gap:2px!important;}",
-      "  .nav-in:not(.sf-ext) .topnav .btn-solar{display:none!important;}",
-      "  .nav-in:not(.sf-ext) .nav-cta{margin-left:auto;}",
-      "  .nav-in:not(.sf-ext) .sf-btn,.nav-in:not(.sf-ext) .nav-burger{width:44px;height:44px;border:0;background:transparent;}",
-      "  .nav-in .sf-btn svg{width:20px;height:20px;}",
-      "  .nav-in .sf-btn{order:1;}.nav-in .nav-burger{order:2;}",
-      "  .nav-in.sf-open:not(.sf-ext){flex-wrap:wrap!important;height:auto!important;padding-bottom:10px!important;}",
-      "  .nav-in.sf-open .sf{order:9;flex:1 1 100%;max-width:none;margin:0;}",
-      // Главная: прежнее поведение — свои кнопки .mx-btns раскрывают поле второй строкой
-      "  .nav-in.sf-ext{flex-wrap:wrap!important;height:auto!important;padding-top:10px;padding-bottom:10px;}",
-      "  .nav-in.sf-ext .sf{order:9;flex:1 1 100%;max-width:none;margin:8px 0 0;}",
       // 16px — минимум: при шрифте поля меньше 16px iPhone увеличивает страницу при
       // фокусе, и её потом приходится уменьшать пальцами (было 15 — увеличивал)
       "  .sf-in{height:44px;font-size:16px;}",
@@ -376,11 +336,7 @@
       "  a,button,summary,label,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent;}",
       "  a:active,button:active,summary:active,[role=button]:active,[role=tab]:active{opacity:.7;transition:none;}",
       "}",
-      "@media (prefers-reduced-motion:reduce){.sf-in,.sf-copy{transition:none;}}",
-      // «‹» — шаг назад на телефоне, слева от логотипа (только если пришли с нашего сайта)
-      ".sf-back{display:none;}",
-      "@media (max-width:900px){.nav-in .sf-back{display:inline-flex;align-items:center;justify-content:center;flex:none;",
-      "  width:36px;height:44px;margin-left:-12px;margin-right:2px;color:#F06E08;text-decoration:none;}}"
+      "@media (prefers-reduced-motion:reduce){.sf-in,.sf-copy{transition:none;}}"
     ].join("");
     document.head.appendChild(s);
   }
@@ -403,27 +359,10 @@
 
     // Поле — в конце строки: на десктопе оно раскрывается поверх шапки
     // (position:absolute), на телефоне уходит второй строкой (order:9).
-    // Кнопка-лупа — перед «Доской»: в .topnav на внутренних страницах,
-    // в .nav-cta на главной и в ресёрче.
+    // Кнопка-лупа стоит в разметке шапки (make_header.py)
     navIn.appendChild(box);
-    var sbtn = document.createElement("button");
-    sbtn.type = "button";
-    sbtn.className = "sf-btn";
-    sbtn.setAttribute("aria-label", "Поиск: продукт, тикер, ISIN");
-    sbtn.setAttribute("aria-expanded", "false");
-    sbtn.title = "Поиск ( / )";
-    sbtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
-      '<circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/>' +
-      '<path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-    var host = navIn.querySelector(".topnav") || navIn.querySelector(".nav-cta") || navIn;
-    var cta = host.querySelector(".btn-solar");
-    if (cta && cta.parentNode === host) host.insertBefore(sbtn, cta);
-    else if (host === navIn) navIn.insertBefore(sbtn, box);
-    else host.appendChild(sbtn);
-    // Главная строит мобильную шапку сама (свои лупа и меню) — пометка,
-    // чтобы наши мобильные правила её не трогали
-    if (navIn.querySelector(".mx-btns")) navIn.classList.add("sf-ext");
-    mountBack(navIn);
+    var sbtn = navIn.querySelector(".sf-btn");
+    if (!sbtn) return;
 
     var input = box.querySelector(".sf-in");
     var panel = box.querySelector(".sf-panel");
@@ -455,7 +394,7 @@
       e.preventDefault();
       reveal();
     });
-    fitNav(navIn);
+    window.SearchBox = { hide: hide };
 
     function refresh() {
       var q = input.value;
@@ -525,134 +464,6 @@
       reveal();
       ensureData().then(function () { input.value = "Сбер"; refresh(); });
     }
-  }
-
-  // Шапка должна влезать в одну строку. Ширины шапок у страниц разные
-  // (1080–1340px), а меню свёрстано по-разному (у «Разборов» пункты-плашки
-  // с отступами, у остальных — промежуток 22px), поэтому ужатие подбирается
-  // по факту: снимаем всё, меряем, ужимаем по ступеням, пока ряд не влезет.
-  // Ступень 1 — без подписи «Инвестиционные решения»; 2–4 — промежутки и
-  // отступы пунктов меню в долю от исходных, на 3–4 ещё и кегль мельче.
-  function fitNav(navIn) {
-    var topnav = navIn.querySelector(".topnav");
-    var links = topnav ? [].slice.call(topnav.querySelectorAll("a:not(.btn-solar)")) : [];
-    var K = [1, 1, 0.65, 0.45, 0.3], FS = [0, 0, 0, 13.5, 13];
-    var base = null;
-    function over() { return navIn.scrollWidth > navIn.clientWidth; }
-    function reset() {
-      navIn.classList.remove("nf1", "nf2", "nf3");
-      if (!topnav) return;
-      topnav.style.gap = "";
-      links.forEach(function (a) { a.style.paddingLeft = a.style.paddingRight = a.style.fontSize = ""; });
-    }
-    function apply(k) {
-      if (k >= 1) navIn.classList.add("nf1");
-      if (k >= 2) navIn.classList.add("nf2");
-      if (k >= 3) navIn.classList.add("nf3");
-      if (!topnav || k < 2) return;
-      topnav.style.gap = (base.gap * K[k]).toFixed(1) + "px";
-      links.forEach(function (a) {
-        a.style.paddingLeft = a.style.paddingRight = (base.pad * K[k]).toFixed(1) + "px";
-        if (FS[k]) a.style.fontSize = FS[k] + "px";
-      });
-    }
-    var PHONE = window.matchMedia && window.matchMedia("(max-width: 900px)");
-    function fit() {
-      // Телефон: шапка в одну строку задана стилями, подгонять нечего. Замер
-      // (offsetWidth) заставлял браузер пересчитывать раскладку 4 раза за загрузку
-      if (PHONE && PHONE.matches) { if (navIn.className.indexOf("nf") >= 0) reset(); return; }
-      // У «Разборов» на пунктах меню transition на всё (.16s): без снятия
-      // замер видел бы старые отступы посреди анимации и ужимал до упора
-      links.forEach(function (a) { a.style.transition = "none"; });
-      reset();
-      if (window.innerWidth > 900) squeeze();
-      void navIn.offsetWidth;
-      requestAnimationFrame(function () { links.forEach(function (a) { a.style.transition = ""; }); });
-    }
-    function squeeze() {
-      if (topnav && !base) {
-        var cs = getComputedStyle(topnav), ls = links[0] ? getComputedStyle(links[0]) : null;
-        base = { gap: parseFloat(cs.columnGap || cs.gap) || 0, pad: ls ? parseFloat(ls.paddingLeft) || 0 : 0 };
-      }
-      for (var k = 1; k < K.length && over(); k++) { reset(); apply(k); }
-    }
-    var raf = 0;
-    function later() { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }
-    fit();
-    // Пилюлю «Сотрудничество» ставит nav-about.js, шрифты догружаются — меряем ещё раз
-    setTimeout(fit, 0);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    window.addEventListener("load", fit);
-    window.addEventListener("resize", later);
-  }
-
-  // ── «Назад» на телефоне (07.10.2026, Руслан: «заходишь куда-то, хочешь вернуться
-  // обратно — показываешь тап назад»). Пришли с другой страницы нашего сайта — слева в
-  // шапке стрелка «‹»: шаг назад по истории браузера, туда же и на то же место (главная
-  // помнит вкладку и прокрутку). Пришли извне — стрелки нет: «назад» там — уже не мы.
-  // Страницы, где кнопка возврата уже была, помечают её data-back="шаблон с {}":
-  // ей подписываем, куда вернёт («← Продукты»), и вешаем тот же шаг; стрелку в шапке
-  // тогда не ставим — двух «назад» на одном экране быть не должно. data-back-mq —
-  // ширина, на которой кнопка работает возвратом (в карточке на десктопе это крошки).
-  var BACK_NAMES = { "": "Главная", "index.html": "Главная", "board.html": "Продукты",
-    "offerings.html": "Размещения", "placements.html": "Выпуски", "research.html": "Обзор",
-    "screener.html": "Ставки", "about.html": "Библиотека", "digest.html": "Дайджест",
-    "ideas.html": "Разборы", "events.html": "События", "partners.html": "Сотрудничество",
-    "company.html": "О компании", "guide.html": "Путеводитель", "map.html": "Карта", "market.html": "Рынок" };
-  var TAB_NAMES = { home: "Главная", prod: "Продукты", mkt: "Рынок", iss: "Выпуски" };
-  function backFrom() {
-    try {
-      if (!document.referrer || history.length < 2) return null;
-      var u = new URL(document.referrer);
-      if (u.origin !== location.origin || u.pathname + u.search === location.pathname + location.search) return null;
-      // /p/<id>.html — страница-переадресация из ссылки клиенту: человек пришёл из мессенджера,
-      // и «Назад» закрывало бы сайт вместо того, чтобы показать остальные продукты
-      if (/^\/p\//.test(u.pathname)) return null;
-      var page = u.pathname.split("/").pop();
-      var name = BACK_NAMES[page] || "Назад";
-      // С телефона доска сама пересылает в карточку: человек её не видел, подписывать «Продукты» нечестно
-      if (page === "board.html" && !/[?&](full|cmp)=/.test(u.search) && window.matchMedia && matchMedia("(max-width: 860px)").matches) name = "Назад";
-      if (page === "" || page === "index.html") {     // с главной — имя вкладки, где человек был
-        try { var t = (JSON.parse(sessionStorage.getItem("so_tabs_v1") || "null") || {}).cur; if (TAB_NAMES[t]) name = TAB_NAMES[t]; } catch (e) {}
-      }
-      return { name: name };
-    } catch (e) { return null; }
-  }
-  function goBack(fallback) {
-    // Страховка: если история назад не увела (ни ухода со страницы, ни popstate) —
-    // идём по обычной ссылке
-    var moved = false;
-    function m() { moved = true; }
-    window.addEventListener("pagehide", m, { once: true });
-    window.addEventListener("popstate", m, { once: true });
-    history.back();
-    setTimeout(function () { if (!moved && !document.hidden) location.href = fallback || "index.html"; }, 800);
-  }
-  function mountBack(navIn) {
-    if (navIn.classList.contains("sf-ext") || navIn.querySelector(".sf-back")) return;   // главная — у вкладок свой «назад»
-    var from = backFrom();
-    if (!from) return;
-    var own = false;
-    [].forEach.call(document.querySelectorAll("[data-back]"), function (el) {
-      var mq = el.getAttribute("data-back-mq");
-      if (mq && !(window.matchMedia && window.matchMedia(mq).matches)) return;
-      own = true;
-      el.classList.add("sf-backed");
-      el.textContent = (el.getAttribute("data-back") || "{}").replace("{}", from.name);
-      el.setAttribute("aria-label", from.name === "Назад" ? "Назад" : "Назад: " + from.name);
-      el.addEventListener("click", function (e) {
-        e.preventDefault(); e.stopImmediatePropagation();
-        goBack(el.getAttribute("href") || "index.html");
-      }, true);
-    });
-    if (own) return;
-    var a = document.createElement("a");
-    a.className = "sf-back";
-    a.href = "index.html";
-    a.setAttribute("aria-label", from.name === "Назад" ? "Назад" : "Назад: " + from.name);
-    a.innerHTML = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M9 1.5 1.8 9 9 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    a.addEventListener("click", function (e) { e.preventDefault(); goBack("index.html"); });
-    navIn.insertBefore(a, navIn.firstChild);
   }
 
   // Safari на iOS включает :active только при наличии обработчика касаний —

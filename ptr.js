@@ -54,7 +54,7 @@
   var FLAG = "so_ptr";
   var LAYERS = ".panel-wrap.open, .panel.open";
   // Под чем выезжает пилюля: первая видимая полоса у верхнего края окна
-  var BARS = [".tg-nav", ".appbar", "header.nav", ".topnav", ".bar-in", "header"];
+  var BARS = ["header.hd", "header.nav", ".bar-in", "header"];
   var STAR = "M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z";
 
   var css =

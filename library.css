@@ -18,13 +18,7 @@
 
   .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--solar); color: #191A2F; padding: 10px 16px; border-radius: 0 0 2px 0; font-size: 14px; }
   .skip:focus { left: 0; }
-
-  .nav { position: sticky; top: 0; z-index: 30; background: rgba(25,26,47,0.82); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--border); }
-  .nav-in { max-width: 1160px; margin: 0 auto; padding: 0 44px; height: 62px; display: flex; align-items: center; gap: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; } .brand-name { font-size: 14.5px; font-weight: 600; }
-  .topnav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
-  .topnav a { color: var(--hushed); transition: color .2s; } .topnav a:hover { color: var(--ink); }
-  .topnav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .btn-solar { background: var(--solar); color: #191A2F !important; border-radius: 2px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 7px; transition: background .3s ease-in-out; }
   .btn-solar:hover { background: var(--solar-l); }
 
@@ -255,7 +249,7 @@
     .toc-kids { transition: none; } .toc-i .chev { transition: none; }
   }
   @media (max-width: 960px) {
-    .wrap { padding: 0 20px; } .nav-in { padding: 0 20px; }
+    .wrap { padding: 0 20px; }
     .principles { grid-template-columns: 1fr; padding-top: 26px; }
     .principle + .principle { border-left: none; border-top: 1px solid var(--border-soft); padding-left: 0; padding-top: 18px; }
     .layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
@@ -269,8 +263,6 @@
     .mx .hd, .mx .rl { display: none; }
   }
   @media (max-width: 860px) {
-    .nav-in { height: auto; flex-wrap: wrap; padding: 12px 20px; row-gap: 10px; }
-    .topnav { margin-left: 0; width: 100%; gap: 16px; font-size: 13.5px; }
     /* Тач-цели ≥44px: без этого главное действие страницы («Смотреть на доске»)
        было 18px, а «Термины Pre-IPO» — 15px */
     /* .brand и бургер держит nav-about.js (общая шапка сайта) — тут их не трогаем */
@@ -284,9 +276,8 @@
     .toc-link { min-height: 44px; align-items: center; }
   }
   /* ── Телефон: Библиотека в два уровня — список статей, по тапу статья отдельным
-     экраном со строкой «← Библиотека». Классы lib-m / lib-a ставит скрипт (libMode)
+     экраном, назад ведёт «‹ Библиотека» в общей шапке. Классы lib-m / lib-a ставит скрипт (libMode)
      только при max-width:900px и не для поисковых роботов: им отдаём всё сразу ── */
-  .lib-back { display: none; }
   @media (max-width: 900px) {
     html.lib-m .principles, html.lib-m .maplink { display: none; }
     html.lib-m .page-head { padding-top: 26px; }
@@ -305,11 +296,7 @@
     html.lib-m.lib-was .toc-i.active .nm { color: var(--solar); }
     html.lib-m .toc-kids .toc-i { padding-left: 22px; min-height: 50px; }
     html.lib-a .page-head, html.lib-a .toc { display: none; }
-    html.lib-a .layout { margin-top: 0; }
-    html.lib-a .lib-back { display: flex; align-items: center; gap: 8px; position: sticky; top: var(--navh, 57px); z-index: 25;
-      width: calc(100% + 40px); height: 48px; margin: 0 -20px 14px; padding: 0 20px; background: var(--canvas);
-      border: 0; border-bottom: 1px solid var(--border-soft); color: var(--ink); font-family: var(--f-body); font-size: 15px; font-weight: 500; cursor: pointer; text-align: left; }
-    html.lib-a .lib-back svg { color: var(--solar); }
+    html.lib-a .layout { margin-top: 20px; }
     html.lib-a .art-grid > .viz { order: -1; }
     html.lib-a .metrics { flex-direction: column; gap: 12px; }
     html.lib-a .metric { min-width: 0; }

@@ -40,6 +40,8 @@ import os
 import re
 import sys
 
+import make_header
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = "https://invest.rumberg.ru"
 SRC = "about.html"
@@ -198,6 +200,7 @@ def build_page(src, aid, lib, titles, wtypes):
     p, n = re.subn(r"<h1>([^<]*)</h1>", r'<div class="ph-t">\1</div>', p, count=1)
     if n != 1:
         raise SystemExit("в about.html не найдено: <h1> раздела")
+    p = make_header.apply(p, url(aid))        # пункт меню и «назад» — как у страницы статьи
     return set_slot(p, article_block(aid, lib, titles, wtypes))
 
 

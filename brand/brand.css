@@ -10,38 +10,133 @@
 
 /* Логотип — знак и надпись из официального файла (пути, не шрифт: брендбук
    запрещает менять гарнитуру и пропорции). Имя «Rumberg» остаётся в разметке
-   для скринридера, звёздочка в шапке скрыта. */
-.brand > svg:first-child,
-.nav-in > svg:first-child { display: none; }
+   для скринридера. */
 .brand-name,
 .nav .name { display: inline-block; width: 110px; height: 28px; font-size: 0 !important; color: transparent !important;
   background: url(logo.svg) left center / contain no-repeat; flex: none; }
-.tg-brand, .ab-brand { font-size: 0 !important; }
-.tg-brand i, .ab-brand i { display: none; }
-.tg-brand::before, .ab-brand::before { content: ""; display: block; width: 98px; height: 25px; background: url(logo.svg) left center / contain no-repeat; }
 @media (max-width: 900px) {
   .brand-name, .nav .name { width: 98px; height: 25px; }
 }
 
-/* ── Общая шапка и «один оранжевый» (14.12.2026) ────────────────────────────
-   1) Фон шапки сплошной: при прозрачности 82% текст страницы при прокрутке
-      читался сквозь меню.
-   2) На компьютере одна ширина — как у главной и доски (1280, поля 44):
-      логотип больше не прыгает между страницами (было девять положений).
-   3) Пункты шапки тихие: оранжевым на экране остаётся главное действие самой
-      страницы. На главной меню разделов нет (.topnav), и её «Открыть доску»
-      остаётся оранжевой — это правило её не касается.
-   4) Выбранный пункт меню — белым и жирнее, без плашки, на всех страницах. */
-html body header.nav { background: #191A2F; }
-@media (min-width: 901px) {
-  html body header.nav > .nav-in { max-width: 1280px; padding-left: 44px; padding-right: 44px; }
+/* ── Шапка — одна на весь сайт (28.12.2026) ───────────────────────────────────
+   Разметка: make_header.py, поведение: header.js. Здесь — весь её вид, правила страниц
+   для .nav/.nav-in перекрыты. До этого шапок было шесть на компьютере и семь на телефоне.
+   1) Компьютер: 62px, ширина 1280/поля 44 — логотип и меню на одном месте на всех страницах.
+      Пять разделов, под каждым — его страницы. Раздел, где вы сейчас, — белый с чертой.
+   2) Телефон (до 900px): 57px, слева «назад» или логотип, справа действие, поиск, меню.
+   3) Оранжевого в шапке нет, кроме «Открыть доску» на главной и звезды ассистента. */
+:root { --hd-h: 62px; }
+html body header.hd { position: sticky; top: 0; z-index: 90; background: #191A2F; border-bottom: 1px solid rgba(242,243,247,.12); font-family: "Onest", system-ui, sans-serif; color: #F2F3F7; }
+html body header.hd > .hd-in { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0; width: auto; max-width: 1280px; height: 62px; min-height: 0; margin: 0 auto; padding: 0 44px; box-sizing: border-box; }
+html body header.hd a, html body header.hd button { -webkit-tap-highlight-color: transparent; }
+html body header.hd :focus-visible { outline: 2px solid #F06E08; outline-offset: 2px; }
+html body header.hd .brand { flex: none; display: inline-flex; align-items: center; gap: 0; min-height: 44px; margin: 0; padding: 0; text-decoration: none; }
+.hd-back, .hd-t, .hd-home, .hd-ai, .hd-m, .hd-d a.p { display: none; }
+
+/* Меню — сразу за логотипом: справа у главной на кнопку больше, а разделы не сдвигаются */
+.hd-nav { display: flex; align-items: stretch; gap: 6px; height: 100%; margin-left: 30px; }
+.hd-s { position: relative; display: flex; align-items: center; }
+html body header.hd .hd-l { position: relative; display: inline-flex; align-items: center; height: 100%; padding: 0 0 0 10px; font-size: 14px; font-weight: 500; color: rgba(242,243,247,.74); text-decoration: none; white-space: nowrap; transition: color .15s; }
+.hd-x { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; color: rgba(242,243,247,.5); cursor: pointer; transition: color .15s; }
+.hd-x svg { transition: transform .2s cubic-bezier(.16,1,.3,1); }
+.hd-s.on .hd-l { color: #F2F3F7 !important; }
+.hd-s.on .hd-l::after { content: ""; position: absolute; left: 10px; right: 0; bottom: 13px; height: 2px; background: #F2F3F7; }
+.hd-s.open .hd-l, .hd-s.open .hd-x { color: #F2F3F7; }
+
+.hd-r { flex: none; display: flex; align-items: center; gap: 10px; margin-left: auto; }
+html body header.hd .hd-me { display: inline-flex; align-items: center; gap: 8px; height: 36px; margin: 0; padding: 0 13px; box-sizing: border-box; border: 1px solid rgba(255,255,255,.13); border-radius: 2px; background: rgba(255,255,255,.05); color: rgba(242,243,247,.86); font: 500 13px/1 "Onest", system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color .18s, background .18s; }
+html body header.hd .hd-ic.sf-btn { flex: none; width: 36px; height: 36px; }
+html body header.hd .btn-solar { display: inline-flex; align-items: center; gap: 8px; height: 36px; min-height: 0; margin: 0; padding: 0 15px; box-sizing: border-box; border-radius: 2px; background: #F06E08; color: #191A2F !important; font: 600 13px/1 "Onest", system-ui, sans-serif; text-decoration: none; white-space: nowrap; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  html body header.hd .hd-s:hover .hd-l, .hd-s:hover .hd-x { color: #F2F3F7; }
+  html body header.hd .hd-me:hover { border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.08); }
+  html body header.hd .btn-solar:hover { background: #F48834; }
 }
-html body .topnav .btn-solar { background: transparent; color: #F2F3F7 !important; box-shadow: inset 0 0 0 1px rgba(242,243,247,.26); }
-html body .topnav .btn-solar:hover { background: rgba(255,255,255,.06); }
-html body .topnav .btn-solar svg path { stroke: #F2F3F7; }
-html body .nav-about { color: rgba(242,243,247,.74) !important; border-color: rgba(242,243,247,.22) !important; background: transparent !important; }
-html body .nav-about:hover { color: #F2F3F7 !important; border-color: rgba(242,243,247,.42) !important; background: rgba(255,255,255,.06) !important; }
-html body .topnav a[aria-current="page"] { color: #F2F3F7; font-weight: 600; background: none; }
+
+@media (min-width: 901px) {
+  .hd-d { position: absolute; z-index: 5; top: 100%; left: -6px; width: max-content; min-width: 264px; max-width: 340px; padding: 8px; box-sizing: border-box; background: #22243B; border: 1px solid rgba(255,255,255,.14); border-radius: 2px; box-shadow: 0 18px 44px rgba(8,8,20,.5); visibility: hidden; opacity: 0; transform: translateY(-4px); transition: opacity .16s, transform .16s cubic-bezier(.16,1,.3,1), visibility 0s linear .16s; }
+  html body header.hd .hd-d a:not(.p) { display: block; padding: 9px 12px 10px; border-radius: 2px; color: #F2F3F7; text-decoration: none; transition: background .12s; }
+  .hd-d b { display: flex; align-items: center; font-size: 14px; font-weight: 500; line-height: 1.35; }
+  .hd-d i { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; line-height: 1.4; color: rgba(242,243,247,.64); }
+  .hd-d a[aria-current="page"] { background: rgba(255,255,255,.07); }
+  .hd-s.open .hd-d { visibility: visible; opacity: 1; transform: none; transition: opacity .16s, transform .16s cubic-bezier(.16,1,.3,1), visibility 0s; }
+  .hd-s.open .hd-x svg { transform: rotate(180deg); }
+}
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .hd-s:hover:not(.esc) .hd-d { visibility: visible; opacity: 1; transform: none; transition: opacity .16s .07s, transform .16s cubic-bezier(.16,1,.3,1) .07s, visibility 0s linear .07s; }
+  .hd-s:hover:not(.esc) .hd-x svg { transform: rotate(180deg); }
+  html body header.hd .hd-d a:hover { background: rgba(255,255,255,.07); }
+}
+/* Узкое окно: сначала уходит слово у кабинета, потом «Открыть доску» — «Продукты» уже в меню */
+@media (min-width: 901px) and (max-width: 1080px) {
+  html body header.hd .hd-me span { display: none; }
+  html body header.hd a.hd-me { width: 36px; padding: 0; justify-content: center; }
+  html body header.hd .btn-solar { padding: 0 12px; }
+  .hd-nav { gap: 2px; margin-left: 18px; }
+}
+@media (min-width: 901px) and (max-width: 990px) { html body header.hd .btn-solar { display: none; } }
+
+@media (max-width: 900px) {
+  :root { --hd-h: 57px; }
+  html body header.hd { border-bottom-color: rgba(242,243,247,.09); }
+  /* Встроенный браузер Telegram рисует страницу и под своей свёрнутой панелью: заливка над шапкой */
+  html body header.hd::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: #191A2F; pointer-events: none; }
+  html body header.hd > .hd-in { max-width: none; height: 56px; padding: 0 6px 0 16px; }
+  html body header.hd .hd-back { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 9px; min-width: 0; min-height: 44px; margin: 0 0 0 -8px; padding: 0 10px 0 8px; color: #F2F3F7; font-size: 16px; font-weight: 500; text-decoration: none; }
+  html body header.hd .hd-back[hidden] { display: none; }
+  .hd-back svg { flex: none; }
+  .hd-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hd-t { display: block; position: relative; flex: 1 1 0; min-width: 0; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Montserrat", "Onest", sans-serif; font-size: 15px; font-weight: 500; opacity: 0; transform: translateY(5px); transition: opacity .18s, transform .18s cubic-bezier(.16,1,.3,1); }
+  /* Пришли извне: «‹» и логотип. Пришли с нашего сайта: «‹ Продукты» вместо логотипа */
+  header.hd:not(.warm) .hd-back span { display: none; }
+  html body header.hd:not(.warm) .hd-back { padding-right: 12px; }
+  html body header.hd.warm .brand { display: none; }
+  /* Заголовок ушёл под шапку: остаётся «‹», вместо логотипа и подписи — имя страницы */
+  html body header.hd.sc .brand, header.hd.sc .hd-back span { display: none; }
+  header.hd.sc .hd-t { opacity: 1; transform: none; }
+  header.hd.sc:not(:has(.hd-back:not([hidden]))) .hd-t { padding-left: 0; }
+
+  .hd-r { gap: 0; }
+  html body header.hd .hd-ic, html body header.hd .hd-ic.sf-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; color: #F2F3F7; cursor: pointer; }
+  html body header.hd .hd-ic.sf-btn svg { width: 20px; height: 20px; }
+  .hd-m .b { display: none; }
+  html.hd-open .hd-m .a { display: none; } html.hd-open .hd-m .b { display: inline; }
+  html body header.hd a.hd-me, html body header.hd .btn-solar { display: none; }
+  html body header.hd button.hd-me { height: 44px; margin-right: 2px; padding: 0 11px; border-color: transparent; background: none; font-size: 14.5px; }
+
+  /* Поиск раскрывается второй строкой */
+  html body header.hd > .hd-in.sf-open { flex-wrap: wrap; height: auto; padding-bottom: 10px; row-gap: 0; }
+  html body header.hd > .hd-in.sf-open > .brand, html body header.hd > .hd-in.sf-open > .hd-back, html body header.hd > .hd-in.sf-open > .hd-r { min-height: 56px; }
+  html body header.hd .hd-in.sf-open .sf { order: 9; flex: 1 1 100%; max-width: none; margin: 0 10px 0 0; }
+
+  /* Меню — те же разделы, что в шапке компьютера, на весь экран */
+  .hd-nav { position: fixed; z-index: 4; top: 57px; left: 0; right: 0; bottom: 0; display: block; height: auto; margin: 0; padding: 4px 20px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; background: #191A2F; visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .18s, transform .18s cubic-bezier(.16,1,.3,1), visibility 0s linear .18s; }
+  html.hd-open { overflow: hidden; }
+  html.hd-open body header.hd { z-index: 97000; }
+  html.hd-open .hd-nav { visibility: visible; opacity: 1; transform: none; transition: opacity .18s, transform .18s cubic-bezier(.16,1,.3,1), visibility 0s; }
+  html body header.hd .hd-home { display: flex; align-items: center; min-height: 50px; font-family: "Montserrat", "Onest", sans-serif; font-size: 17px; font-weight: 500; color: #F2F3F7; text-decoration: none; }
+  .hd-s { display: block; padding: 4px 0 8px; border-top: 1px solid rgba(255,255,255,.1); }
+  html body header.hd .hd-l { display: flex; justify-content: space-between; height: 48px; padding: 0; font-family: "Montserrat", "Onest", sans-serif; font-size: 17px; font-weight: 500; color: #F2F3F7; }
+  .hd-l::before { content: ""; order: 2; flex: none; width: 8px; height: 8px; margin-right: 3px; border-top: 1.8px solid rgba(242,243,247,.5); border-right: 1.8px solid rgba(242,243,247,.5); transform: rotate(45deg); }
+  .hd-s.on .hd-l::after { display: none; }
+  .hd-x { display: none; }
+  .hd-d { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  html body header.hd .hd-d a { display: flex; align-items: center; min-height: 44px; font-size: 15px; color: rgba(242,243,247,.8); text-decoration: none; }
+  html body header.hd .hd-d a.m { display: none; }
+  .hd-d b { display: inline-flex; align-items: center; font-weight: 400; } .hd-d i { display: none; }
+  html body header.hd .hd-d a[aria-current="page"] { color: #F2F3F7; } .hd-d a[aria-current="page"] b { font-weight: 600; box-shadow: 0 2px 0 #F2F3F7; }
+  .hd-l[aria-current="page"] { box-shadow: none; }
+}
+@media (max-width: 860px) {
+  .hd-ai { display: inline-flex; }
+  html.hd-ai-on .ca-dock { display: none !important; }
+  html.hd-ai-on.ca-dock-pad.ca-dock-pad body { padding-bottom: 0; }
+}
+@media (min-width: 861px) { html body header.hd .hd-ic.hd-ai { display: none; } }
+/* Самый узкий телефон: в кабинете рядом с «Выйти» четыре кнопки — умещаются без полей */
+@media (max-width: 350px) { html body header.hd button.hd-me { margin: 0; padding: 0 5px; } html body header.hd:not(.sc) .hd-t { padding: 0; } }
+@media (min-width: 901px) { html body header.hd .hd-ic.hd-m { display: none; } }
+@media print { html body header.hd { display: none; } }
 
 /* Заголовок страницы-раздела — один размер и вес на всём сайте (было 11 размеров
    от 28 до 60 px). Герои главной, лендинга, карты и разборов — свои. */

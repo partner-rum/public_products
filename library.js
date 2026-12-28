@@ -1136,16 +1136,20 @@
     h.classList.add("lib-m");
     h.classList.toggle("lib-a", !!onArticle);
     if (onArticle) h.classList.add("lib-was");
+    // Общая шапка: в статье «‹» возвращает к списку. Открыли статью из списка — шаг назад по истории;
+    // пришли с другой страницы сайта — туда и вернёт; пришли извне — «‹» с логотипом
+    (window.HdQ = window.HdQ || []).push(function (Hd) {
+      if (!onArticle) { Hd.pop(); return; }
+      var inLib = !!(history.state && history.state.lib);
+      Hd.push({ title: nameOf(current), back: inLib || !Hd.warm() ? { label: "Библиотека", fn: toList } : null, warm: inLib });
+    });
   }
-  // Строка «← Библиотека» прилипает под шапку. Высоту шапки меряем постоянно: на старте
-  // она в две строки и ужимается в одну только после search.js — разовый замер давал 101 px
-  (function () {
-    var nv = document.querySelector(".nav"), h = document.documentElement;
-    if (!nv) return;
-    var set = function () { h.style.setProperty("--navh", nv.offsetHeight + "px"); };
-    set();
-    if ("ResizeObserver" in window) new ResizeObserver(set).observe(nv); else window.addEventListener("load", set);
-  })();
+  function toList() {
+    if (history.state && history.state.lib) { history.back(); return; }
+    // Пришли по ссылке прямо на статью: записи списка в истории нет — показываем его на месте
+    history.replaceState(null, "", INDEX_URL + location.search);
+    setHead(""); libMode(false); jump(listY);
+  }
   function jump(y) { window.scrollTo({ top: y, behavior: "instant" }); }
   // migrate — страницу открыли по старой ссылке about.html#<id>: статья показывается,
   // а адрес переписывается на её собственный
@@ -1228,12 +1232,6 @@
   // Дважды: после шрифтов высота оглавления над статьёй меняется
   // Телефон: без якоря — список статей, с якорем (ссылка на статью) — сразу статья
   if (libPhone()) { libMode(!!startId); if (startId) jump(0); }
-  document.getElementById("libBack").addEventListener("click", function () {
-    if (history.state && history.state.lib) { history.back(); return; }
-    // Пришли по ссылке прямо на статью: записи списка в истории нет — показываем его на месте
-    history.replaceState(null, "", INDEX_URL + location.search);
-    setHead(""); libMode(false); jump(listY);
-  });
   window.addEventListener("popstate", function () {
     if (!libPhone()) return;
     var h = idFromLocation();

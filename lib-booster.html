@@ -26,13 +26,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=3" rel="stylesheet">
+<link href="brand/brand.css?v=4" rel="stylesheet">
 <!-- Стили и скрипт Библиотеки — общие для about.html и страниц статей lib-<id>.html.
      Метку ?v= ставит make_library.py по содержимому файлов; он же собирает страницы
      статей из этой страницы. После правки about.html, library.js или library.css —
      python make_library.py -->
-<link href="library.css?v=964163c7" rel="stylesheet">
-<link rel="preload" href="library.js?v=a8c9454d" as="script">
+<link href="library.css?v=928c5590" rel="stylesheet">
+<link rel="preload" href="library.js?v=e9247a74" as="script">
 <script>
   // Телефон: список статей и статья — два экрана. Класс ставится до первой отрисовки,
   // иначе страница статьи на мгновение показывалась целиком, с вводной и оглавлением.
@@ -54,23 +54,66 @@
 
 <a class="skip" href="#content">К содержимому</a>
 
-<header class="nav">
-  <div class="nav-in">
-    <a class="brand" href="index.html" aria-label="На главную">
-      <svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>
-      <span class="brand-name">Rumberg</span><span class="brand-tag">Инвестиционные решения</span>
-    </a>
-    <nav class="topnav">
-      <a href="screener.html">Лучшие ставки</a>
-      <a href="ideas.html">Разборы</a>
-      <a href="digest.html">Дайджест</a>
-      <a href="offerings.html">Размещения</a>
-      <a href="placements.html">Выпуски</a>
-      <a href="about.html" aria-current="page">Библиотека</a>
-      <a class="btn-solar" href="board.html">Доска
-        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+<header class="nav hd" data-sec="lib" data-t="Библиотека">
+  <div class="nav-in hd-in">
+    <a class="hd-back" href="about.html" aria-label="Назад: Библиотека"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M9 1.5 1.8 9 9 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Библиотека</span></a>
+    <a class="brand" href="index.html" aria-label="Rumberg Capital — на главную"><span class="brand-name">Rumberg</span></a>
+    <span class="hd-t" aria-hidden="true">Библиотека</span>
+    <nav class="hd-nav" id="hd-nav" aria-label="Разделы сайта">
+      <a class="hd-home" href="index.html">Главная</a>
+      <div class="hd-s">
+        <a class="hd-l" href="board.html" data-tab="prod">Продукты</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Продукты»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="board.html" class="m"><b>Все продукты</b><i>Котировки, фильтры и сравнение</i></a>
+          <a href="forecast.html"><b>Прогноз</b><i>Что даст каждый продукт при вашем сценарии</i></a>
+          <a href="risk.html"><b>Карта риска</b><i>Сколько теряет каждый продукт при падении</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="svodka.html" data-tab="mkt">Рынок</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Рынок»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="svodka.html" class="m"><b>Сводка рынка</b><i>Настроение, индексы, главное за сутки</i></a>
+          <a href="research.html"><b>Утро на рынках</b><i>Разбор дня и продукты под его темы</i></a>
+          <a href="screener.html"><b>Лучшие ставки</b><i>Вклады, фонды и ОФЗ на срок до года</i></a>
+          <a href="digest.html"><b>Дайджест</b><i>Инвестидеи выпуска с графиками</i></a>
+          <a href="ideas.html"><b>Разборы</b><i>Компании и темы подробно</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="offerings.html" data-tab="iss">Выпуски</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Выпуски»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="offerings.html" class="m"><b>На размещении</b><i>Можно купить сейчас</i></a>
+          <a href="placements.html"><b>Размещённые</b><i>Уже в обращении: котировка и документы</i></a>
+          <a href="calendar.html"><b>Календарь</b><i>Погашения и другие даты выпусков</i></a>
+          <a href="trade.html"><b>Как купить</b><i>Заявка брокеру: биржа и ОТС с ЦК</i></a>
+        </div>
+      </div>
+      <div class="hd-s on">
+        <a class="hd-l" href="about.html" aria-current="page">Библиотека</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Библиотека»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="about.html" class="m" aria-current="page"><b>Как устроены продукты</b><i>Формула, график и риск каждого типа</i></a>
+          <a href="map.html"><b>Карта продуктов</b><i>Все типы рынка с формулами выплат</i></a>
+          <a href="lib-market.html"><b>Рынок в цифрах</b><i>Объёмы и эмитенты структурных облигаций</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="partners.html">Сотрудничество</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Сотрудничество»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="partners.html" class="m"><b>Институтам и агентам</b><i>Условия и как проходит сделка</i></a>
+          <a href="guide.html"><b>Путеводитель агента</b><i>Шесть разговоров с клиентом</i></a>
+          <a href="company.html"><b>О компании</b><i>Юрлица, контакты, выступления</i></a>
+          <a href="events.html"><b>События</b><i>Встречи и записи</i></a>
+          <a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener"><b>Telegram-группа&nbsp;<svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b><i>Новости и новые выпуски</i></a>
+          <a class="p" href="me.html"><b>Кабинет партнёра</b></a>
+        </div>
+      </div>
     </nav>
+    <div class="hd-r">
+      <button class="hd-ic hd-ai" type="button" aria-label="Спросить AI-ассистента"><svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg></button>
+      <button class="hd-ic sf-btn" type="button" aria-label="Поиск: продукт, тикер, ISIN" aria-expanded="false" title="Поиск ( / )"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <a class="hd-me" href="me.html" aria-label="Личный кабинет партнёра"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19.6c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Кабинет</span></a>
+      <button class="hd-ic hd-m" type="button" aria-label="Меню" aria-expanded="false" aria-controls="hd-nav"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="a" d="M2 5h14M2 9h14M2 13h14"/><path class="b" d="M4 4l10 10M14 4L4 14"/></svg></button>
+    </div>
   </div>
 </header>
 
@@ -96,7 +139,6 @@
     <div id="toc"></div>
   </aside>
   <main>
-    <button class="lib-back" id="libBack" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 L5 8 L10 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Библиотека</button>
     <article id="article"><!-- seo:article:start --><div class="seo-pre"><h1>Бустер</h1><p>Усиленное участие в росте базового актива внутри диапазона — ценой полного участия в падении.</p><p>Структурная облигация с «турбо»-участием в росте. Если к погашению базовый актив вырос, инвестор получает этот рост с повышенным коэффициентом участия (КУ, обычно 150–200% и выше), но только внутри заданного диапазона (например, от 100% до 110% начального уровня, как колл-спред). Выше верхней границы выплата не растёт — действует потолок. Если же актив упал, инвестор участвует в падении один к одному, как если бы держал сам актив. Купонов нет; результат определяется на дату погашения.</p><p>Полное участие в падении: при снижении базового актива инвестор несёт убыток один к одному — вплоть до значительной части номинала (в пределе — при обесценении актива). Сверху доход ограничен потолком диапазона. Отдельно действует кредитный риск эмитента облигации.</p><p>Когда клиент ждёт небольшого роста и готов отвечать за падение один к одному: за это каждый процент роста внутри диапазона засчитывается в полтора-два раза.</p><h2>Другие статьи библиотеки</h2><ul><li><a href="lib-bond.html">Облигация</a></li><li><a href="lib-equity.html">Акция</a></li><li><a href="lib-index.html">Индекс</a></li><li><a href="lib-commodity.html">Сырьё</a></li><li><a href="lib-discount.html">Дисконтная облигация</a></li><li><a href="lib-protection.html">Защита капитала</a></li><li><a href="lib-autocall.html">Автоколл</a></li><li><a href="lib-revconv.html">Реверс-конвертибл</a></li><li><a href="lib-rcdigital.html">Реверс-конвертибл с условным купоном</a></li><li><a href="lib-warrants.html">Варранты</a></li><li><a href="lib-call.html">Варрант CALL</a></li><li><a href="lib-callspread.html">Колл-спред</a></li><li><a href="lib-callko.html">CALL с барьером KO</a></li><li><a href="lib-put.html">Варрант PUT</a></li><li><a href="lib-putspread.html">Пут-спред</a></li><li><a href="lib-putko.html">PUT с барьером KO</a></li><li><a href="lib-digital.html">Купонный варрант</a></li><li><a href="lib-preipo.html">Pre-IPO</a></li><li><a href="lib-futures.html">Фьючерс</a></li><li><a href="lib-cfa.html">ЦФА</a></li><li><a href="lib-market.html">Рынок структурных облигаций</a></li></ul><p><a href="about.html">Все статьи — оглавление библиотеки</a></p></div><!-- seo:article:end --></article>
     <div class="vh" id="announce" aria-live="polite"></div>
     <div class="nextprev"><button class="np" id="prev"></button><button class="np r" id="next"></button></div>
@@ -117,12 +159,12 @@
 <script src="data/market.js"></script>
 <script src="market-lib.js?v=12"></script>
 <script src="ill.js?v=1"></script>
-<script src="library.js?v=a8c9454d"></script>
+<script src="library.js?v=e9247a74"></script>
 <script src="chat.js?v=39"></script>
-<script src="search.js?v=14"></script>
-<script src="nav-about.js?v=14"></script>
+<script src="search.js?v=15"></script>
+<script src="header.js?v=1"></script>
 <script src="qualgate.js?v=10"></script>
-<script src="ptr.js?v=3" defer></script>
+<script src="ptr.js?v=4" defer></script>
 <script src="motion.js?v=2" defer></script>
 <script src="ny.js?v=1" defer></script>
 </body>

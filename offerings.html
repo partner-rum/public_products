@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=3" rel="stylesheet">
+<link href="brand/brand.css?v=4" rel="stylesheet">
 <style>
   :root {
     --canvas: #191A2F; --card: #22243B; --panel-2: #272941; --tile: rgba(255,255,255,0.045); --black: #282738;
@@ -43,13 +43,7 @@
   a { text-decoration: none; color: inherit; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 44px; }
-
-  .nav { position: sticky; top: 0; z-index: 30; background: rgba(25,26,47,0.82); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--border); }
-  .nav-in { max-width: 1200px; margin: 0 auto; padding: 0 44px; height: 62px; display: flex; align-items: center; gap: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; } .brand-name { font-size: 14.5px; font-weight: 600; }
-  .topnav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
-  .topnav a { color: var(--hushed); transition: color .2s; } .topnav a:hover { color: var(--ink); }
-  .topnav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .btn-solar { background: var(--solar); color: #191A2F !important; border-radius: 2px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 7px; transition: background .3s; }
   .btn-solar:hover { background: var(--solar-l); }
 
@@ -227,9 +221,8 @@
   .panel-close { display: none; }
   /* Логотип в открытом на телефоне выпуске: по прямой ссылке клиент видел только
      «← К списку» и не видел, чей это сайт (22.12.2026) */
-  .panel-logo { display: none; }
   @media (max-width: 920px) {
-    .wrap { padding: 0 20px; } .nav-in { padding: 0 20px; }
+    .wrap { padding: 0 20px; }
     .layout { grid-template-columns: 1fr; }
     /* Один выпуск — паспорт виден сразу, а не всплывает поверх по тапу:
        иначе на телефоне продукт вообще не показывался. */
@@ -252,15 +245,9 @@
     .oc .get { font-size: 23px; }
     details.more summary { min-height: 44px; }
     .panel { display: none; }
-    .panel.open { display: block; position: fixed; inset: 0; z-index: 40; border-radius: 0; overflow-y: auto; }
+    .panel.open { display: block; position: fixed; inset: var(--hd-h) 0 0; z-index: 40; border-radius: 0; overflow-y: auto; }
     /* color обязателен: <button> не наследует цвет, и надпись была системной тёмной по тёмному */
-    .panel.open .panel-logo { display: block; position: absolute; top: 0; right: 0; width: 132px; height: 44px; margin: 14px 18px 0 0;
-      background: url("brand/logo.svg") right center / 104px auto no-repeat; }
     .panel-close { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 14px; background: none; border: 1px solid var(--border); border-radius: 2px; padding: 8px 12px; font-family: var(--f-body); font-size: 13px; cursor: pointer; color: var(--ink); }
-  }
-  @media (max-width: 860px) {
-    .nav-in { height: auto; flex-wrap: wrap; padding: 12px 20px; row-gap: 10px; }
-    .topnav { margin-left: 0; width: 100%; gap: 16px; font-size: 13.5px; }
   }
   /* ─────────────────────────────────────────────────────────────────────────
      ЛЕНДИНГ ВЫПУСКА (o.landing === true): ИДЕЯ → ЗАЧЕМ → УСЛОВИЯ → ДЕТАЛИ.
@@ -718,9 +705,12 @@
   /* ── Выпуск на телефоне (23.12.2026): шапка и нижняя панель — issue-phone.js; условия —
      в два столбца: шесть строк во всю ширину занимали полтора экрана */
   @media (max-width: 920px) {
-    .panel.open, .panel.landing.open { padding: 0 16px 104px; overscroll-behavior: contain; }
-    .panel.open .ip-top { margin: 0 -16px 12px; }
-    .panel.open .panel-logo { display: none; }
+    .panel.open, .panel.landing.open { padding: 14px 16px 104px; overscroll-behavior: contain; }
+  }
+  .lh-isin { display: none; }
+  @media (max-width: 900px) {
+    .lh-isin { display: inline-flex; }
+    .lh-isin .isin-c { min-height: 44px; padding: 0 15px; border: 1px solid var(--border); border-radius: 2px; font-size: 14px; color: var(--ink); }
   }
   @media (max-width: 720px) {
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
@@ -753,23 +743,66 @@
 </head>
 <body>
 
-<header class="nav">
-  <div class="nav-in">
-    <a class="brand" href="index.html" aria-label="На главную">
-      <svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg>
-      <span class="brand-name">Rumberg</span><span class="brand-tag">Инвестиционные решения</span>
-    </a>
-    <nav class="topnav">
-      <a href="screener.html">Лучшие ставки</a>
-      <a href="ideas.html">Разборы</a>
-      <a href="digest.html">Дайджест</a>
-      <a href="offerings.html" aria-current="page">Размещения</a>
-      <a href="placements.html">Выпуски</a>
-      <a href="about.html">Библиотека</a>
-      <a class="btn-solar" href="board.html">Доска
-        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="#191A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+<header class="nav hd" data-sec="iss" data-t="На размещении">
+  <div class="nav-in hd-in">
+    <a class="hd-back" href="index.html" hidden><svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M9 1.5 1.8 9 9 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></a>
+    <a class="brand" href="index.html" aria-label="Rumberg Capital — на главную"><span class="brand-name">Rumberg</span></a>
+    <span class="hd-t" aria-hidden="true">На размещении</span>
+    <nav class="hd-nav" id="hd-nav" aria-label="Разделы сайта">
+      <a class="hd-home" href="index.html">Главная</a>
+      <div class="hd-s">
+        <a class="hd-l" href="board.html" data-tab="prod">Продукты</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Продукты»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="board.html" class="m"><b>Все продукты</b><i>Котировки, фильтры и сравнение</i></a>
+          <a href="forecast.html"><b>Прогноз</b><i>Что даст каждый продукт при вашем сценарии</i></a>
+          <a href="risk.html"><b>Карта риска</b><i>Сколько теряет каждый продукт при падении</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="svodka.html" data-tab="mkt">Рынок</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Рынок»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="svodka.html" class="m"><b>Сводка рынка</b><i>Настроение, индексы, главное за сутки</i></a>
+          <a href="research.html"><b>Утро на рынках</b><i>Разбор дня и продукты под его темы</i></a>
+          <a href="screener.html"><b>Лучшие ставки</b><i>Вклады, фонды и ОФЗ на срок до года</i></a>
+          <a href="digest.html"><b>Дайджест</b><i>Инвестидеи выпуска с графиками</i></a>
+          <a href="ideas.html"><b>Разборы</b><i>Компании и темы подробно</i></a>
+        </div>
+      </div>
+      <div class="hd-s on">
+        <a class="hd-l" href="offerings.html" data-tab="iss" aria-current="page">Выпуски</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Выпуски»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="offerings.html" class="m" aria-current="page"><b>На размещении</b><i>Можно купить сейчас</i></a>
+          <a href="placements.html"><b>Размещённые</b><i>Уже в обращении: котировка и документы</i></a>
+          <a href="calendar.html"><b>Календарь</b><i>Погашения и другие даты выпусков</i></a>
+          <a href="trade.html"><b>Как купить</b><i>Заявка брокеру: биржа и ОТС с ЦК</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="about.html">Библиотека</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Библиотека»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="about.html" class="m"><b>Как устроены продукты</b><i>Формула, график и риск каждого типа</i></a>
+          <a href="map.html"><b>Карта продуктов</b><i>Все типы рынка с формулами выплат</i></a>
+          <a href="lib-market.html"><b>Рынок в цифрах</b><i>Объёмы и эмитенты структурных облигаций</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="partners.html">Сотрудничество</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Сотрудничество»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="partners.html" class="m"><b>Институтам и агентам</b><i>Условия и как проходит сделка</i></a>
+          <a href="guide.html"><b>Путеводитель агента</b><i>Шесть разговоров с клиентом</i></a>
+          <a href="company.html"><b>О компании</b><i>Юрлица, контакты, выступления</i></a>
+          <a href="events.html"><b>События</b><i>Встречи и записи</i></a>
+          <a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener"><b>Telegram-группа&nbsp;<svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b><i>Новости и новые выпуски</i></a>
+          <a class="p" href="me.html"><b>Кабинет партнёра</b></a>
+        </div>
+      </div>
     </nav>
+    <div class="hd-r">
+      <button class="hd-ic hd-ai" type="button" aria-label="Спросить AI-ассистента"><svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z" fill="#F06E08"/></svg></button>
+      <button class="hd-ic sf-btn" type="button" aria-label="Поиск: продукт, тикер, ISIN" aria-expanded="false" title="Поиск ( / )"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <a class="hd-me" href="me.html" aria-label="Личный кабинет партнёра"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19.6c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Кабинет</span></a>
+      <button class="hd-ic hd-m" type="button" aria-label="Меню" aria-expanded="false" aria-controls="hd-nav"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="a" d="M2 5h14M2 9h14M2 13h14"/><path class="b" d="M4 4l10 10M14 4L4 14"/></svg></button>
+    </div>
   </div>
 </header>
 
@@ -785,7 +818,7 @@
       <div class="filters" id="filters"></div>
       <div class="list" id="list"><!-- seo:start --><div class="seo-pre"><p>Выпуски Rumberg на размещении: параметры, документы и порядок подачи заявок.</p><h2>На размещении</h2><ul><li>Pre-IPO Moonshot, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.3 · акции Moonshot, срок 5 лет, ISIN RU000A10CRY8, Размещение с 21.12.2026.</li><li>Медицинские технологии, Биржевая структурная облигация · колл-спред 100–200%, базовый актив — Корзина: Eli Lilly, J&amp;J, IDEXX, Vertex и фонд XLV, срок 3 года, ISIN RU000A10F3V8, Приём заявок до 22.12.2026.</li><li>Pre-IPO Crusoe, Биржевая структурная облигация · Pre-IPO, базовый актив — Индекс RUMPREIPO.2 · привилегированные акции Crusoe (серия A), срок 5 лет, ISIN RU000A10CRU6, Размещение с 30.10.2026.</li></ul></div><!-- seo:end --></div>
     </aside>
-    <div class="panel" id="panel"><button class="panel-close" id="close">К списку</button><a class="panel-logo" href="index.html" aria-label="Rumberg Capital — на главную"></a><div id="panel-body"></div></div>
+    <div class="panel" id="panel"><button class="panel-close" id="close">К списку</button><div id="panel-body"></div></div>
   </div>
 
   <div class="foot">Параметры приведены по ключевым условиям выпуска (КУВ). Только для квалифицированных инвесторов. Материалы носят информационный характер и не являются офертой или индивидуальной инвестиционной рекомендацией.</div>
@@ -805,7 +838,7 @@
 <script src="data/harden.js?v=1"></script>
 <script src="terms.js?v=1"></script>
 <script src="sheet.js?v=1"></script>
-<script src="issue-phone.js?v=1"></script>
+<script src="issue-phone.js?v=2"></script>
 <script src="share.js?v=10"></script>
 <script src="contact.js?v=14"></script>
 <script>
@@ -1631,7 +1664,7 @@
         '<h2 class="lh-name">' + esc(o.name) + '</h2>' +
         (o.lead ? '<p class="lh-lead">' + esc(o.lead) + '</p>' : '') +
         lhKeys(o) +
-        '<div class="lh-cta"><span id="o-ct-host" class="ip-dup"></span>' + buyBtn(o) + '<a class="o-doc-btn" href="#terms">Условия ↓</a><span id="o-sh-host" class="ip-dup"></span></div>' +
+        '<div class="lh-cta"><span id="o-ct-host" class="ip-dup"></span>' + buyBtn(o) + '<a class="o-doc-btn" href="#terms">Условия ↓</a>' + (o.isin && window.IssuePhone ? '<span class="lh-isin">' + IssuePhone.isin(o.isin, "ISIN") + '</span>' : '') + '<span id="o-sh-host" class="ip-dup"></span></div>' +
       '</div>' + media + '</div></section>';
 
     // ── ЗАЧЕМ: три тезиса рынка с цифрой каждый. Цифры — из презентации партнёра,
@@ -1849,7 +1882,7 @@
     if (phone && window.IssuePhone && (over || solo)) {
       var td = todayOf(o), px = td ? td.price : o.price, nomR = Number(o.nominal) || 1000;
       IssuePhone.show({
-        over: over ? panel : null, close: document.getElementById("close"), title: o.name, isin: o.isin,
+        over: over ? panel : null, close: document.getElementById("close"), list: "На размещении", title: o.name,
         fig: [px != null ? fmtPx(px) + "%" : "", (td ? (td.fresh ? "сегодня" : "на " + td.dm) : "цена") + (px != null ? " · " + Math.round(nomR * px / 100).toLocaleString("ru-RU") + " ₽" : "")],
         contact: { title: o.name, url: location.origin + "/offerings#" + o.id, id: o.id, label: "Обсудить", head: "Обсудить выпуск" },
         share: { url: location.origin + "/p/" + encodeURIComponent(o.id) + ".html", title: o.name, name: o.name },
@@ -1880,14 +1913,13 @@
   if (startId) select(startId, true);  // true — открыть паспорт-оверлей на мобиле
   // Открыли выпуск по ссылке с другой страницы сайта — кнопка возвращает туда
   // (search.js подпишет «← Выпуски» и сделает шаг назад); список — на той странице
-  if (startId) document.getElementById("close").setAttribute("data-back", "{}");
 })();
 </script>
 <script src="chat.js?v=39"></script>
-<script src="search.js?v=14"></script>
-<script src="nav-about.js?v=14"></script>
+<script src="search.js?v=15"></script>
+<script src="header.js?v=1"></script>
 <script src="qualgate.js?v=10"></script>
-<script src="ptr.js?v=3" defer></script>
+<script src="ptr.js?v=4" defer></script>
 <script src="motion.js?v=2" defer></script>
 <script src="ny.js?v=1" defer></script>
 </body>

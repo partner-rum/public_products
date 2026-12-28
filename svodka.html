@@ -15,7 +15,7 @@
 <link rel="canonical" href="https://invest.rumberg.ru/svodka">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
-<link href="brand/brand.css?v=3" rel="stylesheet">
+<link href="brand/brand.css?v=4" rel="stylesheet">
 <script src="metrika.js?v=10" defer></script>
 <!--
   Сводка рынка отдельной страницей (09.10.2026, Руслан: «делай всё» на разбор карточки дня).
@@ -37,13 +37,6 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Onest', system-ui, sans-serif; font-size: 16px; line-height: 1.45; }
   a { color: inherit; text-decoration: none; }
   a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; border-radius: 2px; }
-  .bar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: var(--bg); }
-  .bar-in { max-width: 680px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .brand { display: flex; align-items: center; gap: 8px; min-height: 44px; font-family: Montserrat, sans-serif; font-weight: 500; font-size: 16.9px; }
-  .brand .lg { display: block; width: 110px; height: 28px; background: url(brand/logo.svg) left center / contain no-repeat; }
-  .to { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14.5px; color: var(--mut); }
-  .to:hover { color: var(--ink); }
   main { max-width: 680px; margin: 0 auto; padding: 22px 16px 40px; }
   h1 { margin: 0; font-family: Montserrat, sans-serif; font-weight: 500; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.01em; }
   .wait { margin: 30px 0; font-size: 15px; color: var(--mut); }
@@ -56,7 +49,7 @@
      иначе она растянула бы промежутки между блоками слева. Вкладку «Рынок» на телефоне это не трогает:
      правила стоят здесь, а не в svview.js */
   @media (min-width: 1100px) {
-    .bar-in, main, .foot { max-width: 1120px; padding-left: 32px; padding-right: 32px; }
+    main, .foot { max-width: 1280px; padding-left: 44px; padding-right: 44px; }
     #sv > .sv { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 64px; align-items: start; }
     #sv > .sv > * { grid-column: 1; }
     #sv > .sv > .sv-meta, #sv > .sv > .sv-note, #sv > .sv > .sv-src { grid-column: 1 / -1; }
@@ -67,10 +60,67 @@
 </style>
 </head>
 <body>
-<header class="bar"><div class="bar-in">
-  <a class="brand" href="/" aria-label="Rumberg — на главную витрины"><span class="lg" aria-hidden="true"></span></a>
-  <a class="to" href="/">Витрина продуктов <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-</div></header>
+<header class="nav hd" data-sec="mkt" data-t="Сводка рынка">
+  <div class="nav-in hd-in">
+    <a class="hd-back" href="index.html" hidden><svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M9 1.5 1.8 9 9 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></a>
+    <a class="brand" href="index.html" aria-label="Rumberg Capital — на главную"><span class="brand-name">Rumberg</span></a>
+    <span class="hd-t" aria-hidden="true">Сводка рынка</span>
+    <nav class="hd-nav" id="hd-nav" aria-label="Разделы сайта">
+      <a class="hd-home" href="index.html">Главная</a>
+      <div class="hd-s">
+        <a class="hd-l" href="board.html" data-tab="prod">Продукты</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Продукты»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="board.html" class="m"><b>Все продукты</b><i>Котировки, фильтры и сравнение</i></a>
+          <a href="forecast.html"><b>Прогноз</b><i>Что даст каждый продукт при вашем сценарии</i></a>
+          <a href="risk.html"><b>Карта риска</b><i>Сколько теряет каждый продукт при падении</i></a>
+        </div>
+      </div>
+      <div class="hd-s on">
+        <a class="hd-l" href="svodka.html" data-tab="mkt" aria-current="page">Рынок</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Рынок»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="svodka.html" class="m" aria-current="page"><b>Сводка рынка</b><i>Настроение, индексы, главное за сутки</i></a>
+          <a href="research.html"><b>Утро на рынках</b><i>Разбор дня и продукты под его темы</i></a>
+          <a href="screener.html"><b>Лучшие ставки</b><i>Вклады, фонды и ОФЗ на срок до года</i></a>
+          <a href="digest.html"><b>Дайджест</b><i>Инвестидеи выпуска с графиками</i></a>
+          <a href="ideas.html"><b>Разборы</b><i>Компании и темы подробно</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="offerings.html" data-tab="iss">Выпуски</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Выпуски»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="offerings.html" class="m"><b>На размещении</b><i>Можно купить сейчас</i></a>
+          <a href="placements.html"><b>Размещённые</b><i>Уже в обращении: котировка и документы</i></a>
+          <a href="calendar.html"><b>Календарь</b><i>Погашения и другие даты выпусков</i></a>
+          <a href="trade.html"><b>Как купить</b><i>Заявка брокеру: биржа и ОТС с ЦК</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="about.html">Библиотека</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Библиотека»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="about.html" class="m"><b>Как устроены продукты</b><i>Формула, график и риск каждого типа</i></a>
+          <a href="map.html"><b>Карта продуктов</b><i>Все типы рынка с формулами выплат</i></a>
+          <a href="lib-market.html"><b>Рынок в цифрах</b><i>Объёмы и эмитенты структурных облигаций</i></a>
+        </div>
+      </div>
+      <div class="hd-s">
+        <a class="hd-l" href="partners.html">Сотрудничество</a><button class="hd-x" type="button" aria-expanded="false" aria-label="Страницы раздела «Сотрудничество»"><svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2 5 5.2 9 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="hd-d">
+          <a href="partners.html" class="m"><b>Институтам и агентам</b><i>Условия и как проходит сделка</i></a>
+          <a href="guide.html"><b>Путеводитель агента</b><i>Шесть разговоров с клиентом</i></a>
+          <a href="company.html"><b>О компании</b><i>Юрлица, контакты, выступления</i></a>
+          <a href="events.html"><b>События</b><i>Встречи и записи</i></a>
+          <a href="https://t.me/+NHbVOoUI5IBkN2Uy" target="_blank" rel="noopener"><b>Telegram-группа&nbsp;<svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.46 10.54 L10.54 3.46 M4.88 3.46 H10.54 V9.12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b><i>Новости и новые выпуски</i></a>
+          <a class="p" href="me.html"><b>Кабинет партнёра</b></a>
+        </div>
+      </div>
+    </nav>
+    <div class="hd-r">
+      <button class="hd-ic sf-btn" type="button" aria-label="Поиск: продукт, тикер, ISIN" aria-expanded="false" title="Поиск ( / )"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <a class="hd-me" href="me.html" aria-label="Личный кабинет партнёра"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M5 19.6c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Кабинет</span></a>
+      <button class="hd-ic hd-m" type="button" aria-label="Меню" aria-expanded="false" aria-controls="hd-nav"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="a" d="M2 5h14M2 9h14M2 13h14"/><path class="b" d="M4 4l10 10M14 4L4 14"/></svg></button>
+    </div>
+  </div>
+</header>
 <main id="main">
   <h1 class="pg-h">Сводка рынка</h1>
   <div id="sv"><p class="wait">Загружаю сводку…</p></div>
@@ -108,7 +158,9 @@
   });
 })();
 </script>
-<script src="ptr.js?v=3" defer></script>
+<script src="header.js?v=1"></script>
+<script src="search.js?v=15"></script>
+<script src="ptr.js?v=4" defer></script>
 <script src="motion.js?v=2" defer></script>
 </body>
 </html>
