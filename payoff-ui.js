@@ -151,6 +151,45 @@
     return out.replace('stroke-width="2.5" stroke-linejoin', 'stroke-width="2.8" stroke-linejoin');
   }
 
+  // ── Автоколл: возврат номинала и купон — две разные величины ───────────────
+  // Раньше расчёт показывал только тело, и при купоне 20% в строке «результат» стоял
+  // «0 ₽». Купон платится по датам наблюдения, номинал — один раз на погашении, поэтому
+  // одной цифрой «результат» здесь быть не может: сколько будет купонов, заранее
+  // неизвестно. Показываем обе величины на выбранном уровне и условие каждой.
+  var AC_PER = { 12: "за месяц", 4: "за квартал", 2: "за полгода", 1: "за год" };
+  var AC_EACH = { 12: "каждый месяц", 4: "каждый квартал", 2: "раз в полгода", 1: "раз в год" };
+  function times(n) { var a = n % 10, b = n % 100; return a >= 2 && a <= 4 && (b < 12 || b > 14) ? "раза" : "раз"; }
+  function acTerms(r) {
+    var pr = r.protectionPct || 65, pa = r.couponPa != null ? r.couponPa : (r.quote || 0), per = r.obsPerYear || 4;
+    return { prot: pr, cb: r.couponBarrier || pr, call: r.callBarrier || 120, pa: pa, per: per,
+      n: Math.max(1, Math.round(per * (S.tenorYears(r) || 3))), nc: r.nonCall || 0, word: AC_PER[per] || "за период" };
+  }
+  function autocall(r, nominal, amount, m) {
+    var A = acTerms(r), L = 100 + m, wo = S.basketOf(r).on, f = S.fmtSmart;
+    var W = wo ? "худшая бумага" : S.esc(String(r.underlying || "актив").replace(/\s*\([^)]*\)\s*$/, ""));
+    var rub = function (v) { return S.fmtInt(Math.round(Math.abs(v))) + " ₽"; };
+    var one = nominal * A.pa / A.per / 100;
+    var at = function (mv) { return { back: nominal * S.calc.pct(r, mv) / 100, cpn: 100 + mv >= A.cb ? one : 0 }; };
+    var now = at(m), full = L >= A.prot, line;
+    if (L >= A.call) line = "От " + f(A.call) + "% " + (wo ? "по всем бумагам " : "") + "выпуск гасится досрочно: номинал и купон " + A.word + "." +
+      (A.nc ? " Это возможно " + (A.nc === 1 ? "со " : "с ") + (A.nc + 1) + "-й даты наблюдения." : "");
+    else if (now.cpn && full) line = "Купон платится " + (AC_EACH[A.per] || "на датах наблюдения") + ", если " + W + " не ниже " + f(A.cb) + "% от старта: до " + A.n + " " + times(A.n) + " за " + S.esc(r.tenor || "срок") +
+      ", всего не больше <b>" + rub(one * A.n) + "</b>. Погасят досрочно — меньше.";
+    else if (full) line = "Ниже " + f(A.cb) + "% купон " + A.word + " не платится" + (r.memory === true ? " и ждёт даты, где условие выполнено" : "") +
+      ". Номинал вернётся, если на погашении " + W + " не ниже " + f(A.prot) + "%.";
+    else line = "Ниже " + f(A.prot) + "% на погашении возвращается " + f(L) + "% номинала — столько осталось от цены " + (wo ? "худшей бумаги" : "актива") + ". Это <b class=\"alt-dn\">−" + rub(amount - now.back) +
+      "</b> к вложенному. Купоны, выплаченные раньше, остаются у вас.";
+    // Второй сценарий — по другую сторону защиты
+    var m2 = full ? Math.max(A.prot - 110, S.calc.move(r).min) : Math.max(0, A.cb - 100), b = at(m2);
+    var alt = "А если " + W + " " + (m2 === 0 ? "на уровне старта" : (m2 < 0 ? "−" : "+") + Math.abs(m2) + "%") + ": вернётся <b" + (b.back < amount - 1 ? " class=\"alt-dn\"" : "") + ">" + rub(b.back) + "</b>, " +
+      (b.cpn ? "купон " + A.word + " <b class=\"alt-up\">+" + rub(b.cpn) + "</b>" : "купон не платится");
+    var d = amount - nominal;
+    var note = Math.abs(d) < 1 ? "Вложение = номинал " + rub(nominal) + "."
+      : "Номинал " + rub(nominal) + " по цене " + S.fmt2(entryPct(r)) + "%: на погашении он на " + rub(d) + (d > 0 ? " меньше" : " больше") + " вложенного.";
+    return { back: now.back, cpn: now.cpn, loss: !full, word: A.word, alt: "<div>" + line + "</div><div>" + alt + "</div>",
+      note: note + " Купон проверяют на каждую дату наблюдения, возврат номинала — один раз, на погашении." };
+  }
+
   // ── Ведение точки по графику ───────────────────────────────────────────────
   // opt.input — ползунок калькулятора (#calc-move): точка и расчёт под графиком
   // двигаются вместе, источник один. opt.desk — компьютер: точка идёт за мышью
@@ -177,7 +216,10 @@
       var k = el.clientWidth / g.W, v = S.calc.pct(r, m), px = g.x(100 + m) * k, py = g.y(v) * k;
       line.style.left = px + "px"; line.style.top = g.T * k + "px"; line.style.height = (g.H - g.T - g.B) * k + "px";
       dot.style.left = px + "px"; dot.style.top = py + "px";
-      tip.textContent = (m >= 0 ? "+" : "−") + Math.abs(m) + "% → " + S.fmtSmart(Math.round(v * 10) / 10) + "% ном.";
+      // Автоколл: на графике только номинал, а купон — вторая часть выплаты; без слова
+      // «купон» подсказка «100% ном.» читалась как «дохода нет»
+      var ac = r.type === "autocall" ? acTerms(r) : null, cp = ac && 100 + m >= ac.cb;
+      tip.textContent = (m >= 0 ? "+" : "−") + Math.abs(m) + "% → " + S.fmtSmart(Math.round(v * 10) / 10) + "%" + (cp ? " + купон" : ac && 100 + m >= ac.prot ? ", без купона" : " ном.");
       var w = tip.offsetWidth, cw = el.clientWidth;
       tip.style.left = Math.max(w / 2 + 2, Math.min(cw - w / 2 - 2, px)) + "px";
       // подпись над точкой, пока есть место до opt.tipTop (в единицах кадра; по умолчанию чуть ниже верха поля)
@@ -191,7 +233,7 @@
         var near = /^б\/у/.test(t.textContent) && Math.abs(cx - px) < 44 && Math.abs(cy - py) < 28;
         t.style.opacity = under ? ".1" : near ? ".22" : "";
       });
-      ov.dataset.st = v > E + 0.005 ? "up" : v < E - 0.005 ? "dn" : "";
+      ov.dataset.st = v > E + 0.005 || (cp && v > E - 0.005) ? "up" : v < E - 0.005 ? "dn" : "";
       if (desk) {
         el.setAttribute("aria-valuenow", String(m));
         el.setAttribute("aria-valuetext", "Ход актива " + tip.textContent);
@@ -360,5 +402,5 @@
   document.head.appendChild(st);
 
   window.PayoffUI = { FAMC: FAMC, glyph: glyph, glyphFn: glyphFn, typeGlyph: typeGlyph, entry: entry, fromRub: fromRub,
-    hero: hero, geo: geo, zones: zones, scrub: scrub, unscrub: unscrub, FC: FC, assetKey: assetKey, peers: peers, forecastUrl: forecastUrl };
+    hero: hero, autocall: autocall, geo: geo, zones: zones, scrub: scrub, unscrub: unscrub, FC: FC, assetKey: assetKey, peers: peers, forecastUrl: forecastUrl };
 })();

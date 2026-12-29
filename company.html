@@ -57,6 +57,7 @@
   .lead { margin: 0 0 8px; font-size: 15.5px; line-height: 1.65; color: var(--hushed); max-width: 620px; }
   .lead b { color: var(--ink); font-weight: 600; }
 
+  .cap[id] { scroll-margin-top: calc(var(--hd-h, 62px) + 20px); }
   .cap { margin: 34px 0 10px; font-family: Onest, system-ui, sans-serif; font-size: 11px; letter-spacing: normal; text-transform: none; color: var(--faint); display: flex; align-items: center; gap: 8px; }
   .cap::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--solar); }
 
@@ -643,7 +644,11 @@
   <p class="ci-sub" style="margin-bottom:4px">Эфиры и публикации, где нас позвали говорить о рынке. Rutube и YouTube — одна и та же запись, выбирайте, что открывается.</p>
   <div id="talklist"></div>
 
-  <div class="cap">Юридические лица</div>
+  <div class="cap" id="entities">Юридические лица</div>
+  <div class="entity">
+    <div class="n">ООО «СФО Румберг Структурные Продукты»</div>
+    <div class="d">Эмитент структурных облигаций: выпускает их и платит по ним купоны и погашение.</div>
+  </div>
   <div class="entity">
     <div class="n">ООО «Румберг Капитал»</div>
     <div class="d">В реестре аккредитованных управляющих компаний Банка России с 05.09.2022.</div>
