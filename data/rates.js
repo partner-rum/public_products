@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-28 19:32",
+  "updated": "2026-12-29 10:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,49 +50,49 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.93,
+      "price": 14.932,
       "ter": 0.2,
       "rate": 13.52
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.84,
+      "price": 138.02,
       "ter": 0.2,
       "rate": 13.52
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
-      "price": 2.1684,
+      "price": 2.1692,
       "ter": 0.29,
       "rate": 13.43
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.171,
+      "price": 20.1775,
       "ter": 0.3,
       "rate": 13.42
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 162.959,
+      "price": 163.019,
       "ter": 0.3,
       "rate": 13.42
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 184.5,
+      "price": 184.54,
       "ter": 0.69,
       "rate": 13.03
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 170.44,
+      "price": 170.52,
       "ter": 1.15,
       "rate": 12.57
     }
@@ -103,14 +103,14 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.1,
-      "rate": 12.18
+      "rate": 12.29
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.77,
-      "rate": 13.19
+      "rate": 13.64
     },
     {
       "id": "SU26212RMFS9",
@@ -123,8 +123,8 @@ window.RATES = {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
-      "years": 1.39,
-      "rate": 14.95
+      "years": 1.38,
+      "rate": 14.83
     }
   ],
   "deposits": [
@@ -577,6 +577,22 @@ window.RATES = {
       "feature": null
     },
     {
+      "bank": "ДОМ.РФ Банк",
+      "name": "Мой дом (% в конце срока)",
+      "rate": 14.8,
+      "kind": "deposit",
+      "termMonths": 4,
+      "daysFrom": 61,
+      "daysTo": 1100,
+      "minAmount": 1500000,
+      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_v_konce_sroka",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
       "bank": "Т-Банк",
       "name": "СмартВклад",
       "rate": 14.7,
@@ -606,22 +622,6 @@ window.RATES = {
       "floating": false,
       "refill": false,
       "capitalization": true,
-      "feature": null
-    },
-    {
-      "bank": "ДОМ.РФ Банк",
-      "name": "Мой дом (% в конце срока)",
-      "rate": 14.5,
-      "kind": "deposit",
-      "termMonths": 4,
-      "daysFrom": 61,
-      "daysTo": 1100,
-      "minAmount": 1500000,
-      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_v_konce_sroka",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": false,
       "feature": null
     },
     {
@@ -655,6 +655,22 @@ window.RATES = {
       "refill": false,
       "capitalization": false,
       "feature": "Для новых накоплений"
+    },
+    {
+      "bank": "ДОМ.РФ Банк",
+      "name": "Мой дом (% ежемесячно)",
+      "rate": 14.4,
+      "kind": "deposit",
+      "termMonths": 4,
+      "daysFrom": 61,
+      "daysTo": 1100,
+      "minAmount": 1500000,
+      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_ezhemesyachno",
+      "promo": false,
+      "floating": false,
+      "refill": false,
+      "capitalization": true,
+      "feature": null
     },
     {
       "bank": "ВБРР",
@@ -766,22 +782,6 @@ window.RATES = {
       "floating": false,
       "refill": false,
       "capitalization": false,
-      "feature": null
-    },
-    {
-      "bank": "ДОМ.РФ Банк",
-      "name": "Мой дом (% ежемесячно)",
-      "rate": 14.1,
-      "kind": "deposit",
-      "termMonths": 4,
-      "daysFrom": 61,
-      "daysTo": 1100,
-      "minAmount": 1500000,
-      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_ezhemesyachno",
-      "promo": false,
-      "floating": false,
-      "refill": false,
-      "capitalization": true,
       "feature": null
     },
     {
