@@ -10,6 +10,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Лови купоны — Rumberg</title>
 <meta name="robots" content="noindex, follow">
+<meta name="description" content="Игра на минуту: ловите купоны подряд, уходите от красных свечей. Купоны в игре понарошку.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rumberg">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Лови купоны — сможете больше?">
+<meta property="og:description" content="Игра на минуту: ловите купоны подряд, уходите от красных свечей. Купоны в игре понарошку.">
+<meta property="og:url" content="https://invest.rumberg.ru/game.html">
+<meta property="og:image" content="https://invest.rumberg.ru/og-game.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Лови купоны — игра Rumberg Capital">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#191A2F">
 <link href="fonts/fonts.css?v=2" rel="stylesheet">
 <link href="brand/brand.css?v=5" rel="stylesheet">
@@ -23,7 +35,15 @@
   Одна страница на canvas, без библиотек и сервера. Рекорд — localStorage.so_game_best.
   Без гейта квалинвестора (ни продуктов, ни котировок) и без ptr.js (жест «потянуть вниз»
   спорил бы с управлением). Счёт — очки, а не деньги: «купоны понарошку» сказано на экранах.
-  Цели Метрики: game_start, game_over (в интерфейсе Метрики не заведены).
+  Цели Метрики: game_start, game_over, game_challenge (в интерфейсе Метрики не заведены).
+  Вторая версия (29.12.2026, выбор Руслана по разбору чужих игр):
+   • серия: каждые STEP купонов подряд поднимают множитель до ×4, пропущенный купон или свеча — с нуля;
+   • усилители — наши продукты: бустер (очки ×2, свеча бьёт как обычно), автоколл (собирает все купоны
+     на экране и убирает свечи); щит «защита капитала» был и раньше;
+   • вызов: game.html?c=<счёт>&ref=<метка> — у получателя полоса до чужого счёта. Счёт в адресе можно
+     подделать, призов нет, поэтому не защищаем;
+   • конец раунда называет, сколько не хватило до соперника, рекорда или медали (пороги — MED).
+  Счёт с множителем в разы больше прежнего, поэтому старый рекорд один раз сбрасывается (so_game_v).
   Между уровнями (14.11.2026, Руслан: «между уровнями — какую-то новость или что за продукты сегодня,
   короткий месседж»): волна дочищается, игра встаёт, карточка — продукт дня, новость утреннего обзора
   или выпуск на размещении, по очереди; «Дальше» — следующий уровень. Данные — те же файлы, что у
@@ -63,9 +83,24 @@
   .pause { position: absolute; right: 6px; top: 4px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--mut);
     display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
   .pause:hover { color: var(--ink); }
-  .lvl { position: absolute; left: 50%; top: 13px; transform: translateX(-50%); font-size: 13px; color: var(--mut); white-space: nowrap; pointer-events: none; }
-  .lvl.up { animation: bump .4s ease-out; }
-  .hud-off .lives, .hud-off .pause, .hud-off .lvl { visibility: hidden; }
+  /* по центру — множитель серии, под ним уровень */
+  .mid { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); text-align: center; white-space: nowrap; pointer-events: none; }
+  .mid b { display: block; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 24px; line-height: 28px; color: var(--mut); }
+  .mid b.on { color: var(--uph); }
+  .mid b.up { animation: tier .45s cubic-bezier(.16,1,.3,1); }
+  .mid b.lost { animation: lostm .4s ease-out; }
+  @keyframes tier { 30% { transform: scale(1.5); } }
+  @keyframes lostm { 30% { color: var(--dn); transform: scale(.8); } }
+  .mb { display: block; width: 64px; height: 3px; margin: 2px auto 4px; background: rgba(255,255,255,.14); }
+  .mb i { display: block; height: 100%; width: 100%; background: var(--uph); transform: scaleX(0); transform-origin: left; transition: transform .12s linear; }
+  .lvl { display: block; font-size: 13px; line-height: 1.3; color: var(--mut); }
+  /* полоса до цели: соперник или свой рекорд */
+  .goalbar { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(255,255,255,.12); pointer-events: none; z-index: 3; }
+  .goalbar i { display: block; height: 100%; background: var(--uph); transform: scaleX(0); transform-origin: left; transition: transform .2s ease-out; }
+  .goalbar.done i { background: var(--ink); }
+  .goalbar[hidden] { display: none; }
+  .hud-off .lives, .hud-off .pause, .hud-off .mid { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { .mid b.up, .mid b.lost, .score b.bump, .lives svg.hit { animation: none; } }
 
   .ov { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; padding: 20px 16px;
     background: rgba(25,26,47,.84); overflow-y: auto; }
@@ -74,13 +109,15 @@
   .kick { font-size: 13px; color: var(--mut); }
   h1, h2 { margin: 0; font-family: Montserrat, sans-serif; font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; }
   h1 { font-size: 30px; }
-  h2 { font-size: 24px; margin-top: 4px; }
+  h2 { font-size: 24px; margin-top: 4px; text-wrap: balance; }
   .lead { margin: 10px 0 0; font-size: 15px; color: var(--mut); }
-  .leg { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
-  .leg li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; font-size: 14.5px; }
+  .big-lead { font-size: 18px; line-height: 1.35; color: var(--ink); }
+  .leg { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  .leg li { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 14px; line-height: 1.25; }
   .leg svg { width: 30px; height: 30px; display: block; }
-  .leg em { font-style: normal; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 14px; white-space: nowrap; }
-  .leg .p { color: var(--uph); } .leg .m { color: var(--dn); } .leg .s { color: #7FA6EE; }
+  .leg em { display: block; font-style: normal; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 13px; }
+  .leg .p { color: var(--uph); } .leg .m { color: var(--dn); } .leg .s { color: #7FA6EE; } .leg .w { color: var(--ink); } .leg .a { color: #6FC4BB; }
+  .how { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14.5px; }
   .best { margin: 16px 0 0; font-size: 14px; color: var(--mut); }
   .best b { color: var(--ink); font-weight: 600; }
   .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 16px; padding: 0 18px;
@@ -93,8 +130,28 @@
   .big { margin: 14px 0 0; display: flex; align-items: baseline; gap: 10px; }
   .big b { font-family: Montserrat, sans-serif; font-weight: 600; font-size: 56px; line-height: 1; color: var(--uph); }
   .big span { font-size: 17px; color: var(--mut); }
-  .rec { margin: 8px 0 0; font-size: 15px; color: var(--mut); }
-  .rec.new { color: var(--orh); font-weight: 600; }
+  .rec { margin: 14px 0 0; font-size: 14px; color: var(--mut); }
+  /* медали: четыре отметки на одной линии */
+  .med { position: relative; height: 40px; margin: 18px 6px 0; }
+  .med .ln, .med .fl { position: absolute; left: 0; right: 0; top: 10px; height: 4px; background: rgba(255,255,255,.12); }
+  .med .fl { background: var(--up); transform-origin: left; }
+  .med span { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; line-height: 1; color: var(--mut); text-align: center; }
+  .med span::before { content: ""; display: block; box-sizing: border-box; width: 24px; height: 24px; margin: 0 auto 5px; border-radius: 50%; border: 3px solid var(--card); background: #565A74; }
+  .med span.on { color: var(--ink); }
+  .med span.on::before { background: var(--c); }
+  .med span:last-of-type { transform: translateX(-86%); }
+  .med span:last-of-type::before { margin-right: 0; }
+  .said { margin: 10px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--mut); -webkit-user-select: text; user-select: text; overflow-wrap: anywhere; }
+  .said:empty { display: none; }
+  /* что поймали: усилители — это продукты */
+  .got { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .got h3 { margin: 0 0 2px; font-size: 13px; font-weight: 500; color: var(--mut); }
+  .got a { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .got a:last-of-type { border-bottom: 0; }
+  .got svg.ic { width: 30px; height: 30px; display: block; }
+  .got b { display: block; font-size: 14.5px; font-weight: 500; line-height: 1.3; }
+  .got small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--mut); }
+  .got .ar { color: var(--mut); }
   /* пауза между уровнями */
   .brk .msg { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
   .mk { font-size: 13px; font-weight: 600; color: var(--uph); }
@@ -120,39 +177,47 @@
   @media (max-width: 340px) {
     h1 { font-size: 26px; }
     .card { padding: 20px 16px 16px; }
-    .leg li { font-size: 14px; gap: 8px; }
+    .leg { gap: 10px 8px; margin-top: 14px; }
+    .leg li { font-size: 13px; gap: 8px; grid-template-columns: 26px minmax(0, 1fr); }
+    .leg svg { width: 26px; height: 26px; }
+    .how { margin-top: 12px; padding-top: 10px; font-size: 13.5px; }
+    .score { gap: 6px; } .score span { font-size: 12px; }
   }
 </style>
 </head>
 <body>
 <header class="bar"><div class="bar-in">
   <a class="brand" href="/" aria-label="Rumberg — на главную витрины"><span class="brand-name">Rumberg</span></a>
-  <div class="score" aria-label="Счёт"><span>Купоны</span><b id="score">0</b></div>
+  <div class="score"><span id="goal">Очки</span><b id="score" aria-label="Счёт">0</b></div>
 </div></header>
 
 <main class="stage hud-off" id="stage">
   <div class="field" id="field"><canvas id="cv" role="img" aria-label="Игровое поле: звезда ловит падающие купоны"></canvas></div>
 
   <div class="lives" id="lives" aria-label="Щиты: 3 из 3"></div>
-  <div class="lvl" id="lvl">Уровень 1</div>
+  <div class="goalbar" id="goalbar" hidden><i></i></div>
+  <div class="mid"><b id="mult" aria-label="Множитель серии">×1</b><span class="mb"><i id="mbar"></i></span><span class="lvl" id="lvl">Уровень 1</span></div>
   <button class="pause" id="pause" type="button" aria-label="Пауза">
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3.2" height="12" fill="currentColor"/><rect x="10.8" y="3" width="3.2" height="12" fill="currentColor"/></svg>
   </button>
 
   <section class="ov" id="ov-start" role="dialog" aria-labelledby="t-start">
     <div class="card">
-      <div class="kick">Игра на минуту</div>
+      <div class="kick" id="start-k">Игра на минуту</div>
       <h1 id="t-start">Лови купоны</h1>
       <p class="lead" id="lead">Водите пальцем внизу экрана, звезда поедет следом. Ловите купоны и уходите от красных свечей.</p>
       <ul class="leg">
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#55C08A"/><circle cx="15" cy="15" r="8.6" fill="none" stroke="rgba(25,26,47,.3)" stroke-width="1.6"/><text x="15" y="19.6" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="12.5" fill="#191A2F">%</text></svg><span>Купон</span><em class="p">+1</em></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="#74D0A2" stroke-width="1.4" opacity=".7"/><circle cx="15" cy="15" r="11.5" fill="#74D0A2"/><text x="15" y="19.2" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="11" fill="#191A2F">×3</text></svg><span>Крупный купон</span><em class="p">+3</em></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><line x1="15" y1="2" x2="15" y2="28" stroke="#E0705A" stroke-width="2"/><rect x="10" y="7" width="10" height="16" fill="#E0705A"/></svg><span>Свеча-просадка</span><em class="m">−1 щит</em></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2.5 L26 6.5 V14 C26 20.5 21.5 25 15 28 C8.5 25 4 20.5 4 14 V6.5 Z" fill="#4F86E6"/><text x="15" y="18.4" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="7.6" fill="#F2F3F7">100%</text></svg><span>Защита капитала</span><em class="s">+1 щит</em></li>
+        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#55C08A"/><circle cx="15" cy="15" r="8.6" fill="none" stroke="rgba(25,26,47,.3)" stroke-width="1.6"/><text x="15" y="19.6" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="12" fill="#191A2F">%</text></svg><span>Купон<em class="p">+1</em></span></li>
+        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="none" stroke="#74D0A2" stroke-width="1.4" opacity=".7"/><circle cx="15" cy="15" r="11.5" fill="#74D0A2"/><text x="15" y="19.2" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="11.5" fill="#191A2F">+3</text></svg><span>Крупный<em class="p">+3</em></span></li>
+        <li><svg viewBox="0 0 30 30" aria-hidden="true"><line x1="15" y1="2" x2="15" y2="28" stroke="#E0705A" stroke-width="2"/><rect x="10" y="7" width="10" height="16" fill="#E0705A"/></svg><span>Свеча<em class="m">−1 щит</em></span></li>
+        <li><svg class="ic" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2.5 L26 6.5 V14 C26 20.5 21.5 25 15 28 C8.5 25 4 20.5 4 14 V6.5 Z" fill="#4F86E6"/><text x="15" y="18.4" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="8" fill="#F2F3F7">100%</text></svg><span>Защита капитала<em class="s">+1 щит</em></span></li>
+        <li><svg class="ic" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 1 29 15 15 29 1 15Z" fill="#F2F3F7"/><text x="15" y="19.2" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="11.5" fill="#191A2F">×2</text></svg><span>Бустер<em class="w">очки ×2</em></span></li>
+        <li><svg class="ic" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 4h24v23H3z" fill="#46A9A0"/><path d="M3 4h24v6H3z" fill="#2F7C75"/><path d="m9.5 18.5 4 4 7.5-8" fill="none" stroke="#F2F3F7" stroke-width="2.8"/></svg><span>Автоколл<em class="a">всё поле</em></span></li>
       </ul>
+      <p class="how">Ловите купоны подряд: каждые восемь повышают множитель, до ×4. Пропустили купон — серия с нуля.</p>
       <p class="best" id="best-start" hidden></p>
       <button class="btn" id="play" type="button">Играть</button>
-      <p class="note">У звезды три щита. Каждые 15 секунд — новый уровень: быстрее, больше свечей, звезда выше. Купоны в игре понарошку.</p>
+      <p class="note">У звезды три щита. Каждые 15 секунд быстрее, а звезда выше. Купоны в игре понарошку.</p>
     </div>
   </section>
 
@@ -160,11 +225,15 @@
     <div class="card">
       <div class="kick" id="end-k">Щиты закончились</div>
       <h2 id="t-end">Раунд окончен</h2>
-      <div class="big"><b id="end-n">0</b><span id="end-w">купонов</span></div>
+      <div class="big"><b id="end-n">0</b><span id="end-w">очков</span></div>
+      <div class="med" id="med"></div>
       <p class="rec" id="end-rec"></p>
       <button class="btn" id="again" type="button">Ещё раз</button>
-      <a class="btn ghost" id="to-prod" href="board.html">Смотреть продукты</a>
+      <button class="btn ghost" id="chal" type="button">Бросить вызов</button>
+      <p class="said" id="said" role="status"></p>
+      <div class="got" id="end-got" hidden></div>
       <div class="seen" id="end-seen" hidden></div>
+      <a class="btn ghost" id="to-prod" href="board.html">Смотреть продукты</a>
       <p class="note">Купоны в игре понарошку. Настоящие условия выплат — в карточке каждого продукта.</p>
     </div>
   </section>
@@ -208,6 +277,14 @@
   var REDUCED = mm("(prefers-reduced-motion: reduce)");
   var COARSE = mm("(pointer: coarse)");
   var MAXL = 3, BEST_KEY = "so_game_best";
+  // Серия: каждые STEP пойманных подряд поднимают множитель на единицу, до MAXM
+  var STEP = 8, MAXM = 4, BOOST_SEC = 8;
+  // Медали: пороги подобраны прогонами бота (29.12.2026), пересчитать по живым раундам
+  var MED = [[100, "бронза", "бронзы", "#B77B52"], [250, "серебро", "серебра", "#B9BECB"], [450, "золото", "золота", "#D9A441"], [700, "платина", "платины", "#E3ECF7"]];
+  // Вызов: game.html?c=<счёт соперника>
+  var RIV = (function () { var m = /[?&]c=(\d{1,5})(?=&|$)/.exec(location.search); return m ? parseInt(m[1], 10) : 0; })();
+  // Счёт второй версии с множителем в разы больше: рекорд, набранный по старым правилам, сбрасываем один раз
+  try { if (localStorage.getItem("so_game_v") !== "2") { localStorage.removeItem(BEST_KEY); localStorage.setItem("so_game_v", "2"); } } catch (e) {}
 
   var W = 0, H = 0, DPR = 1, S = 1, placed = false;
   var state = "start";            // start | play | clear (волна дочищается) | brk (пауза между уровнями) | pause | dying | over
@@ -216,6 +293,8 @@
   var hurtT = 0, shakeT = 0, flashT = 0, pulse = 0, dieT = 0;
   var curLvl = 1, banner = null, gridPos = 0;
   var MSG = null, msgI = 0, shown = [], brk = null, clearT = 0;
+  var run = 0, bestRun = 0, caught = 0, boost = 0, upAt = 9, lastUp = "", got = [], ring = null, passed = false;
+  var coinAt = null;                       // последний купон: где и когда окажется у звезды — следующий обязан быть достижим
   var P = { x: 0, tx: 0, y: 0, r: 22 };
   var keys = { l: 0, r: 0 };
 
@@ -230,6 +309,8 @@
     return many;
   }
   var coupons = function (n) { return plural(n, "купон", "купона", "купонов"); };
+  var points = function (n) { return plural(n, "очко", "очка", "очков"); };
+  var num = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); };
 
   // ---------- размеры поля ----------
   function resize() {
@@ -291,16 +372,26 @@
   // Свечи одного залпа ставятся не ближе четверти поля друг от друга — между ними всегда есть
   // проход шире звезды; остальное просто не падает прямо под прошлым предметом.
   function drop(kind, taken, attract) {
-    var r = (kind === "big" ? 20 : kind === "shield" ? 22 : kind === "candle" ? 14 : 15) * S;
+    var r = (kind === "big" ? 20 : kind === "shield" || kind === "boost" || kind === "auto" ? 22 : kind === "candle" ? 14 : 15) * S;
     var m = r + 10, x, tries = 0;
     var bad = function (x) {
       if (taken && taken.length) { for (var j = 0; j < taken.length; j++) if (Math.abs(taken[j] - x) < W * 0.26) return true; return false; }
       return lastX >= 0 && Math.abs(x - lastX) < W * 0.14;
     };
     do { x = m + Math.random() * (W - 2 * m); } while (bad(x) && ++tries < 12);
-    lastX = x;
     var ft = attract ? 6 : fallTime() * (kind === "candle" ? 0.88 : 1) * (0.92 + Math.random() * 0.16);
-    items.push({ k: kind, x: x, y: -r * 2, r: r, vy: (P.y0 + r * 2) / (ft * 0.83), ph: Math.random() * 6.283, spin: 3 + Math.random() * 3 });
+    var vy = (P.y0 + r * 2) / (ft * 0.83);
+    // Купон ставим туда, куда успеть можно: пропуск обнуляет серию, и невозможный купон был бы нечестным
+    if (!attract && (kind === "coin" || kind === "big")) {
+      var at = clock + (P.y + r * 2) / vy;
+      if (coinAt) {
+        var reach = 560 * S * Math.max(0.12, at - coinAt.t), d = x - coinAt.x;
+        if (Math.abs(d) > reach) x = Math.max(m, Math.min(W - m, coinAt.x + (d < 0 ? -reach : reach)));
+      }
+      coinAt = { x: x, t: at };
+    }
+    lastX = x;
+    items.push({ k: kind, x: x, y: -r * 2, r: r, vy: vy, ph: Math.random() * 6.283, spin: 3 + Math.random() * 3 });
     return x;
   }
 
@@ -313,7 +404,7 @@
   function take(it) {
     if (it.k === "candle") {
       if (hurtT > 0) return false;          // только что задело — свеча пролетает сквозь
-      lives--; hurtT = 1; shakeT = 0.32; flashT = 1;
+      lives--; hurtT = 1; shakeT = 0.32; flashT = 1; breakRun();
       pop(it.x, it.y, "−1 щит", C.dn);
       if (navigator.vibrate) { try { navigator.vibrate(45); } catch (e) {} }
       livesHud(true);
@@ -321,17 +412,52 @@
       return true;
     }
     if (it.k === "shield") {
+      gotIt("shield");
       if (lives < MAXL) { lives++; pop(it.x, it.y, "+1 щит", "#7FA6EE"); livesHud(false); }
-      else { score += 3; pop(it.x, it.y, "+3", C.uph); scoreHud(); }
-    } else {
-      var v = it.k === "big" ? 3 : 1;
-      score += v; pop(it.x, it.y, "+" + v, C.uph); scoreHud();
-    }
+      else add(3, it.x, it.y);
+    } else if (it.k === "boost") {
+      gotIt("boost"); boost = BOOST_SEC; toast(P.y - 70 * S, "Бустер: очки ×2", C.ink);
+    } else if (it.k === "auto") {
+      gotIt("auto"); ring = { r: 0, y: P.y, x: P.x };       // сам сбор — после обхода предметов, см. autocall()
+    } else coin(it);
     pulse = 1;
     return true;
   }
 
+  // ---------- серия ----------
+  function mult() { return Math.min(MAXM, 1 + Math.floor(run / STEP)); }
+  function add(n, x, y) {
+    var v = n * mult() * (boost > 0 ? 2 : 1);
+    score += v; pop(x, y, "+" + v, C.uph); scoreHud(); goalHud();
+  }
+  function coin(it) {
+    var was = mult();
+    run++; caught++; if (run > bestRun) bestRun = run;
+    add(it.k === "big" ? 3 : 1, it.x, it.y);
+    multHud(mult() > was ? "up" : "");
+  }
+  function breakRun() {
+    if (!run) return;
+    var big = run >= STEP;
+    run = 0; multHud(big ? "lost" : "");
+    if (big) toast(P.y - 70 * S, "Серия прервана", "#B1B3C4");
+  }
+  function gotIt(k) { if (got.indexOf(k) < 0) got.push(k); }
+  // Автоколл: досрочное погашение — купоны на экране ваши, свечи уходят, короткая передышка
+  function autocall() {
+    var n = 0;
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      if ((it.k === "coin" || it.k === "big") && !it.miss) { coin(it); n++; items.splice(i, 1); }
+      else if (it.k === "candle") items.splice(i, 1);
+    }
+    spawnIn = Math.max(spawnIn, 0.7); coinAt = null;
+    toast(H * 0.34, n ? "Автоколл: собрано " + n : "Автоколл: свечи убраны", "#8FD6CE");
+  }
+
   function pop(x, y, txt, col) { pops.push({ x: x, y: y, txt: txt, col: col, life: 0.9 }); }
+  // Сообщение словами: на своей подложке и поверх «+1», иначе они ложатся друг на друга
+  function toast(y, txt, col) { pops = pops.filter(function (p) { return !p.msg; }); pops.push({ x: W / 2, y: y, txt: txt, col: col, life: 1.2, msg: true }); }
 
   // ---------- между уровнями: продукт дня, новость утра, выпуск на размещении ----------
   function todayMsk() { return new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); }
@@ -444,6 +570,11 @@
       if (play) {
         spawnIn -= dt;
         if (spawnIn <= 0) { spawn(false); spawnIn = every() * (0.8 + Math.random() * 0.4); }
+        // усилители — своим чередом, раз в 11–16 секунд, бустер и автоколл по очереди
+        if (t >= upAt) {
+          lastUp = lastUp ? (lastUp === "boost" ? "auto" : "boost") : Math.random() < 0.5 ? "boost" : "auto";
+          drop(lastUp, null, false); upAt = t + 11 + Math.random() * 5;
+        }
       }
     }
     var act = play || state === "clear";
@@ -451,6 +582,7 @@
     if (act) {
       if (keys.l || keys.r) P.tx = clampX(P.tx + (keys.r - keys.l) * W * 1.25 * dt);
       P.x += (P.tx - P.x) * (1 - Math.exp(-dt * 18));
+      boost = Math.max(0, boost - dt);
     } else if (state === "start" || state === "over") {
       spawnIn -= dt;
       if (spawnIn <= 0) { spawn(true); spawnIn = 0.9 + Math.random() * 0.5; }
@@ -458,8 +590,14 @@
     for (var i = items.length - 1; i >= 0; i--) {
       var it = items[i];
       it.y += it.vy * dt; it.ph += it.spin * dt;
-      if (act && state !== "brk" && hits(it) && take(it)) { items.splice(i, 1); continue; }
+      if (act && state !== "brk" && !it.miss && hits(it) && take(it)) { items.splice(i, 1); continue; }
+      // купон прошёл мимо звезды — серия с нуля
+      if (act && !it.miss && (it.k === "coin" || it.k === "big") && it.y - it.r > P.y + P.r * 0.9) { it.miss = true; breakRun(); }
       if (it.y - it.r * 3 > H) items.splice(i, 1);
+    }
+    if (ring) {
+      if (!ring.r) autocall();
+      ring.r += dt * 1500 * S; if (ring.r > H * 1.3) ring = null;
     }
     for (var j = pops.length - 1; j >= 0; j--) { pops[j].life -= dt; pops[j].y -= 46 * S * dt; if (pops[j].life <= 0) pops.splice(j, 1); }
     if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
@@ -504,21 +642,32 @@
     ctx.beginPath(); ctx.moveTo(0, Math.round(P.y) + 0.5); ctx.lineTo(W, Math.round(P.y) + 0.5); ctx.stroke();
     ctx.restore();
 
+    if (banner) drawBanner();                 // под предметами: пропущенный купон теперь стоит серии, прятать его нельзя
+    if (ring && !REDUCED) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, 0.5 * (1 - ring.r / (H * 1.3)));
+      ctx.strokeStyle = "#46A9A0"; ctx.lineWidth = 6 * S; ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.r, 0, 6.283); ctx.stroke(); ctx.restore();
+    }
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
+      ctx.globalAlpha = it.miss ? 0.28 : 1;
       if (it.k === "candle") drawCandle(it);
       else if (it.k === "shield") drawShield(it);
+      else if (it.k === "boost") drawBoost(it);
+      else if (it.k === "auto") drawAuto(it);
       else drawCoin(it, it.k === "big");
+      ctx.globalAlpha = 1;
     }
-    if (banner) drawBanner();
     drawStar();
 
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = "600 " + Math.round(18 * S) + "px Montserrat, sans-serif";
-    for (var j = 0; j < pops.length; j++) {
-      var p = pops[j];
+    var ord = pops.filter(function (p) { return !p.msg; }).concat(pops.filter(function (p) { return p.msg; }));
+    for (var j = 0; j < ord.length; j++) {
+      var p = ord[j];
       ctx.globalAlpha = Math.min(1, p.life / 0.5);
-      ctx.fillStyle = p.col; ctx.fillText(p.txt, p.x, p.y - 26 * S);
+      var half = ctx.measureText(p.txt).width / 2 + 8;
+      if (p.msg) { ctx.fillStyle = "#292C44"; ctx.fillRect(p.x - half - 6 * S, p.y - 43 * S, 2 * half + 12 * S, 34 * S); }
+      ctx.fillStyle = p.col; ctx.fillText(p.txt, Math.max(half, Math.min(W - half, p.x)), p.y - 26 * S);
     }
     ctx.globalAlpha = 1;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -528,7 +677,7 @@
   function drawBanner() {
     var a = Math.min(1, banner.life / 0.4, (1.8 - banner.life) / 0.2);
     var y = Math.min(H * 0.36, P.y - 96 * S) - (1.8 - banner.life) * 8 * S;
-    ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.save(); ctx.globalAlpha = Math.max(0, a) * (banner.done ? 1 : 0.6); ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = C.ink; ctx.font = "600 " + Math.round(32 * S) + "px Montserrat, sans-serif";
     ctx.fillText("Уровень " + banner.lv + (banner.done ? " пройден" : ""), W / 2, y);
     ctx.fillStyle = "rgba(242,243,247,.64)"; ctx.font = "400 " + Math.round(15 * S) + "px Onest, sans-serif";
@@ -550,7 +699,7 @@
     if (sx > 0.62) {
       ctx.fillStyle = C.dark; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "700 " + Math.round(it.r * (big ? 0.78 : 0.95)) + "px Montserrat, sans-serif";
-      ctx.fillText(big ? "×3" : "%", 0, it.r * 0.06);
+      ctx.fillText(big ? "+3" : "%", 0, it.r * 0.06);
     }
     ctx.restore();
   }
@@ -582,6 +731,27 @@
     ctx.restore();
   }
 
+  function drawBoost(it) {
+    var r = it.r;
+    ctx.save(); ctx.translate(it.x, it.y + Math.sin(it.ph) * 2 * S);
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0); ctx.closePath();
+    ctx.fillStyle = C.ink; ctx.fill();
+    ctx.fillStyle = C.dark; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "700 " + Math.round(r * 0.74) + "px Montserrat, sans-serif";
+    ctx.fillText("×2", 0, r * 0.05);
+    ctx.restore();
+  }
+
+  function drawAuto(it) {
+    var r = it.r * 0.84;
+    ctx.save(); ctx.translate(it.x, it.y + Math.sin(it.ph) * 2 * S);
+    ctx.fillStyle = "#46A9A0"; ctx.fillRect(-r, -r, 2 * r, 2 * r);
+    ctx.fillStyle = "#2F7C75"; ctx.fillRect(-r, -r, 2 * r, r * 0.5);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = r * 0.24;
+    ctx.beginPath(); ctx.moveTo(-r * 0.46, r * 0.24); ctx.lineTo(-r * 0.1, r * 0.6); ctx.lineTo(r * 0.52, -r * 0.12); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawStar() {
     var k = P.r / 12 * (1 + 0.18 * pulse);
     var blink = state === "play" && hurtT > 0 && Math.floor(hurtT * 10) % 2 === 1;
@@ -594,6 +764,10 @@
     }
     ctx.closePath();
     ctx.fillStyle = state === "dying" || state === "over" ? C.dn : C.or; ctx.fill();
+    if (boost > 0) {                          // сколько ещё действует бустер
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 3 * S; ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.arc(0, 0, P.r * 1.42, -1.571, -1.571 + 6.283 * boost / BOOST_SEC); ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -615,8 +789,28 @@
   }
   function scoreHud() {
     var b = $("score");
-    b.textContent = score;
+    b.textContent = num(score);
     b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+  }
+
+  function multHud(kind) {
+    var b = $("mult"), m = mult();
+    b.textContent = "×" + m; b.classList.toggle("on", m > 1);
+    $("mbar").style.transform = "scaleX(" + (m >= MAXM ? 1 : (run % STEP) / STEP) + ")";
+    b.classList.remove("up", "lost");
+    if (kind) { void b.offsetWidth; b.classList.add(kind); }
+  }
+  // Полоса наверху: сначала до соперника, без вызова — до своего рекорда. Первый раунд без цели
+  function aim() { return RIV ? { v: RIV, n: "до соперника" } : best > 0 ? { v: best, n: "до рекорда" } : null; }
+  function goalHud() {
+    var a = aim(), bar = $("goalbar"), g = $("goal");
+    bar.hidden = !a;
+    if (!a) { g.textContent = "Очки"; return; }
+    var d = a.v - score;
+    bar.firstElementChild.style.transform = "scaleX(" + Math.min(1, score / a.v) + ")";
+    bar.classList.toggle("done", d < 0);
+    g.textContent = d > 0 ? a.n + " " + num(d) : d === 0 ? "наравне" : "впереди на " + num(-d);
+    if (d < 0 && !passed) { passed = true; toast(H * 0.3, RIV ? "Соперник позади!" : "Новый рекорд!", C.ink); }
   }
 
   // ---------- экраны ----------
@@ -634,40 +828,122 @@
     hurtT = shakeT = flashT = pulse = 0;
     curLvl = 1; banner = null; lvlHud();
     MSG = null; msgI = 0; shown = []; brk = null;
+    run = bestRun = caught = 0; boost = 0; upAt = 9; lastUp = ""; got = []; ring = null; passed = false; coinAt = null;
     P.x = P.tx = W / 2;
-    $("score").textContent = "0"; livesHud(false);
+    $("score").textContent = "0"; livesHud(false); multHud(""); goalHud();
     show(null);
     last = 0;
-    goal("game_start");
+    goal("game_start", RIV ? { challenge: 1 } : undefined);
+  }
+
+  // Главная строка конца раунда: что получилось или сколько не хватило до ближайшей цели
+  function verdict(isNew) {
+    if (RIV) return score > RIV ? "Соперник позади" : score === RIV ? "Наравне с соперником" : "До соперника не хватило " + num(RIV - score);
+    if (isNew) return "Новый рекорд";
+    var next = null;
+    for (var i = 0; i < MED.length; i++) if (score < MED[i][0]) { next = MED[i]; break; }
+    var toBest = best - score;
+    if (toBest > 0 && (!next || toBest <= next[0] - score)) return "До рекорда не хватило " + num(toBest);
+    return next ? "До " + next[2] + " не хватило " + num(next[0] - score) : "Раунд окончен";
+  }
+  // Отметки стоят через равные промежутки, а не в масштабе: пороги растут неровно, и первые слиплись бы
+  function medHtml() {
+    var n = MED.length, pos = 1, h = "";
+    for (var i = 0; i < n; i++) {
+      var lo = i ? MED[i - 1][0] : 0, hi = MED[i][0];
+      if (score < hi) { pos = (i + (score - lo) / (hi - lo)) / n; break; }
+    }
+    for (var j = 0; j < n; j++) h += '<span class="' + (score >= MED[j][0] ? "on" : "") + '" style="left:' + (j + 1) / n * 100 + "%;--c:" + MED[j][3] + '">' + MED[j][0] + "</span>";
+    return '<div class="ln"></div><div class="fl" style="transform:scaleX(' + pos.toFixed(3) + ')"></div>' + h;
+  }
+  function medal() { var m = null; MED.forEach(function (x) { if (score >= x[0]) m = x; }); return m; }
+  var GOT = {
+    shield: { n: "Защита капитала", s: "К погашению — 100% номинала, даже если актив упал. Риск эмитента остаётся.", l: "lib-protection.html", i: 3 },
+    boost: { n: "Бустер", s: "Рост актива — с повышенным участием, до потолка. Падение — один к одному.", l: "lib-booster.html", i: 4 },
+    auto: { n: "Автоколл", s: "Может погаситься досрочно с купоном, если на дату наблюдения все бумаги выше уровня.", l: "lib-autocall.html", i: 5 }
+  };
+  function gotHtml() {
+    var ic = document.querySelectorAll(".leg svg");
+    return "<h3>Вы поймали — это настоящие продукты</h3>" + got.map(function (k) {
+      var g = GOT[k];
+      return '<a href="' + g.l + '">' + ic[g.i].outerHTML + "<span><b>" + g.n + "</b><small>" + g.s + '</small></span><svg class="ar" width="8" height="13" viewBox="0 0 8 13" fill="none" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+    }).join("");
   }
 
   function endGame() {
     state = "over";
-    var isNew = score > best;
+    var isNew = score > best, first = !best, md = medal();
+    $("t-end").textContent = verdict(isNew && !first);
+    var was = best;
     if (isNew) { best = score; writeBest(best); }
     $("end-k").textContent = "Щиты закончились · уровень " + curLvl;
-    $("end-n").textContent = score;
-    $("end-w").textContent = coupons(score);
-    var rec = $("end-rec");
-    rec.className = "rec" + (isNew && score > 0 ? " new" : "");
-    rec.textContent = isNew && score > 0 ? "Новый рекорд!" : "Ваш рекорд — " + best + " " + coupons(best);
+    $("end-n").textContent = num(score);
+    $("end-w").textContent = points(score) + (md ? " · " + md[1] : "");
+    $("med").innerHTML = medHtml();
+    $("med").setAttribute("aria-label", md ? "Медаль: " + md[1] : "Пока без медали");
+    $("end-rec").textContent = (isNew ? (first ? "" : "Прежний рекорд " + num(was) + ". ") : "Рекорд " + num(best) + ". ") +
+      "Купонов " + caught + ", лучшая серия " + bestRun + ".";
+    $("chal").textContent = RIV && score > RIV ? "Ответить на вызов" : "Бросить вызов";
+    $("chal").hidden = score < 1; $("said").textContent = "";
     $("to-prod").href = mm("(max-width: 860px)") ? "index.html#prod" : "board.html";
+    var gt = $("end-got"); gt.hidden = !got.length; gt.innerHTML = got.length ? gotHtml() : "";
     var sn = $("end-seen"); sn.hidden = !shown.length; sn.innerHTML = shown.length ? seenHtml() : "";
-    show("ov-end");
-    goal("game_over", { score: score });
+    show("ov-end"); $("ov-end").scrollTop = 0;
+    goal("game_over", { score: score, run: bestRun });
+  }
+
+  // ---------- вызов ----------
+  // Метка в ссылке — та же очередь, что у share.js: своя → рабочий стол → по которой пришли
+  function myRef() {
+    var r = "";
+    try { r = localStorage.getItem("so_card_ref") || localStorage.getItem("so_me") || localStorage.getItem("so_ref") || ""; } catch (e) {}
+    r = String(r).toLowerCase();
+    return /^[a-z0-9._-]{1,40}$/.test(r) ? r : "";
+  }
+  function challengeUrl() {
+    var r = myRef();
+    return location.origin + location.pathname.replace(/[^\/]*$/, "") + "game.html?c=" + score + (r ? "&ref=" + r : "");
+  }
+  function challenge() {
+    var url = challengeUrl(), text = "Мой счёт в игре «Лови купоны» — " + num(score) + ". Сможете больше?";
+    goal("game_challenge", { score: score });
+    if (COARSE && navigator.share) {
+      navigator.share({ text: text, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(text + "\n" + url, url); });
+      return;
+    }
+    copy(text + "\n" + url, url);
+  }
+  function copy(msg, url) {
+    var ok = function () { $("said").textContent = "Вызов скопирован. Вставьте его в чат сопернику."; };
+    var old = function () {
+      var ta = document.createElement("textarea"), done = false;
+      ta.value = msg; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-999px;top:0";
+      document.body.appendChild(ta); ta.select();
+      try { done = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      if (done) ok(); else $("said").textContent = "Скопировать не вышло. Ссылка для соперника: " + url;
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(ok, old); else old();
   }
 
   function pause() {
     if (state !== "play") return;
     state = "pause"; keys.l = keys.r = 0;
-    $("pause-n").textContent = "Уровень " + curLvl + ". Поймано " + score + " " + coupons(score) + ", щитов " + lives + " из " + MAXL + ".";
+    $("pause-n").textContent = "Уровень " + curLvl + ". Счёт " + num(score) + ", щитов " + lives + " из " + MAXL + ", серия " + run + " " + coupons(run) + ".";
     show("ov-pause");
   }
   function resume() { if (state !== "pause") return; state = "play"; last = 0; show(null); }
 
   function startScreen() {
-    if (best > 0) { var b = $("best-start"); b.hidden = false; b.innerHTML = "Ваш рекорд: <b>" + best + " " + coupons(best) + "</b>"; }
+    if (best > 0) { var b = $("best-start"); b.hidden = false; b.innerHTML = "Ваш рекорд: <b>" + num(best) + "</b>"; }
+    if (RIV) {
+      $("start-k").textContent = "Лови купоны · игра на минуту";
+      $("t-start").textContent = "Вас вызвали";
+      $("play").textContent = "Принять вызов";
+      $("lead").classList.add("big-lead");
+    }
     if (!COARSE) $("lead").textContent = "Звезда идёт за мышью, можно и стрелками ← →. Ловите купоны и уходите от красных свечей.";
+    if (RIV) $("lead").textContent = "Соперник набрал " + num(RIV) + " " + points(RIV) + ". Сможете больше?";
     show("ov-start");
   }
 
@@ -677,6 +953,7 @@
   $("resume").addEventListener("click", resume);
   $("pause").addEventListener("click", pause);
   $("brk-go").addEventListener("click", closeBrk);
+  $("chal").addEventListener("click", challenge);
 
   // ---------- управление ----------
   function localX(e) { var r = cv.getBoundingClientRect(); return clampX(e.clientX - r.left); }
@@ -733,6 +1010,11 @@
     items: function () { return items.map(function (it) { return { k: it.k, x: Math.round(it.x), y: Math.round(it.y) }; }); },
     end: function () { lives = 0; state = "dying"; dieT = 0.01; },
     warp: function (sec) { t = sec; sinceShield = 0; },
+    run: function () { return { run: run, bestRun: bestRun, caught: caught, mult: mult(), boost: boost, got: got.slice(), level: curLvl }; },
+    raw: function () { return items; },
+    step: function (dt, n) { for (var i = 0; i < (n || 1); i++) update(dt); draw(); }, step0: update,
+    fake: function (o) { score = o.score || 0; caught = o.caught || 0; bestRun = o.run || 0; got = o.got || []; curLvl = o.level || 1; scoreHud(); goalHud(); endGame(); },
+    start: start, brk: closeBrk, url: challengeUrl,
     msgs: function () { return (MSG || buildMsgs() || []).map(function (m) { return m.kind + ": " + m.title; }); },
     shown: function () { return shown.length; } };
 })();
