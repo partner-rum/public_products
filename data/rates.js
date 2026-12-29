@@ -3,15 +3,15 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-29 13:32",
+  "updated": "2026-12-29 16:32",
   "cbr": {
     "key": {
       "rate": 14.0,
       "date": "2026-07-27"
     },
     "ruonia": {
-      "rate": 13.76,
-      "date": "2026-12-25"
+      "rate": 13.75,
+      "date": "2026-12-28"
     }
   },
   "rusfar": [
@@ -50,14 +50,14 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.935,
+      "price": 14.934,
       "ter": 0.2,
       "rate": 13.71
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 137.91,
+      "price": 137.9,
       "ter": 0.2,
       "rate": 13.71
     },
@@ -85,14 +85,14 @@ window.RATES = {
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 184.56,
+      "price": 184.54,
       "ter": 0.69,
       "rate": 13.22
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 170.5,
+      "price": 170.47,
       "ter": 1.15,
       "rate": 12.76
     }
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.1,
-      "rate": 12.16
+      "rate": 12.95
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.77,
-      "rate": 13.02
+      "rate": 12.94
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.06,
-      "rate": 13.31
+      "rate": 13.38
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.38,
-      "rate": 14.82
+      "rate": 14.84
     }
   ],
   "deposits": [
@@ -1041,15 +1041,15 @@ window.RATES = {
       "feature": null
     },
     {
-      "bank": "ДОМ.РФ Банк",
-      "name": "Мой дом (% в конце срока)",
+      "bank": "ВТБ",
+      "name": "ВТБ-Вклад (% в конце срока)",
       "rate": 13.7,
       "kind": "deposit",
       "termMonths": 2,
       "daysFrom": 61,
-      "daysTo": 1100,
+      "daysTo": 1095,
       "minAmount": 1500000,
-      "url": "https://finuslugi.ru/vklady/domrf_moj_dom_procenty_v_konce_sroka",
+      "url": "https://finuslugi.ru/vklady/vtb_vtb_vklad_procenty_v_konce_sroka",
       "promo": false,
       "floating": false,
       "refill": false,
