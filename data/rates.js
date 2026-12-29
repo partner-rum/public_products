@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-29 10:32",
+  "updated": "2026-12-29 13:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -19,82 +19,82 @@ window.RATES = {
       "id": "RUSFAR",
       "term": "овернайт",
       "days": 1,
-      "rate": 13.72
+      "rate": 13.91
     },
     {
       "id": "RUSFAR1W",
       "term": "1 неделя",
       "days": 7,
-      "rate": 13.89
+      "rate": 14.0
     },
     {
       "id": "RUSFAR2W",
       "term": "2 недели",
       "days": 14,
-      "rate": 13.89
+      "rate": 13.96
     },
     {
       "id": "RUSFAR1M",
       "term": "1 месяц",
       "days": 30,
-      "rate": 13.97
+      "rate": 14.02
     },
     {
       "id": "RUSFAR3M",
       "term": "3 месяца",
       "days": 90,
-      "rate": 14.22
+      "rate": 14.2
     }
   ],
   "funds": [
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.932,
+      "price": 14.935,
       "ter": 0.2,
-      "rate": 13.52
+      "rate": 13.71
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 138.02,
+      "price": 137.91,
       "ter": 0.2,
-      "rate": 13.52
+      "rate": 13.71
     },
     {
       "id": "LQDT",
       "name": "Ликвидность (ВИМ)",
       "price": 2.1692,
       "ter": 0.29,
-      "rate": 13.43
+      "rate": 13.62
     },
     {
       "id": "SBMM",
       "name": "Первая Сберегательный",
-      "price": 20.1775,
+      "price": 20.178,
       "ter": 0.3,
-      "rate": 13.42
+      "rate": 13.61
     },
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 163.019,
+      "price": 163.026,
       "ter": 0.3,
-      "rate": 13.42
+      "rate": 13.61
     },
     {
       "id": "AKMM",
       "name": "Альфа Денежный рынок",
-      "price": 184.54,
+      "price": 184.56,
       "ter": 0.69,
-      "rate": 13.03
+      "rate": 13.22
     },
     {
       "id": "TMON",
       "name": "Т-Капитал Денежный рынок",
-      "price": 170.52,
+      "price": 170.5,
       "ter": 1.15,
-      "rate": 12.57
+      "rate": 12.76
     }
   ],
   "ofz": [
@@ -103,28 +103,28 @@ window.RATES = {
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
       "years": 0.1,
-      "rate": 12.29
+      "rate": 12.16
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
       "years": 0.77,
-      "rate": 13.64
+      "rate": 13.02
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.06,
-      "rate": 13.57
+      "rate": 13.31
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.38,
-      "rate": 14.83
+      "rate": 14.82
     }
   ],
   "deposits": [
@@ -253,6 +253,22 @@ window.RATES = {
       "promo": true,
       "floating": false,
       "refill": false,
+      "capitalization": false,
+      "feature": null
+    },
+    {
+      "bank": "Банк «Хлынов»",
+      "name": "Социальный",
+      "rate": 19.0,
+      "kind": "deposit",
+      "termMonths": 12,
+      "daysFrom": 365,
+      "daysTo": 365,
+      "minAmount": 1,
+      "url": "https://finuslugi.ru/vklady/bank_hlynov_socialnyj",
+      "promo": true,
+      "floating": false,
+      "refill": true,
       "capitalization": false,
       "feature": null
     },
@@ -1018,22 +1034,6 @@ window.RATES = {
       "daysTo": 61,
       "minAmount": 300000,
       "url": "https://finuslugi.ru/vklady/gazprombank_gpb_schet_na_ezhednevnyj_ostatok",
-      "promo": false,
-      "floating": false,
-      "refill": true,
-      "capitalization": true,
-      "feature": null
-    },
-    {
-      "bank": "Трансстройбанк",
-      "name": "Стабильный",
-      "rate": 13.75,
-      "kind": "deposit",
-      "termMonths": 12,
-      "daysFrom": 181,
-      "daysTo": 550,
-      "minAmount": 100000,
-      "url": "https://finuslugi.ru/vklady/transstrojbank_stabilnyj",
       "promo": false,
       "floating": false,
       "refill": true,
