@@ -690,10 +690,10 @@ window.OFFERINGS = {
     }
    ],
    "today": {
-    "price": 104.4,
-    "volume": 39957,
-    "date": "2026-12-29",
-    "time": "10:44"
+    "price": 104.7,
+    "volume": 26038,
+    "date": "2026-12-30",
+    "time": "10:56"
    }
   }
  ]
