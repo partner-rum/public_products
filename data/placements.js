@@ -892,7 +892,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-01-22",
    "maturity": "2027-02-18",
    "fx": true,
-   "bid": 65.75,
+   "bid": 68.0,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -901,9 +901,9 @@ window.PLACEMENTS_DATA = {
      "n": "iShares Bitcoin Trust ETF",
      "w": 1.0,
      "f0": 40.11,
-     "px": 27.29,
+     "px": 28.125,
      "pxTime": "2026-12-31",
-     "perfPct": -32.0
+     "perfPct": -29.9
     }
    ],
    "dates": {
@@ -924,7 +924,7 @@ window.PLACEMENTS_DATA = {
      "barrierPct": 500.0
     }
    },
-   "perfPct": -32.0
+   "perfPct": -29.9
   },
   {
    "isin": "RU000A10ASL7",
@@ -1113,9 +1113,9 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR Gold Shares (GLD)",
      "w": 1.0,
      "f0": 393.24,
-     "px": 322.24,
+     "px": 326.78,
      "pxTime": "2026-12-31",
-     "perfPct": -18.1
+     "perfPct": -16.9
     }
    ],
    "dates": {
@@ -1131,7 +1131,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 70.0,
     "protectionPct": 100.0
    },
-   "perfPct": -18.1
+   "perfPct": -16.9
   },
   {
    "isin": "RU000A10DES6",
@@ -1154,9 +1154,9 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR S&P 500 ETF Trust",
      "w": 1.0,
      "f0": 689.17,
-     "px": 729.61,
+     "px": 722.92,
      "pxTime": "2026-12-31",
-     "perfPct": 5.9
+     "perfPct": 4.9
     }
    ],
    "dates": {
@@ -1172,7 +1172,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 70.0,
     "protectionPct": 100.0
    },
-   "perfPct": 5.9
+   "perfPct": 4.9
   },
   {
    "isin": "RU000A10CV70",
@@ -1236,9 +1236,9 @@ window.PLACEMENTS_DATA = {
      "n": "Global X Uranium ETF",
      "w": 1.0,
      "f0": 49.2,
-     "px": 29.54,
+     "px": 29.665,
      "pxTime": "2026-12-31",
-     "perfPct": -40.0
+     "perfPct": -39.7
     }
    ],
    "dates": {
@@ -1254,7 +1254,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 30.0,
     "protectionPct": 100.0
    },
-   "perfPct": -40.0
+   "perfPct": -39.7
   },
   {
    "isin": "RU000A10CVB8",
@@ -2050,9 +2050,9 @@ window.PLACEMENTS_DATA = {
      "n": "iShares Bitcoin Trust ETF",
      "w": 1.0,
      "f0": 58.67,
-     "px": 27.29,
+     "px": 28.125,
      "pxTime": "2026-12-31",
-     "perfPct": -53.5
+     "perfPct": -52.1
     }
    ],
    "dates": {
@@ -2068,7 +2068,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 100.0,
     "protectionPct": 100.0
    },
-   "perfPct": -53.5
+   "perfPct": -52.1
   },
   {
    "isin": "RU000A10BA19",
@@ -2215,7 +2215,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 81.5616,
      "px": 84.17,
-     "pxTime": "2026-12-30",
+     "pxTime": "2026-12-31",
      "perfPct": 3.2
     }
    ],
@@ -2319,7 +2319,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2025-03-26",
    "maturity": "2027-01-29",
    "fx": false,
-   "bid": 139.75,
+   "bid": 138.5,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -2328,9 +2328,9 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR S&P 500 ETF Trust",
      "w": 1.0,
      "f0": 536.7,
-     "px": 729.61,
+     "px": 722.92,
      "pxTime": "2026-12-31",
-     "perfPct": 35.9
+     "perfPct": 34.7
     }
    ],
    "dates": {
@@ -2346,7 +2346,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 120.0,
     "protectionPct": 100.0
    },
-   "perfPct": 35.9
+   "perfPct": 34.7
   },
   {
    "isin": "RU000A10A9C0",
