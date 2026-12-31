@@ -3,7 +3,7 @@
 // Источники: ЦБ (ключевая, RUONIA), MOEX ISS (RUSFAR, БПИФы, ОФЗ),
 // Финуслуги (вклады и накопительные счета — витрина МосБиржи).
 window.RATES = {
-  "updated": "2026-12-30 19:32",
+  "updated": "2026-12-31 10:32",
   "cbr": {
     "key": {
       "rate": 14.0,
@@ -50,14 +50,14 @@ window.RATES = {
     {
       "id": "BCSD",
       "name": "БКС Денежный рынок",
-      "price": 14.962,
+      "price": 14.963,
       "ter": 0.2,
       "rate": 13.71
     },
     {
       "id": "MONY",
       "name": "АК БАРС Денежный рынок",
-      "price": 138.16,
+      "price": 138.17,
       "ter": 0.2,
       "rate": 13.71
     },
@@ -78,7 +78,7 @@ window.RATES = {
     {
       "id": "AMNR",
       "name": "АТОН Накопительный",
-      "price": 163.328,
+      "price": 163.329,
       "ter": 0.3,
       "rate": 13.61
     },
@@ -102,29 +102,29 @@ window.RATES = {
       "id": "SU26207RMFS9",
       "name": "ОФЗ 26207",
       "maturity": "2027-02-03",
-      "years": 0.1,
-      "rate": 9.5
+      "years": 0.09,
+      "rate": 9.48
     },
     {
       "id": "SU26232RMFS7",
       "name": "ОФЗ 26232",
       "maturity": "2027-10-06",
-      "years": 0.77,
-      "rate": 11.99
+      "years": 0.76,
+      "rate": 12.49
     },
     {
       "id": "SU26212RMFS9",
       "name": "ОФЗ 26212",
       "maturity": "2028-01-19",
       "years": 1.05,
-      "rate": 12.22
+      "rate": 12.29
     },
     {
       "id": "SU26236RMFS8",
       "name": "ОФЗ 26236",
       "maturity": "2028-05-17",
       "years": 1.38,
-      "rate": 14.44
+      "rate": 14.45
     }
   ],
   "deposits": [
