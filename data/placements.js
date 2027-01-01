@@ -892,7 +892,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-01-22",
    "maturity": "2027-02-18",
    "fx": true,
-   "bid": 66.75,
+   "bid": 67.25,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -901,8 +901,8 @@ window.PLACEMENTS_DATA = {
      "n": "iShares Bitcoin Trust ETF",
      "w": 1.0,
      "f0": 40.11,
-     "px": 27.84,
-     "pxTime": "2026-12-31",
+     "px": 27.85,
+     "pxTime": "2027-01-01",
      "perfPct": -30.6
     }
    ],
@@ -1113,8 +1113,8 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR Gold Shares (GLD)",
      "w": 1.0,
      "f0": 393.24,
-     "px": 326.86,
-     "pxTime": "2026-12-31",
+     "px": 326.91,
+     "pxTime": "2027-01-01",
      "perfPct": -16.9
     }
    ],
@@ -1154,8 +1154,8 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR S&P 500 ETF Trust",
      "w": 1.0,
      "f0": 689.17,
-     "px": 722.84,
-     "pxTime": "2026-12-31",
+     "px": 723.09,
+     "pxTime": "2027-01-01",
      "perfPct": 4.9
     }
    ],
@@ -1236,9 +1236,9 @@ window.PLACEMENTS_DATA = {
      "n": "Global X Uranium ETF",
      "w": 1.0,
      "f0": 49.2,
-     "px": 29.735,
-     "pxTime": "2026-12-31",
-     "perfPct": -39.6
+     "px": 29.76,
+     "pxTime": "2027-01-01",
+     "perfPct": -39.5
     }
    ],
    "dates": {
@@ -1254,7 +1254,7 @@ window.PLACEMENTS_DATA = {
     "participationPct": 30.0,
     "protectionPct": 100.0
    },
-   "perfPct": -39.6
+   "perfPct": -39.5
   },
   {
    "isin": "RU000A10CVB8",
@@ -2050,8 +2050,8 @@ window.PLACEMENTS_DATA = {
      "n": "iShares Bitcoin Trust ETF",
      "w": 1.0,
      "f0": 58.67,
-     "px": 27.84,
-     "pxTime": "2026-12-31",
+     "px": 27.85,
+     "pxTime": "2027-01-01",
      "perfPct": -52.5
     }
    ],
@@ -2215,7 +2215,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 81.5616,
      "px": 84.17,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": 3.2
     }
    ],
@@ -2328,8 +2328,8 @@ window.PLACEMENTS_DATA = {
      "n": "SPDR S&P 500 ETF Trust",
      "w": 1.0,
      "f0": 536.7,
-     "px": 722.84,
-     "pxTime": "2026-12-31",
+     "px": 723.09,
+     "pxTime": "2027-01-01",
      "perfPct": 34.7
     }
    ],
