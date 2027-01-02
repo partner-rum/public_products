@@ -1,8 +1,8 @@
 // Файл собирается скриптом выгрузки из бэкофиса и админкой сейлзов — руками не править.
 // Выпуски с "src": "sales" добавлены через админку; при перегенерации сохраняются,
-// пока их ISIN не появится в выгрузке. Обновлено: 2027-01-01
+// пока их ISIN не появится в выгрузке. Обновлено: 2027-01-02
 window.PLACEMENTS_DATA = {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "issues": [
   {
    "isin": "RU000A10E6K5",
@@ -82,7 +82,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-12-09",
    "maturity": "2027-06-21",
    "fx": false,
-   "bid": 6.25,
+   "bid": 6.0,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -92,7 +92,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 53.83,
      "px": 52.0,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -3.4
     }
    ],
@@ -256,7 +256,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 52.218,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -4.4
     }
    ],
@@ -369,7 +369,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-09-09",
    "maturity": "2028-03-23",
    "fx": false,
-   "bid": 7.75,
+   "bid": 7.5,
    "kind": "coupon",
    "wrapper": "WARRANT",
    "basket": [
@@ -379,7 +379,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 81.441,
      "px": 76.607,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -5.9
     }
    ],
@@ -548,7 +548,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 79.969,
      "px": 76.607,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -4.2
     }
    ],
@@ -677,7 +677,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 56.51,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -11.7
     }
    ],
@@ -718,7 +718,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 89.873,
      "px": 76.607,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -14.8
     }
    ],
@@ -754,7 +754,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-03-31",
    "maturity": "2027-04-08",
    "fx": false,
-   "bid": 88.25,
+   "bid": 88.5,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -764,7 +764,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 88.549,
      "px": 76.607,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -13.5
     }
    ],
@@ -810,7 +810,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 88.4,
      "px": 76.607,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -13.3
     }
    ],
@@ -846,7 +846,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2026-02-09",
    "maturity": "2027-02-17",
    "fx": false,
-   "bid": 90.0,
+   "bid": 89.75,
    "kind": "coupon",
    "wrapper": "NOTE",
    "basket": [
@@ -856,7 +856,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 86.356,
      "px": 76.607,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -11.3
     }
    ],
@@ -986,7 +986,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 90.05,
      "px": 76.607,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -14.9
     }
    ],
@@ -1032,7 +1032,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 63.766,
      "px": 54.823,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -14.0
     }
    ],
@@ -1278,7 +1278,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 58.826,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -15.2
     }
    ],
@@ -1358,7 +1358,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 55.449,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -10.0
     }
    ],
@@ -1399,7 +1399,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 85.77,
      "px": 76.607,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -10.7
     }
    ],
@@ -1445,7 +1445,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 56.31,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -11.4
     }
    ],
@@ -1486,7 +1486,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 60.2,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -17.1
     }
    ],
@@ -1527,7 +1527,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 60.9,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -18.1
     }
    ],
@@ -1568,7 +1568,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 61.19,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -18.4
     }
    ],
@@ -1647,7 +1647,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 61.3,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -18.6
     }
    ],
@@ -1726,7 +1726,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 60.89,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -18.0
     }
    ],
@@ -1805,7 +1805,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 62.65,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -20.3
     }
    ],
@@ -1846,7 +1846,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 61.175,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -18.4
     }
    ],
@@ -1887,7 +1887,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 90.79,
      "px": 78.865,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -13.1
     }
    ],
@@ -1928,7 +1928,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 59.4,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -16.0
     }
    ],
@@ -1969,7 +1969,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 58.857,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -15.2
     }
    ],
@@ -2010,7 +2010,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 58.857,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -15.2
     }
    ],
@@ -2041,7 +2041,7 @@ window.PLACEMENTS_DATA = {
    "issueStart": "2025-06-04",
    "maturity": "2027-02-17",
    "fx": true,
-   "bid": 97.25,
+   "bid": 97.5,
    "kind": "participation",
    "wrapper": null,
    "basket": [
@@ -2092,7 +2092,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 54.73,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -8.8
     }
    ],
@@ -2133,7 +2133,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 52.942,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -5.7
     }
    ],
@@ -2174,7 +2174,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 53.078,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -6.0
     }
    ],
@@ -2256,7 +2256,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 3183.0,
      "px": 2413.0,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -24.2
     },
     {
@@ -2265,7 +2265,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 201.8,
      "px": 162.83,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -19.3
     },
     {
@@ -2274,7 +2274,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 682.3,
      "px": 548.0,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -19.7
     },
     {
@@ -2283,7 +2283,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 3528.0,
      "px": 1923.0,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -45.5
     }
    ],
@@ -2408,7 +2408,7 @@ window.PLACEMENTS_DATA = {
      "w": 1.0,
      "f0": 53.34,
      "px": 49.902,
-     "pxTime": "2026-12-31",
+     "pxTime": "2027-01-01",
      "perfPct": -6.4
     }
    ],
